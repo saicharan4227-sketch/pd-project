@@ -1,0 +1,222 @@
+name: RTL-to-GDSII AI Timing Closure & PPA Optimization
+
+on:
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: "Total Stage-2 optimization trials (baseline + seeds + BO)"
+        required: false
+        default: "5"
+      clock_period:
+        description: "Stage-2 target clock period in ns (sky130hd)"
+        required: false
+        default: "6.5"
+
+permissions:
+  contents: write
+
+jobs:
+  rtl-to-gds-cloud-flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      PLATFORM: sky130hd
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect container tools & install lightweight Python/sim helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            if [ -d "$d" ]; then
+              echo "$d" >> "$GITHUB_PATH"
+              export PATH="$d:$PATH"
+            fi
+          done
+          echo "=== Tool Versions ==="
+          which yosys openroad klayout make python3 || true
+          openroad -version || true
+          yosys -V || true
+          klayout -v || true
+          ls -la "$ORFS_FLOW/platforms/$PLATFORM/lib" || true
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+
+          apt-get update -qq
+          apt-get install -y -qq iverilog xvfb python3-pip zip libgl1 libegl1 libxrender1 libxkbcommon-x11-0 > /dev/null || true
+          python3 -m pip install --break-system-packages -q numpy matplotlib scikit-learn || \
+            python3 -m pip install -q numpy matplotlib scikit-learn || true
+          python3 -c "import numpy, matplotlib, sklearn; print('Python ML stack OK:', sklearn.__version__)"
+
+      - name: Functional RTL Simulation (Icarus Verilog)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/sim
+          echo "--- Verifying Stage 1: pipelined_alu8 ---"
+          iverilog -o out/sim/alu8.vvp rtl/pipelined_alu8/pipelined_alu8.v rtl/pipelined_alu8/pipelined_alu8_tb.v
+          vvp out/sim/alu8.vvp | tee out/sim/alu8_sim.log
+          echo "--- Verifying Stage 2: simd_mac_engine ---"
+          iverilog -o out/sim/simd.vvp rtl/simd_mac_engine/simd_mac_engine.v rtl/simd_mac_engine/simd_mac_engine_tb.v
+          vvp out/sim/simd.vvp | tee out/sim/simd_sim.log
+
+      - name: Stage designs into OpenROAD-flow-scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$ORFS_FLOW/designs/src/pipelined_alu8" "$ORFS_FLOW/designs/$PLATFORM/pipelined_alu8"
+          mkdir -p "$ORFS_FLOW/designs/src/simd_mac_engine" "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine"
+          cp rtl/pipelined_alu8/pipelined_alu8.v rtl/pipelined_alu8/constraint.sdc "$ORFS_FLOW/designs/src/pipelined_alu8/"
+          cp flows/orfs_configs/pipelined_alu8/config.mk "$ORFS_FLOW/designs/$PLATFORM/pipelined_alu8/"
+          cp rtl/simd_mac_engine/simd_mac_engine.v rtl/simd_mac_engine/constraint.sdc "$ORFS_FLOW/designs/src/simd_mac_engine/"
+          cp flows/orfs_configs/simd_mac_engine/config.mk "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine/"
+          echo "Staged designs successfully."
+
+      - name: Stage 1 — Verified RTL-to-GDSII (pipelined_alu8)
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORKDIR="$PWD"
+          mkdir -p "$WORKDIR/out/stage1_alu8/sta_reports" "$WORKDIR/out/images"
+          cd "$ORFS_FLOW"
+          make DESIGN_CONFIG="designs/$PLATFORM/pipelined_alu8/config.mk" 2>&1 | tee "$WORKDIR/out/stage1_alu8/orfs_build.log"
+
+          RES="$ORFS_FLOW/results/$PLATFORM/pipelined_alu8/base"
+          LOG="$ORFS_FLOW/logs/$PLATFORM/pipelined_alu8/base"
+          RPT="$ORFS_FLOW/reports/$PLATFORM/pipelined_alu8/base"
+          LIB_FILES="$(ls $ORFS_FLOW/platforms/$PLATFORM/lib/*tt*.lib 2>/dev/null | head -n 1 || ls $ORFS_FLOW/platforms/$PLATFORM/lib/*.lib 2>/dev/null | head -n 1 || true)"
+          echo "Using LIB_FILES=$LIB_FILES"
+
+          if [ -f "$RES/6_final.odb" ]; then
+            ODB_FILE="$RES/6_final.odb" \
+            SDC_FILE="$RES/6_final.sdc" \
+            SPEF_FILE="$RES/6_final.spef" \
+            LIB_FILES="$LIB_FILES" \
+            OUT_DIR="$WORKDIR/out/stage1_alu8/sta_reports" \
+            openroad -exit "$WORKDIR/flows/tcl/post_route_sta.tcl" 2>&1 | tee "$WORKDIR/out/stage1_alu8/sta_post_route.log" || true
+
+            cp -f "$RES/6_final.gds" "$WORKDIR/out/stage1_alu8/" || true
+            cp -f "$RES/6_final.odb" "$WORKDIR/out/stage1_alu8/" || true
+            cp -f "$RES/6_final.v"   "$WORKDIR/out/stage1_alu8/" || true
+            cp -f "$RES/6_final.sdc" "$WORKDIR/out/stage1_alu8/" || true
+          fi
+          cp -r "$LOG" "$WORKDIR/out/stage1_alu8/orfs_logs" || true
+          cp -r "$RPT" "$WORKDIR/out/stage1_alu8/orfs_reports" || true
+
+          python3 "$WORKDIR/scripts/parse_reports.py" \
+            --design pipelined_alu8 \
+            --run-id base \
+            --orfs-logs "$LOG" \
+            --orfs-reports "$RPT" \
+            --sta-dir "$WORKDIR/out/stage1_alu8/sta_reports" \
+            --clock-period 10.0 \
+            --out "$WORKDIR/out/stage1_alu8/metrics.json"
+
+          if [ -f "$RES/6_final.odb" ]; then
+            ODB_FILE="$RES/6_final.odb" OUT_DIR="$WORKDIR/out/images" TAG="stage1_alu8" \
+              xvfb-run -a openroad -gui -exit "$WORKDIR/flows/tcl/render_layout.tcl" || true
+          fi
+          if [ -f "$RES/6_final.gds" ]; then
+            LYP="$(ls $ORFS_FLOW/platforms/$PLATFORM/klayout/*.lyp 2>/dev/null | head -n 1 || true)"
+            python3 "$WORKDIR/scripts/render_gds_klayout.py" --gds "$RES/6_final.gds" --out "$WORKDIR/out/images/stage1_alu8_gds_klayout.png" ${LYP:+--lyp "$LYP"} || true
+          fi
+
+      - name: Stage 2 — AI-Assisted Timing Closure & PPA Optimization (simd_mac_engine)
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORKDIR="$PWD"
+          ITERS="${{ github.event.inputs.iterations || '5' }}"
+          CLK="${{ github.event.inputs.clock_period || '6.5' }}"
+          mkdir -p "$WORKDIR/out/stage2_simd_mac" "$WORKDIR/out/images" "$WORKDIR/out/charts"
+
+          python3 "$WORKDIR/scripts/ai_optimizer.py" \
+            --orfs-flow-dir "$ORFS_FLOW" \
+            --design simd_mac_engine \
+            --platform "$PLATFORM" \
+            --config-mk "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine/config.mk" \
+            --sta-tcl "$WORKDIR/flows/tcl/post_route_sta.tcl" \
+            --out-dir "$WORKDIR/out/stage2_simd_mac" \
+            --clock-period "$CLK" \
+            --iterations "$ITERS"
+
+          BASE_ODB="$WORKDIR/out/stage2_simd_mac/iter00_baseline/6_final.odb"
+          BASE_GDS="$WORKDIR/out/stage2_simd_mac/iter00_baseline/6_final.gds"
+          BEST_ODB="$WORKDIR/out/stage2_simd_mac/best_6_final.odb"
+          BEST_GDS="$WORKDIR/out/stage2_simd_mac/best_6_final.gds"
+          LYP="$(ls $ORFS_FLOW/platforms/$PLATFORM/klayout/*.lyp 2>/dev/null | head -n 1 || true)"
+
+          if [ -f "$BASE_ODB" ]; then
+            ODB_FILE="$BASE_ODB" OUT_DIR="$WORKDIR/out/images" TAG="simd_baseline" \
+              xvfb-run -a openroad -gui -exit "$WORKDIR/flows/tcl/render_layout.tcl" || true
+          fi
+          if [ -f "$BEST_ODB" ]; then
+            ODB_FILE="$BEST_ODB" OUT_DIR="$WORKDIR/out/images" TAG="simd_optimized" \
+              xvfb-run -a openroad -gui -exit "$WORKDIR/flows/tcl/render_layout.tcl" || true
+          fi
+          if [ -f "$BASE_GDS" ]; then
+            python3 "$WORKDIR/scripts/render_gds_klayout.py" --gds "$BASE_GDS" --out "$WORKDIR/out/images/simd_baseline_gds_klayout.png" ${LYP:+--lyp "$LYP"} || true
+          fi
+          if [ -f "$BEST_GDS" ]; then
+            python3 "$WORKDIR/scripts/render_gds_klayout.py" --gds "$BEST_GDS" --out "$WORKDIR/out/images/simd_optimized_gds_klayout.png" ${LYP:+--lyp "$LYP"} || true
+          fi
+
+      - name: Generate Comparison Graphs & Interactive Dashboard Bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_charts.py \
+            --summary-json out/stage2_simd_mac/optimization_summary.json \
+            --out-dir out/charts
+
+          python3 scripts/build_dashboard_data.py \
+            --alu8-metrics out/stage1_alu8/metrics.json \
+            --simd-summary out/stage2_simd_mac/optimization_summary.json \
+            --charts-dir out/charts \
+            --images-dir out/images \
+            --dashboard-dir dashboard
+
+          rm -rf verified_outputs
+          mkdir -p verified_outputs/stage1_alu8 verified_outputs/stage2_simd_mac verified_outputs/sim verified_outputs/charts verified_outputs/layouts
+          cp -f out/sim/*_sim.log verified_outputs/sim/ || true
+          cp -f out/stage1_alu8/metrics.json out/stage1_alu8/6_final.gds verified_outputs/stage1_alu8/ || true
+          cp -rf out/stage1_alu8/sta_reports verified_outputs/stage1_alu8/ || true
+          cp -f out/stage2_simd_mac/optimization_summary.json out/stage2_simd_mac/best_6_final.gds out/stage2_simd_mac/best_metrics.json verified_outputs/stage2_simd_mac/ || true
+          cp -f out/stage2_simd_mac/iter00_baseline/metrics.json verified_outputs/stage2_simd_mac/baseline_metrics.json || true
+          cp -rf out/stage2_simd_mac/iter00_baseline/sta_reports verified_outputs/stage2_simd_mac/baseline_sta_reports || true
+          cp -f out/charts/*.png verified_outputs/charts/ || true
+          cp -f out/images/*.png verified_outputs/layouts/ || true
+          ls -lh verified_outputs/stage1_alu8 verified_outputs/stage2_simd_mac verified_outputs/charts verified_outputs/layouts || true
+          chmod -R a+rX out dashboard verified_outputs || true
+
+      - name: Commit verified outputs & populated dashboard to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboard/data dashboard/assets verified_outputs
+          git diff --cached --quiet || git commit -m "Add verified OpenROAD/OpenSTA/Yosys/KLayout cloud run outputs [skip ci]"
+          git push origin HEAD:main
+
+      - name: Upload EDA Reports, GDSII, Images & Charts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eda-results-bundle
+          path: |
+            verified_outputs/
+            dashboard/data/
+            dashboard/assets/
+            out/stage1_alu8/orfs_reports/
+            out/stage1_alu8/orfs_logs/
+            out/stage2_simd_mac/iter00_baseline/orfs_reports/
+            out/stage2_simd_mac/*/metrics.json
+          retention-days: 30
