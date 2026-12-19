@@ -1,0 +1,56 @@
+{
+  "design": "pipelined_alu8",
+  "run_id": "base",
+  "params": {},
+  "clock_period_ns": 10.0,
+  "timing": {
+    "wns_setup_ns": 3.7899657818151904,
+    "tns_setup_ns": 0.0,
+    "wns_hold_ns": 0.25153788097720503,
+    "tns_hold_ns": 0.0,
+    "effective_period_ns": 6.21,
+    "achieved_fmax_mhz": 161.03
+  },
+  "power": {
+    "internal_power_w": 0.000367,
+    "switching_power_w": 0.000247,
+    "leakage_power_w": 2.8e-09,
+    "total_power_w": 0.000614,
+    "power_source": "OpenSTA estimated (default activity, pre-silicon)"
+  },
+  "area": {
+    "design_area_um2": null,
+    "utilization_pct": null
+  },
+  "congestion": {
+    "total_overflow": null,
+    "global_wirelength_um": 31581.0,
+    "max_layer_usage_pct": null,
+    "layers": []
+  },
+  "routing": {
+    "drt_violations": 0,
+    "detailed_wirelength_um": 20226.0,
+    "total_vias": 5554
+  },
+  "synthesis": {
+    "cell_count": null,
+    "flip_flop_count": null,
+    "chip_area_um2": null
+  },
+  "critical_paths_setup": [],
+  "critical_paths_hold": [],
+  "setup_endpoints": [],
+  "hold_endpoints": [],
+  "diagnostics": [
+    "Timing and detailed routing checks are clean at the evaluated corner."
+  ],
+  "raw_sources": [
+    "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/1_1_yosys_canonicalize.log",
+    "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_1_grt.log",
+    "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_2_route.log",
+    "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/6_report.log",
+    "/__w/pd-project/pd-project/out/stage1_alu8/sta_reports/sta_summary.rpt",
+    "/OpenROAD-flow-scripts/flow/reports/sky130hd/pipelined_alu8/base/6_finish.rpt"
+  ]
+}

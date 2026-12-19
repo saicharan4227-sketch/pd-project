@@ -1,0 +1,2 @@
+simd_mac_engine_tb: 7 tests run, 0 errors
+rtl/simd_mac_engine/simd_mac_engine_tb.v:146: $finish called at 336000 (1ps)

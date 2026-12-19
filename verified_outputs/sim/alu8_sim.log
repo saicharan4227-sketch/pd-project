@@ -1,0 +1,2 @@
+pipelined_alu8_tb: 19 tests run, 0 errors
+rtl/pipelined_alu8/pipelined_alu8_tb.v:100: $finish called at 406000 (1ps)
