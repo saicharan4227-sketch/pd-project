@@ -1,0 +1,8 @@
+Clock clk
+ 0.7842 source latency s1_b2[0]$_DFF_PN0_/CLK ^
+-0.7452 target latency s2_p2[30]$_DFF_PN0_/CLK ^
+ 0.2500 clock uncertainty
+ 0.0000 CRPR
+--------------
+ 0.2891 setup skew
+

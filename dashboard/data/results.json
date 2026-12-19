@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T13:43:14.268632+00:00",
+  "generated_at_utc": "2026-12-19T14:27:08.181154+00:00",
   "data_status": "verified_cloud_eda",
   "disclaimer": "All timing, area, congestion, and DRC metrics come from actual OpenROAD/OpenSTA/Yosys runs on SkyWater sky130hd in GitHub Actions. Power numbers are pre-silicon Liberty/default-activity ESTIMATES, not measured silicon power. Not manufactured/taped-out silicon.",
   "stage1_alu8": {
@@ -9,23 +9,30 @@
     "params": {},
     "clock_period_ns": 10.0,
     "timing": {
+      "clock_skew_setup_ns": 0.251851,
+      "clock_skew_hold_ns": 0.101683,
+      "setup_violation_count": 0,
+      "hold_violation_count": 0,
       "wns_setup_ns": 3.7899657818151904,
       "tns_setup_ns": 0.0,
       "wns_hold_ns": 0.25153788097720503,
       "tns_hold_ns": 0.0,
+      "drv_violator_lines": 0,
       "effective_period_ns": 6.21,
       "achieved_fmax_mhz": 161.03
     },
     "power": {
-      "internal_power_w": 0.000367,
-      "switching_power_w": 0.000247,
-      "leakage_power_w": 2.8e-09,
-      "total_power_w": 0.000614,
+      "internal_power_w": 0.0003665263,
+      "switching_power_w": 0.000246976,
+      "leakage_power_w": 2.797115e-09,
+      "total_power_w": 0.0006135051,
       "power_source": "OpenSTA estimated (default activity, pre-silicon)"
     },
     "area": {
-      "design_area_um2": null,
-      "utilization_pct": null
+      "design_area_um2": 6217.21,
+      "utilization_pct": 48.48,
+      "die_area_um2": 15264.6,
+      "core_area_um2": 12824.8
     },
     "congestion": {
       "total_overflow": null,
@@ -39,23 +46,481 @@
       "total_vias": 5554
     },
     "synthesis": {
-      "cell_count": null,
-      "flip_flop_count": null,
-      "chip_area_um2": null
+      "cell_count": 719,
+      "flip_flop_count": 41,
+      "total_inst_count": 2157
     },
-    "critical_paths_setup": [],
-    "critical_paths_hold": [],
+    "critical_paths_setup": [
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[1]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3474,
+        "status": "MET",
+        "arrival_ns": 2.6978,
+        "required_ns": 10.0452,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[2]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3476,
+        "status": "MET",
+        "arrival_ns": 2.6976,
+        "required_ns": 10.0451,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[0]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3477,
+        "status": "MET",
+        "arrival_ns": 2.6973,
+        "required_ns": 10.045,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[2]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3483,
+        "status": "MET",
+        "arrival_ns": 2.6967,
+        "required_ns": 10.045,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[1]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3484,
+        "status": "MET",
+        "arrival_ns": 2.6967,
+        "required_ns": 10.0452,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[2]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3486,
+        "status": "MET",
+        "arrival_ns": 2.6966,
+        "required_ns": 10.0452,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[3]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3492,
+        "status": "MET",
+        "arrival_ns": 2.6961,
+        "required_ns": 10.0453,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[3]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3493,
+        "status": "MET",
+        "arrival_ns": 2.6962,
+        "required_ns": 10.0454,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[4]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3504,
+        "status": "MET",
+        "arrival_ns": 2.6951,
+        "required_ns": 10.0455,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[3]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3504,
+        "status": "MET",
+        "arrival_ns": 2.6951,
+        "required_ns": 10.0455,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[1]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3513,
+        "status": "MET",
+        "arrival_ns": 2.6982,
+        "required_ns": 10.0495,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[0]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3515,
+        "status": "MET",
+        "arrival_ns": 2.6983,
+        "required_ns": 10.0498,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[0]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3515,
+        "status": "MET",
+        "arrival_ns": 2.6984,
+        "required_ns": 10.0499,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[1]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3516,
+        "status": "MET",
+        "arrival_ns": 2.6984,
+        "required_ns": 10.05,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[2]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3516,
+        "status": "MET",
+        "arrival_ns": 2.6984,
+        "required_ns": 10.05,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[3]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3516,
+        "status": "MET",
+        "arrival_ns": 2.698,
+        "required_ns": 10.0496,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[4]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3535,
+        "status": "MET",
+        "arrival_ns": 2.6963,
+        "required_ns": 10.0499,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[4]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3535,
+        "status": "MET",
+        "arrival_ns": 2.6943,
+        "required_ns": 10.0478,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[0]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3536,
+        "status": "MET",
+        "arrival_ns": 2.6963,
+        "required_ns": 10.0499,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[6]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "max",
+        "slack_ns": 7.3552,
+        "status": "MET",
+        "arrival_ns": 2.6926,
+        "required_ns": 10.0478,
+        "logic_stages": 8
+      }
+    ],
+    "critical_paths_hold": [
+      {
+        "startpoint": "rst_n",
+        "endpoint": "valid_s1$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7519,
+        "status": "MET",
+        "arrival_ns": 2.6824,
+        "required_ns": 0.9306,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "valid_out$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7528,
+        "status": "MET",
+        "arrival_ns": 2.6833,
+        "required_ns": 0.9305,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[12]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7538,
+        "status": "MET",
+        "arrival_ns": 2.6843,
+        "required_ns": 0.9306,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[7]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7571,
+        "status": "MET",
+        "arrival_ns": 2.687,
+        "required_ns": 0.93,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[7]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7573,
+        "status": "MET",
+        "arrival_ns": 2.6879,
+        "required_ns": 0.9306,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[14]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7574,
+        "status": "MET",
+        "arrival_ns": 2.6886,
+        "required_ns": 0.9312,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[9]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7575,
+        "status": "MET",
+        "arrival_ns": 2.6887,
+        "required_ns": 0.9312,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[13]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7576,
+        "status": "MET",
+        "arrival_ns": 2.6883,
+        "required_ns": 0.9307,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[11]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7581,
+        "status": "MET",
+        "arrival_ns": 2.6896,
+        "required_ns": 0.9315,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "carry_out$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7581,
+        "status": "MET",
+        "arrival_ns": 2.6896,
+        "required_ns": 0.9315,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[7]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7582,
+        "status": "MET",
+        "arrival_ns": 2.6895,
+        "required_ns": 0.9313,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[8]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7583,
+        "status": "MET",
+        "arrival_ns": 2.6892,
+        "required_ns": 0.9309,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[15]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7583,
+        "status": "MET",
+        "arrival_ns": 2.6896,
+        "required_ns": 0.9313,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "zero_out$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7583,
+        "status": "MET",
+        "arrival_ns": 2.6899,
+        "required_ns": 0.9316,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[10]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7583,
+        "status": "MET",
+        "arrival_ns": 2.6901,
+        "required_ns": 0.9317,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[6]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7584,
+        "status": "MET",
+        "arrival_ns": 2.69,
+        "required_ns": 0.9317,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[5]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7586,
+        "status": "MET",
+        "arrival_ns": 2.6886,
+        "required_ns": 0.93,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[5]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7596,
+        "status": "MET",
+        "arrival_ns": 2.6894,
+        "required_ns": 0.9299,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[5]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.76,
+        "status": "MET",
+        "arrival_ns": 2.6903,
+        "required_ns": 0.9303,
+        "logic_stages": 8
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[6]$_DFF_PN0_",
+        "path_group": "asynchronous",
+        "path_type": "min",
+        "slack_ns": 1.7623,
+        "status": "MET",
+        "arrival_ns": 2.6918,
+        "required_ns": 0.9295,
+        "logic_stages": 8
+      }
+    ],
     "setup_endpoints": [],
     "hold_endpoints": [],
     "diagnostics": [
-      "Timing and detailed routing checks are clean at the evaluated corner."
+      "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
     ],
     "raw_sources": [
-      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/1_1_yosys_canonicalize.log",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/1_synth.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/2_1_floorplan.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/2_2_floorplan_macro.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/2_3_floorplan_tapcell.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/2_4_floorplan_pdn.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/3_1_place_gp_skip_io.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/3_2_place_iop.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/3_3_place_gp.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/3_4_place_resized.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/3_5_place_dp.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/4_1_cts.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_1_grt.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_2_route.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_3_fillcell.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/6_1_fill.json",
+      "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/6_report.json",
       "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_1_grt.log",
       "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/5_2_route.log",
       "/OpenROAD-flow-scripts/flow/logs/sky130hd/pipelined_alu8/base/6_report.log",
       "/__w/pd-project/pd-project/out/stage1_alu8/sta_reports/sta_summary.rpt",
+      "/__w/pd-project/pd-project/out/stage1_alu8/sta_reports/power.rpt",
       "/OpenROAD-flow-scripts/flow/reports/sky130hd/pipelined_alu8/base/6_finish.rpt"
     ]
   },
@@ -66,43 +531,46 @@
     "sklearn_enabled": true,
     "baseline_run_id": "iter00_baseline",
     "best_run_id": "iter04_gaussian",
-    "pareto_run_ids": [],
+    "pareto_run_ids": [
+      "iter00_baseline",
+      "iter04_gaussian"
+    ],
     "feature_importance": [
       {
-        "knob": "ABC_AREA",
-        "importance": 0.2393
-      },
-      {
         "knob": "CORE_UTILIZATION",
-        "importance": 0.185
+        "importance": 0.2969
       },
       {
-        "knob": "HOLD_SLACK_MARGIN",
-        "importance": 0.1096
-      },
-      {
-        "knob": "ROUTING_LAYER_ADJUSTMENT",
-        "importance": 0.0966
-      },
-      {
-        "knob": "PLACE_DENSITY",
-        "importance": 0.0942
+        "knob": "ABC_AREA",
+        "importance": 0.162
       },
       {
         "knob": "TNS_END_PERCENT",
-        "importance": 0.0796
+        "importance": 0.1197
       },
       {
-        "knob": "CTS_CLUSTER_SIZE",
-        "importance": 0.0774
+        "knob": "PLACE_DENSITY",
+        "importance": 0.1128
       },
       {
-        "knob": "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT",
-        "importance": 0.0618
+        "knob": "ROUTING_LAYER_ADJUSTMENT",
+        "importance": 0.0871
+      },
+      {
+        "knob": "HOLD_SLACK_MARGIN",
+        "importance": 0.0734
       },
       {
         "knob": "SETUP_SLACK_MARGIN",
-        "importance": 0.0564
+        "importance": 0.0665
+      },
+      {
+        "knob": "CTS_CLUSTER_SIZE",
+        "importance": 0.046
+      },
+      {
+        "knob": "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT",
+        "importance": 0.0355
       }
     ],
     "total_runs": 5,
@@ -111,7 +579,7 @@
       {
         "run_id": "iter00_baseline",
         "status": "ok",
-        "elapsed_s": 406.92,
+        "elapsed_s": 370.48,
         "params": {
           "CORE_UTILIZATION": 50,
           "PLACE_DENSITY": 0.72,
@@ -139,23 +607,30 @@
           },
           "clock_period_ns": 6.5,
           "timing": {
+            "clock_skew_setup_ns": 0.303767,
+            "clock_skew_hold_ns": 0.134892,
+            "setup_violation_count": 20,
+            "hold_violation_count": 0,
             "wns_setup_ns": -0.44224580804754066,
             "tns_setup_ns": -2.3413729395786635,
             "wns_hold_ns": 0.24238400861355455,
             "tns_hold_ns": 0.0,
+            "drv_violator_lines": 0,
             "effective_period_ns": 6.9422,
             "achieved_fmax_mhz": 144.05
           },
           "power": {
-            "internal_power_w": 0.0122,
-            "switching_power_w": 0.00935,
-            "leakage_power_w": 4.46e-08,
-            "total_power_w": 0.0215,
+            "internal_power_w": 0.01217911,
+            "switching_power_w": 0.009346048,
+            "leakage_power_w": 4.455374e-08,
+            "total_power_w": 0.0215252,
             "power_source": "OpenSTA estimated (default activity, pre-silicon)"
           },
           "area": {
-            "design_area_um2": null,
-            "utilization_pct": null
+            "design_area_um2": 98339.32,
+            "utilization_pct": 58.03,
+            "die_area_um2": 181003.45,
+            "core_area_um2": 169471.29
           },
           "congestion": {
             "total_overflow": null,
@@ -169,23 +644,481 @@
             "total_vias": 63537
           },
           "synthesis": {
-            "cell_count": null,
-            "flip_flop_count": null,
-            "chip_area_um2": null
+            "cell_count": 8767,
+            "flip_flop_count": 727,
+            "total_inst_count": 24251
           },
-          "critical_paths_setup": [],
-          "critical_paths_hold": [],
+          "critical_paths_setup": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[24]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2533,
+              "status": "MET",
+              "arrival_ns": 2.7761,
+              "required_ns": 7.0293,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[25]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2545,
+              "status": "MET",
+              "arrival_ns": 2.775,
+              "required_ns": 7.0294,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2609,
+              "status": "MET",
+              "arrival_ns": 2.7828,
+              "required_ns": 7.0438,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.261,
+              "status": "MET",
+              "arrival_ns": 2.7828,
+              "required_ns": 7.0438,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[34]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.271,
+              "status": "MET",
+              "arrival_ns": 2.7743,
+              "required_ns": 7.0453,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[22]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2711,
+              "status": "MET",
+              "arrival_ns": 2.7806,
+              "required_ns": 7.0517,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[19]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2711,
+              "status": "MET",
+              "arrival_ns": 2.7806,
+              "required_ns": 7.0517,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2711,
+              "status": "MET",
+              "arrival_ns": 2.7805,
+              "required_ns": 7.0516,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2724,
+              "status": "MET",
+              "arrival_ns": 2.7804,
+              "required_ns": 7.0528,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[27]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2725,
+              "status": "MET",
+              "arrival_ns": 2.7802,
+              "required_ns": 7.0528,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "result_out[31]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2728,
+              "status": "MET",
+              "arrival_ns": 2.7801,
+              "required_ns": 7.0529,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s3_mode[0]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.273,
+              "status": "MET",
+              "arrival_ns": 2.7806,
+              "required_ns": 7.0536,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s3_mode[1]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2731,
+              "status": "MET",
+              "arrival_ns": 2.7805,
+              "required_ns": 7.0535,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s3_mode[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2732,
+              "status": "MET",
+              "arrival_ns": 2.7803,
+              "required_ns": 7.0535,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "sat_flag_out$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2732,
+              "status": "MET",
+              "arrival_ns": 2.78,
+              "required_ns": 7.0533,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_bias[28]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2734,
+              "status": "MET",
+              "arrival_ns": 2.7802,
+              "required_ns": 7.0535,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_bias[28]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2742,
+              "status": "MET",
+              "arrival_ns": 2.7792,
+              "required_ns": 7.0534,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2792,
+              "status": "MET",
+              "arrival_ns": 2.7552,
+              "required_ns": 7.0344,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_bias[29]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2823,
+              "status": "MET",
+              "arrival_ns": 2.7806,
+              "required_ns": 7.0629,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[24]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2825,
+              "status": "MET",
+              "arrival_ns": 2.7829,
+              "required_ns": 7.0654,
+              "logic_stages": 16
+            }
+          ],
+          "critical_paths_hold": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][44]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2947,
+              "status": "MET",
+              "arrival_ns": 1.523,
+              "required_ns": 1.2283,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][44]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2982,
+              "status": "MET",
+              "arrival_ns": 1.5264,
+              "required_ns": 1.2282,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][44]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3016,
+              "status": "MET",
+              "arrival_ns": 1.53,
+              "required_ns": 1.2284,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][44]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3053,
+              "status": "MET",
+              "arrival_ns": 1.5341,
+              "required_ns": 1.2288,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][6]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3157,
+              "status": "MET",
+              "arrival_ns": 1.5507,
+              "required_ns": 1.2349,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][6]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3164,
+              "status": "MET",
+              "arrival_ns": 1.5507,
+              "required_ns": 1.2343,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][7]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3164,
+              "status": "MET",
+              "arrival_ns": 1.5536,
+              "required_ns": 1.2372,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][6]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3176,
+              "status": "MET",
+              "arrival_ns": 1.5528,
+              "required_ns": 1.2352,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][7]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3196,
+              "status": "MET",
+              "arrival_ns": 1.5574,
+              "required_ns": 1.2378,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][7]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3197,
+              "status": "MET",
+              "arrival_ns": 1.5575,
+              "required_ns": 1.2379,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3198,
+              "status": "MET",
+              "arrival_ns": 1.5575,
+              "required_ns": 1.2377,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][7]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3205,
+              "status": "MET",
+              "arrival_ns": 1.5568,
+              "required_ns": 1.2363,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][9]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3206,
+              "status": "MET",
+              "arrival_ns": 1.5573,
+              "required_ns": 1.2367,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][9]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3208,
+              "status": "MET",
+              "arrival_ns": 1.5575,
+              "required_ns": 1.2367,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][9]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3212,
+              "status": "MET",
+              "arrival_ns": 1.5587,
+              "required_ns": 1.2375,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3226,
+              "status": "MET",
+              "arrival_ns": 1.5608,
+              "required_ns": 1.2383,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3242,
+              "status": "MET",
+              "arrival_ns": 1.563,
+              "required_ns": 1.2388,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3249,
+              "status": "MET",
+              "arrival_ns": 1.564,
+              "required_ns": 1.239,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b3[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.327,
+              "status": "MET",
+              "arrival_ns": 1.5675,
+              "required_ns": 1.2405,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][62]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.3273,
+              "status": "MET",
+              "arrival_ns": 1.566,
+              "required_ns": 1.2387,
+              "logic_stages": 12
+            }
+          ],
           "setup_endpoints": [],
           "hold_endpoints": [],
           "diagnostics": [
-            "Setup violation detected (WNS=-0.4422 ns, TNS=-2.3414 ns). Recommend increasing TNS_END_PERCENT, adding setup slack margin, tuning PLACE_DENSITY, or adjusting CTS clustering."
+            "Setup violation detected (WNS=-0.4422 ns, TNS=-2.3414 ns). Recommend enabling ABC_AREA optimization, lowering CORE_UTILIZATION for buffering headroom, or increasing TNS_END_PERCENT."
           ],
           "raw_sources": [
-            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/1_1_yosys_canonicalize.log",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/1_synth.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/2_1_floorplan.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/2_2_floorplan_macro.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/2_3_floorplan_tapcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/2_4_floorplan_pdn.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/3_1_place_gp_skip_io.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/3_2_place_iop.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/3_3_place_gp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/3_4_place_resized.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/3_5_place_dp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/4_1_cts.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/5_1_grt.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/5_2_route.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/5_3_fillcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/6_1_fill.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/6_report.json",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/5_1_grt.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/5_2_route.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter00_baseline/6_report.log",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter00_baseline/sta_reports/sta_summary.rpt",
+            "/__w/pd-project/pd-project/out/stage2_simd_mac/iter00_baseline/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter00_baseline/6_finish.rpt"
           ]
         },
@@ -197,7 +1130,7 @@
       {
         "run_id": "iter01_doe_seed",
         "status": "ok",
-        "elapsed_s": 316.83,
+        "elapsed_s": 283.73,
         "params": {
           "CORE_UTILIZATION": 38,
           "PLACE_DENSITY": 0.56,
@@ -225,23 +1158,30 @@
           },
           "clock_period_ns": 6.5,
           "timing": {
+            "clock_skew_setup_ns": 0.310729,
+            "clock_skew_hold_ns": 0.13566,
+            "setup_violation_count": 15,
+            "hold_violation_count": 0,
             "wns_setup_ns": -0.6707510292600397,
             "tns_setup_ns": -2.9483811782108957,
             "wns_hold_ns": 0.21743019111712752,
             "tns_hold_ns": 0.0,
+            "drv_violator_lines": 0,
             "effective_period_ns": 7.1708,
             "achieved_fmax_mhz": 139.46
           },
           "power": {
-            "internal_power_w": 0.0129,
-            "switching_power_w": 0.0102,
-            "leakage_power_w": 4.58e-08,
-            "total_power_w": 0.023,
+            "internal_power_w": 0.01285615,
+            "switching_power_w": 0.0101613,
+            "leakage_power_w": 4.576152e-08,
+            "total_power_w": 0.0230175,
             "power_source": "OpenSTA estimated (default activity, pre-silicon)"
           },
           "area": {
-            "design_area_um2": null,
-            "utilization_pct": null
+            "design_area_um2": 101173.28,
+            "utilization_pct": 45.38,
+            "die_area_um2": 236443.93,
+            "core_area_um2": 222951.33
           },
           "congestion": {
             "total_overflow": null,
@@ -255,27 +1195,485 @@
             "total_vias": 63892
           },
           "synthesis": {
-            "cell_count": null,
-            "flip_flop_count": null,
-            "chip_area_um2": null
+            "cell_count": 8939,
+            "flip_flop_count": 727,
+            "total_inst_count": 32118
           },
-          "critical_paths_setup": [],
-          "critical_paths_hold": [],
+          "critical_paths_setup": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2642,
+              "status": "MET",
+              "arrival_ns": 2.8724,
+              "required_ns": 7.1367,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.269,
+              "status": "MET",
+              "arrival_ns": 2.8746,
+              "required_ns": 7.1436,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2711,
+              "status": "MET",
+              "arrival_ns": 2.8738,
+              "required_ns": 7.1449,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[7]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2715,
+              "status": "MET",
+              "arrival_ns": 2.8725,
+              "required_ns": 7.144,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2717,
+              "status": "MET",
+              "arrival_ns": 2.8732,
+              "required_ns": 7.1449,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2717,
+              "status": "MET",
+              "arrival_ns": 2.8723,
+              "required_ns": 7.144,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[27]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2736,
+              "status": "MET",
+              "arrival_ns": 2.8793,
+              "required_ns": 7.1529,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[23]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2738,
+              "status": "MET",
+              "arrival_ns": 2.8792,
+              "required_ns": 7.153,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[28]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2738,
+              "status": "MET",
+              "arrival_ns": 2.8792,
+              "required_ns": 7.153,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[30]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2739,
+              "status": "MET",
+              "arrival_ns": 2.8792,
+              "required_ns": 7.1531,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[25]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.274,
+              "status": "MET",
+              "arrival_ns": 2.8789,
+              "required_ns": 7.1529,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[29]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.274,
+              "status": "MET",
+              "arrival_ns": 2.8791,
+              "required_ns": 7.1531,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[31]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2743,
+              "status": "MET",
+              "arrival_ns": 2.8786,
+              "required_ns": 7.1529,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[21]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2744,
+              "status": "MET",
+              "arrival_ns": 2.8784,
+              "required_ns": 7.1528,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[26]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2748,
+              "status": "MET",
+              "arrival_ns": 2.8782,
+              "required_ns": 7.153,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[17]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2764,
+              "status": "MET",
+              "arrival_ns": 2.8775,
+              "required_ns": 7.1539,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[20]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2772,
+              "status": "MET",
+              "arrival_ns": 2.8768,
+              "required_ns": 7.154,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[16]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2776,
+              "status": "MET",
+              "arrival_ns": 2.8764,
+              "required_ns": 7.1541,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[18]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2783,
+              "status": "MET",
+              "arrival_ns": 2.8758,
+              "required_ns": 7.1541,
+              "logic_stages": 16
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[22]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2858,
+              "status": "MET",
+              "arrival_ns": 2.8785,
+              "required_ns": 7.1643,
+              "logic_stages": 16
+            }
+          ],
+          "critical_paths_hold": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2174,
+              "status": "MET",
+              "arrival_ns": 1.5649,
+              "required_ns": 1.3475,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[7]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2188,
+              "status": "MET",
+              "arrival_ns": 1.5662,
+              "required_ns": 1.3474,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2193,
+              "status": "MET",
+              "arrival_ns": 1.5669,
+              "required_ns": 1.3476,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2203,
+              "status": "MET",
+              "arrival_ns": 1.5679,
+              "required_ns": 1.3476,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][11]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6809,
+              "status": "MET",
+              "arrival_ns": 1.9176,
+              "required_ns": 1.2366,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.685,
+              "status": "MET",
+              "arrival_ns": 1.92,
+              "required_ns": 1.235,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6951,
+              "status": "MET",
+              "arrival_ns": 1.9308,
+              "required_ns": 1.2358,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6979,
+              "status": "MET",
+              "arrival_ns": 1.934,
+              "required_ns": 1.2361,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7026,
+              "status": "MET",
+              "arrival_ns": 1.9397,
+              "required_ns": 1.237,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7051,
+              "status": "MET",
+              "arrival_ns": 1.9422,
+              "required_ns": 1.2371,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7103,
+              "status": "MET",
+              "arrival_ns": 1.9483,
+              "required_ns": 1.238,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.711,
+              "status": "MET",
+              "arrival_ns": 1.9423,
+              "required_ns": 1.2314,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.711,
+              "status": "MET",
+              "arrival_ns": 1.9424,
+              "required_ns": 1.2314,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7134,
+              "status": "MET",
+              "arrival_ns": 1.9449,
+              "required_ns": 1.2316,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7156,
+              "status": "MET",
+              "arrival_ns": 1.9499,
+              "required_ns": 1.2343,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7159,
+              "status": "MET",
+              "arrival_ns": 1.9478,
+              "required_ns": 1.2319,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "lane_pos_mask[0]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7212,
+              "status": "MET",
+              "arrival_ns": 1.9627,
+              "required_ns": 1.2415,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7218,
+              "status": "MET",
+              "arrival_ns": 1.9542,
+              "required_ns": 1.2325,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7238,
+              "status": "MET",
+              "arrival_ns": 1.9563,
+              "required_ns": 1.2325,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b3[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7252,
+              "status": "MET",
+              "arrival_ns": 1.9755,
+              "required_ns": 1.2504,
+              "logic_stages": 12
+            }
+          ],
           "setup_endpoints": [],
           "hold_endpoints": [],
           "diagnostics": [
-            "Setup violation detected (WNS=-0.6708 ns, TNS=-2.9484 ns). Recommend increasing TNS_END_PERCENT, adding setup slack margin, tuning PLACE_DENSITY, or adjusting CTS clustering."
+            "Setup violation detected (WNS=-0.6708 ns, TNS=-2.9484 ns). Recommend enabling ABC_AREA optimization, lowering CORE_UTILIZATION for buffering headroom, or increasing TNS_END_PERCENT."
           ],
           "raw_sources": [
-            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/1_1_yosys_canonicalize.log",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/1_synth.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/2_1_floorplan.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/2_2_floorplan_macro.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/2_3_floorplan_tapcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/2_4_floorplan_pdn.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/3_1_place_gp_skip_io.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/3_2_place_iop.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/3_3_place_gp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/3_4_place_resized.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/3_5_place_dp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/4_1_cts.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/5_1_grt.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/5_2_route.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/5_3_fillcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/6_1_fill.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/6_report.json",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/5_1_grt.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/5_2_route.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter01_doe_seed/6_report.log",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter01_doe_seed/sta_reports/sta_summary.rpt",
+            "/__w/pd-project/pd-project/out/stage2_simd_mac/iter01_doe_seed/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter01_doe_seed/6_finish.rpt"
           ]
         },
-        "score": -229.2246,
+        "score": -230.0715,
         "gds_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter01_doe_seed/6_final.gds",
         "odb_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter01_doe_seed/6_final.odb",
         "strategy": "doe_seed"
@@ -283,7 +1681,7 @@
       {
         "run_id": "iter02_doe_seed",
         "status": "ok",
-        "elapsed_s": 330.64,
+        "elapsed_s": 313.07,
         "params": {
           "CORE_UTILIZATION": 44,
           "PLACE_DENSITY": 0.62,
@@ -311,23 +1709,30 @@
           },
           "clock_period_ns": 6.5,
           "timing": {
+            "clock_skew_setup_ns": 0.308451,
+            "clock_skew_hold_ns": 0.150853,
+            "setup_violation_count": 13,
+            "hold_violation_count": 0,
             "wns_setup_ns": -0.6280518505253408,
             "tns_setup_ns": -2.0165705232003868,
             "wns_hold_ns": 0.2501592892529631,
             "tns_hold_ns": 0.0,
+            "drv_violator_lines": 0,
             "effective_period_ns": 7.1281,
             "achieved_fmax_mhz": 140.29
           },
           "power": {
-            "internal_power_w": 0.0128,
-            "switching_power_w": 0.00975,
-            "leakage_power_w": 4.55e-08,
-            "total_power_w": 0.0225,
+            "internal_power_w": 0.01279132,
+            "switching_power_w": 0.009752248,
+            "leakage_power_w": 4.545024e-08,
+            "total_power_w": 0.02254361,
             "power_source": "OpenSTA estimated (default activity, pre-silicon)"
           },
           "area": {
-            "design_area_um2": null,
-            "utilization_pct": null
+            "design_area_um2": 101145.76,
+            "utilization_pct": 52.47,
+            "die_area_um2": 204968.98,
+            "core_area_um2": 192781.14
           },
           "congestion": {
             "total_overflow": null,
@@ -341,27 +1746,485 @@
             "total_vias": 63826
           },
           "synthesis": {
-            "cell_count": null,
-            "flip_flop_count": null,
-            "chip_area_um2": null
+            "cell_count": 8864,
+            "flip_flop_count": 727,
+            "total_inst_count": 27828
           },
-          "critical_paths_setup": [],
-          "critical_paths_hold": [],
+          "critical_paths_setup": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1177,
+              "status": "MET",
+              "arrival_ns": 2.8568,
+              "required_ns": 6.9746,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1182,
+              "status": "MET",
+              "arrival_ns": 2.8567,
+              "required_ns": 6.975,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1394,
+              "status": "MET",
+              "arrival_ns": 2.8596,
+              "required_ns": 6.9991,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1395,
+              "status": "MET",
+              "arrival_ns": 2.8596,
+              "required_ns": 6.9991,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1415,
+              "status": "MET",
+              "arrival_ns": 2.856,
+              "required_ns": 6.9975,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1439,
+              "status": "MET",
+              "arrival_ns": 2.8596,
+              "required_ns": 7.0035,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1439,
+              "status": "MET",
+              "arrival_ns": 2.8597,
+              "required_ns": 7.0036,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[4]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1446,
+              "status": "MET",
+              "arrival_ns": 2.8591,
+              "required_ns": 7.0037,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.148,
+              "status": "MET",
+              "arrival_ns": 2.8452,
+              "required_ns": 6.9932,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1481,
+              "status": "MET",
+              "arrival_ns": 2.845,
+              "required_ns": 6.9931,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1567,
+              "status": "MET",
+              "arrival_ns": 2.8359,
+              "required_ns": 6.9926,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1581,
+              "status": "MET",
+              "arrival_ns": 2.8345,
+              "required_ns": 6.9927,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1597,
+              "status": "MET",
+              "arrival_ns": 2.833,
+              "required_ns": 6.9928,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[7]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1602,
+              "status": "MET",
+              "arrival_ns": 2.8326,
+              "required_ns": 6.9929,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a2[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1645,
+              "status": "MET",
+              "arrival_ns": 2.8331,
+              "required_ns": 6.9976,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][21]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1722,
+              "status": "MET",
+              "arrival_ns": 2.8597,
+              "required_ns": 7.0319,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][23]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.173,
+              "status": "MET",
+              "arrival_ns": 2.8601,
+              "required_ns": 7.0331,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][23]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1732,
+              "status": "MET",
+              "arrival_ns": 2.8603,
+              "required_ns": 7.0334,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][23]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1732,
+              "status": "MET",
+              "arrival_ns": 2.8602,
+              "required_ns": 7.0334,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][21]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.1732,
+              "status": "MET",
+              "arrival_ns": 2.86,
+              "required_ns": 7.0332,
+              "logic_stages": 14
+            }
+          ],
+          "critical_paths_hold": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[23]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2762,
+              "status": "MET",
+              "arrival_ns": 1.594,
+              "required_ns": 1.3178,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[25]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2768,
+              "status": "MET",
+              "arrival_ns": 1.5945,
+              "required_ns": 1.3177,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[24]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2769,
+              "status": "MET",
+              "arrival_ns": 1.5946,
+              "required_ns": 1.3177,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[22]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.288,
+              "status": "MET",
+              "arrival_ns": 1.5938,
+              "required_ns": 1.3058,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7421,
+              "status": "MET",
+              "arrival_ns": 1.9139,
+              "required_ns": 1.1718,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7423,
+              "status": "MET",
+              "arrival_ns": 1.9138,
+              "required_ns": 1.1716,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7424,
+              "status": "MET",
+              "arrival_ns": 1.9139,
+              "required_ns": 1.1715,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7426,
+              "status": "MET",
+              "arrival_ns": 1.914,
+              "required_ns": 1.1714,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7426,
+              "status": "MET",
+              "arrival_ns": 1.914,
+              "required_ns": 1.1713,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.743,
+              "status": "MET",
+              "arrival_ns": 1.9148,
+              "required_ns": 1.1719,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7433,
+              "status": "MET",
+              "arrival_ns": 1.9151,
+              "required_ns": 1.1718,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[1][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7589,
+              "status": "MET",
+              "arrival_ns": 1.9745,
+              "required_ns": 1.2156,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][8]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7592,
+              "status": "MET",
+              "arrival_ns": 1.9748,
+              "required_ns": 1.2156,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][2]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7603,
+              "status": "MET",
+              "arrival_ns": 1.9777,
+              "required_ns": 1.2174,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "lane_pos_mask[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.761,
+              "status": "MET",
+              "arrival_ns": 1.9779,
+              "required_ns": 1.2169,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][4]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.761,
+              "status": "MET",
+              "arrival_ns": 1.9777,
+              "required_ns": 1.2166,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][5]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7614,
+              "status": "MET",
+              "arrival_ns": 1.9772,
+              "required_ns": 1.2158,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[3][4]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7615,
+              "status": "MET",
+              "arrival_ns": 1.9778,
+              "required_ns": 1.2163,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[2][5]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7615,
+              "status": "MET",
+              "arrival_ns": 1.977,
+              "required_ns": 1.2155,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][5]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7615,
+              "status": "MET",
+              "arrival_ns": 1.9762,
+              "required_ns": 1.2146,
+              "logic_stages": 12
+            }
+          ],
           "setup_endpoints": [],
           "hold_endpoints": [],
           "diagnostics": [
-            "Setup violation detected (WNS=-0.6281 ns, TNS=-2.0166 ns). Recommend increasing TNS_END_PERCENT, adding setup slack margin, tuning PLACE_DENSITY, or adjusting CTS clustering."
+            "Setup violation detected (WNS=-0.6281 ns, TNS=-2.0166 ns). Recommend enabling ABC_AREA optimization, lowering CORE_UTILIZATION for buffering headroom, or increasing TNS_END_PERCENT."
           ],
           "raw_sources": [
-            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/1_1_yosys_canonicalize.log",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/1_synth.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/2_1_floorplan.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/2_2_floorplan_macro.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/2_3_floorplan_tapcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/2_4_floorplan_pdn.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/3_1_place_gp_skip_io.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/3_2_place_iop.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/3_3_place_gp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/3_4_place_resized.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/3_5_place_dp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/4_1_cts.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/5_1_grt.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/5_2_route.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/5_3_fillcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/6_1_fill.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/6_report.json",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/5_1_grt.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/5_2_route.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter02_doe_seed/6_report.log",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter02_doe_seed/sta_reports/sta_summary.rpt",
+            "/__w/pd-project/pd-project/out/stage2_simd_mac/iter02_doe_seed/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter02_doe_seed/6_finish.rpt"
           ]
         },
-        "score": -210.9033,
+        "score": -211.7915,
         "gds_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter02_doe_seed/6_final.gds",
         "odb_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter02_doe_seed/6_final.odb",
         "strategy": "doe_seed"
@@ -369,7 +2232,7 @@
       {
         "run_id": "iter03_doe_seed",
         "status": "ok",
-        "elapsed_s": 345.11,
+        "elapsed_s": 321.07,
         "params": {
           "CORE_UTILIZATION": 35,
           "PLACE_DENSITY": 0.52,
@@ -397,23 +2260,30 @@
           },
           "clock_period_ns": 6.5,
           "timing": {
+            "clock_skew_setup_ns": 0.313799,
+            "clock_skew_hold_ns": 0.141458,
+            "setup_violation_count": 0,
+            "hold_violation_count": 0,
             "wns_setup_ns": 0.06216538570980834,
             "tns_setup_ns": 0.0,
             "wns_hold_ns": 0.17597224175906406,
             "tns_hold_ns": 0.0,
+            "drv_violator_lines": 0,
             "effective_period_ns": 6.4378,
             "achieved_fmax_mhz": 155.33
           },
           "power": {
-            "internal_power_w": 0.0118,
-            "switching_power_w": 0.0104,
-            "leakage_power_w": 5.49e-08,
-            "total_power_w": 0.0222,
+            "internal_power_w": 0.0117769,
+            "switching_power_w": 0.01040477,
+            "leakage_power_w": 5.492816e-08,
+            "total_power_w": 0.02218173,
             "power_source": "OpenSTA estimated (default activity, pre-silicon)"
           },
           "area": {
-            "design_area_um2": null,
-            "utilization_pct": null
+            "design_area_um2": 98328.05,
+            "utilization_pct": 39.51,
+            "die_area_um2": 262707.5,
+            "core_area_um2": 248889.96
           },
           "congestion": {
             "total_overflow": null,
@@ -427,27 +2297,485 @@
             "total_vias": 73427
           },
           "synthesis": {
-            "cell_count": null,
-            "flip_flop_count": null,
-            "chip_area_um2": null
+            "cell_count": 11645,
+            "flip_flop_count": 727,
+            "total_inst_count": 40127
           },
-          "critical_paths_setup": [],
-          "critical_paths_hold": [],
+          "critical_paths_setup": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3814,
+              "status": "MET",
+              "arrival_ns": 2.6538,
+              "required_ns": 7.0352,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4044,
+              "status": "MET",
+              "arrival_ns": 2.6622,
+              "required_ns": 7.0665,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4049,
+              "status": "MET",
+              "arrival_ns": 2.6621,
+              "required_ns": 7.0669,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4058,
+              "status": "MET",
+              "arrival_ns": 2.662,
+              "required_ns": 7.0678,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.406,
+              "status": "MET",
+              "arrival_ns": 2.6618,
+              "required_ns": 7.0678,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4063,
+              "status": "MET",
+              "arrival_ns": 2.6616,
+              "required_ns": 7.0679,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4063,
+              "status": "MET",
+              "arrival_ns": 2.6616,
+              "required_ns": 7.0679,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4098,
+              "status": "MET",
+              "arrival_ns": 2.661,
+              "required_ns": 7.0708,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4105,
+              "status": "MET",
+              "arrival_ns": 2.6603,
+              "required_ns": 7.0708,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[19]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4106,
+              "status": "MET",
+              "arrival_ns": 2.6593,
+              "required_ns": 7.0699,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[16]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4111,
+              "status": "MET",
+              "arrival_ns": 2.6594,
+              "required_ns": 7.0704,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[17]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4116,
+              "status": "MET",
+              "arrival_ns": 2.6586,
+              "required_ns": 7.0701,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[23]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4122,
+              "status": "MET",
+              "arrival_ns": 2.658,
+              "required_ns": 7.0701,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[21]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4133,
+              "status": "MET",
+              "arrival_ns": 2.6569,
+              "required_ns": 7.0702,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[18]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4143,
+              "status": "MET",
+              "arrival_ns": 2.6594,
+              "required_ns": 7.0737,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[30]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4152,
+              "status": "MET",
+              "arrival_ns": 2.6417,
+              "required_ns": 7.0569,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[27]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4152,
+              "status": "MET",
+              "arrival_ns": 2.6414,
+              "required_ns": 7.0566,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[29]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4152,
+              "status": "MET",
+              "arrival_ns": 2.6417,
+              "required_ns": 7.0569,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[28]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4152,
+              "status": "MET",
+              "arrival_ns": 2.6416,
+              "required_ns": 7.0568,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[22]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.4153,
+              "status": "MET",
+              "arrival_ns": 2.6551,
+              "required_ns": 7.0704,
+              "logic_stages": 14
+            }
+          ],
+          "critical_paths_hold": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.176,
+              "status": "MET",
+              "arrival_ns": 1.6119,
+              "required_ns": 1.4359,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.178,
+              "status": "MET",
+              "arrival_ns": 1.614,
+              "required_ns": 1.4359,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.1833,
+              "status": "MET",
+              "arrival_ns": 1.6192,
+              "required_ns": 1.4359,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2088,
+              "status": "MET",
+              "arrival_ns": 1.6367,
+              "required_ns": 1.4279,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2097,
+              "status": "MET",
+              "arrival_ns": 1.6376,
+              "required_ns": 1.4279,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2111,
+              "status": "MET",
+              "arrival_ns": 1.6387,
+              "required_ns": 1.4276,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[18]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.213,
+              "status": "MET",
+              "arrival_ns": 1.6397,
+              "required_ns": 1.4266,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b0[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2245,
+              "status": "MET",
+              "arrival_ns": 1.6255,
+              "required_ns": 1.401,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b0[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2256,
+              "status": "MET",
+              "arrival_ns": 1.6275,
+              "required_ns": 1.4018,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[20]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2261,
+              "status": "MET",
+              "arrival_ns": 1.6407,
+              "required_ns": 1.4145,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2271,
+              "status": "MET",
+              "arrival_ns": 1.6413,
+              "required_ns": 1.4142,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2271,
+              "status": "MET",
+              "arrival_ns": 1.6411,
+              "required_ns": 1.4141,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[15]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2271,
+              "status": "MET",
+              "arrival_ns": 1.6414,
+              "required_ns": 1.4143,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b0[1]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.229,
+              "status": "MET",
+              "arrival_ns": 1.6315,
+              "required_ns": 1.4025,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6736,
+              "status": "MET",
+              "arrival_ns": 1.9449,
+              "required_ns": 1.2713,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b3[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6757,
+              "status": "MET",
+              "arrival_ns": 1.9639,
+              "required_ns": 1.2882,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "acc_reg[3]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6766,
+              "status": "MET",
+              "arrival_ns": 1.9642,
+              "required_ns": 1.2876,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "weight_bank[0][48]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6766,
+              "status": "MET",
+              "arrival_ns": 1.9848,
+              "required_ns": 1.3082,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s3_val[2]$_DFFE_PN0P_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6767,
+              "status": "MET",
+              "arrival_ns": 1.9642,
+              "required_ns": 1.2875,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.6769,
+              "status": "MET",
+              "arrival_ns": 1.9661,
+              "required_ns": 1.2891,
+              "logic_stages": 12
+            }
+          ],
           "setup_endpoints": [],
           "hold_endpoints": [],
           "diagnostics": [
-            "Timing and detailed routing checks are clean at the evaluated corner."
+            "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
           ],
           "raw_sources": [
-            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/1_1_yosys_canonicalize.log",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/1_synth.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/2_1_floorplan.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/2_2_floorplan_macro.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/2_3_floorplan_tapcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/2_4_floorplan_pdn.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/3_1_place_gp_skip_io.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/3_2_place_iop.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/3_3_place_gp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/3_4_place_resized.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/3_5_place_dp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/4_1_cts.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/5_1_grt.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/5_2_route.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/5_3_fillcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/6_1_fill.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/6_report.json",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/5_1_grt.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/5_2_route.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter03_doe_seed/6_report.log",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter03_doe_seed/sta_reports/sta_summary.rpt",
+            "/__w/pd-project/pd-project/out/stage2_simd_mac/iter03_doe_seed/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter03_doe_seed/6_finish.rpt"
           ]
         },
-        "score": 6.1575,
+        "score": 6.2433,
         "gds_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter03_doe_seed/6_final.gds",
         "odb_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter03_doe_seed/6_final.odb",
         "strategy": "doe_seed"
@@ -455,7 +2783,7 @@
       {
         "run_id": "iter04_gaussian",
         "status": "ok",
-        "elapsed_s": 340.42,
+        "elapsed_s": 316.98,
         "params": {
           "CORE_UTILIZATION": 34,
           "PLACE_DENSITY": 0.598,
@@ -483,23 +2811,30 @@
           },
           "clock_period_ns": 6.5,
           "timing": {
+            "clock_skew_setup_ns": 0.289233,
+            "clock_skew_hold_ns": 0.138285,
+            "setup_violation_count": 0,
+            "hold_violation_count": 0,
             "wns_setup_ns": 0.0729660796880362,
             "tns_setup_ns": 0.0,
             "wns_hold_ns": 0.19986851628347502,
             "tns_hold_ns": 0.0,
+            "drv_violator_lines": 0,
             "effective_period_ns": 6.427,
             "achieved_fmax_mhz": 155.59
           },
           "power": {
-            "internal_power_w": 0.0117,
-            "switching_power_w": 0.0103,
-            "leakage_power_w": 5.5e-08,
-            "total_power_w": 0.022,
+            "internal_power_w": 0.01168394,
+            "switching_power_w": 0.01032129,
+            "leakage_power_w": 5.504655e-08,
+            "total_power_w": 0.02200529,
             "power_source": "OpenSTA estimated (default activity, pre-silicon)"
           },
           "area": {
-            "design_area_um2": null,
-            "utilization_pct": null
+            "design_area_um2": 98309.29,
+            "utilization_pct": 38.51,
+            "die_area_um2": 270254.42,
+            "core_area_um2": 255313.62
           },
           "congestion": {
             "total_overflow": null,
@@ -513,27 +2848,485 @@
             "total_vias": 73675
           },
           "synthesis": {
-            "cell_count": null,
-            "flip_flop_count": null,
-            "chip_area_um2": null
+            "cell_count": 11675,
+            "flip_flop_count": 727,
+            "total_inst_count": 40946
           },
-          "critical_paths_setup": [],
-          "critical_paths_hold": [],
+          "critical_paths_setup": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2373,
+              "status": "MET",
+              "arrival_ns": 2.753,
+              "required_ns": 6.9903,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2373,
+              "status": "MET",
+              "arrival_ns": 2.7529,
+              "required_ns": 6.9902,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2373,
+              "status": "MET",
+              "arrival_ns": 2.7531,
+              "required_ns": 6.9904,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[4]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2598,
+              "status": "MET",
+              "arrival_ns": 2.7638,
+              "required_ns": 7.0236,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2645,
+              "status": "MET",
+              "arrival_ns": 2.762,
+              "required_ns": 7.0265,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[13]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2811,
+              "status": "MET",
+              "arrival_ns": 2.7609,
+              "required_ns": 7.0421,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2814,
+              "status": "MET",
+              "arrival_ns": 2.7606,
+              "required_ns": 7.042,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[12]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2821,
+              "status": "MET",
+              "arrival_ns": 2.76,
+              "required_ns": 7.0421,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2843,
+              "status": "MET",
+              "arrival_ns": 2.7574,
+              "required_ns": 7.0416,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a1[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.2847,
+              "status": "MET",
+              "arrival_ns": 2.7638,
+              "required_ns": 7.0485,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[29]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3031,
+              "status": "MET",
+              "arrival_ns": 2.7491,
+              "required_ns": 7.0523,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p2[30]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3037,
+              "status": "MET",
+              "arrival_ns": 2.7486,
+              "required_ns": 7.0523,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a3[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3073,
+              "status": "MET",
+              "arrival_ns": 2.7707,
+              "required_ns": 7.078,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.315,
+              "status": "MET",
+              "arrival_ns": 2.7527,
+              "required_ns": 7.0677,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[1]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3168,
+              "status": "MET",
+              "arrival_ns": 2.7525,
+              "required_ns": 7.0693,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b1[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3171,
+              "status": "MET",
+              "arrival_ns": 2.7522,
+              "required_ns": 7.0693,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[7]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3172,
+              "status": "MET",
+              "arrival_ns": 2.7488,
+              "required_ns": 7.0661,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3173,
+              "status": "MET",
+              "arrival_ns": 2.7487,
+              "required_ns": 7.066,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3173,
+              "status": "MET",
+              "arrival_ns": 2.7486,
+              "required_ns": 7.0659,
+              "logic_stages": 14
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[11]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "max",
+              "slack_ns": 4.3174,
+              "status": "MET",
+              "arrival_ns": 2.7482,
+              "required_ns": 7.0655,
+              "logic_stages": 14
+            }
+          ],
+          "critical_paths_hold": [
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2564,
+              "status": "MET",
+              "arrival_ns": 1.6929,
+              "required_ns": 1.4364,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2694,
+              "status": "MET",
+              "arrival_ns": 1.6917,
+              "required_ns": 1.4223,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[2]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2696,
+              "status": "MET",
+              "arrival_ns": 1.6924,
+              "required_ns": 1.4228,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[0]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2696,
+              "status": "MET",
+              "arrival_ns": 1.6923,
+              "required_ns": 1.4227,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[4]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.2706,
+              "status": "MET",
+              "arrival_ns": 1.6935,
+              "required_ns": 1.4229,
+              "logic_stages": 10
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[10]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7693,
+              "status": "MET",
+              "arrival_ns": 1.9895,
+              "required_ns": 1.2203,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[8]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7698,
+              "status": "MET",
+              "arrival_ns": 1.9897,
+              "required_ns": 1.2198,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7705,
+              "status": "MET",
+              "arrival_ns": 1.9894,
+              "required_ns": 1.2189,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[7]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7706,
+              "status": "MET",
+              "arrival_ns": 1.992,
+              "required_ns": 1.2214,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7712,
+              "status": "MET",
+              "arrival_ns": 1.9926,
+              "required_ns": 1.2214,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_a0[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7712,
+              "status": "MET",
+              "arrival_ns": 1.9926,
+              "required_ns": 1.2214,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b3[9]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7725,
+              "status": "MET",
+              "arrival_ns": 2.0462,
+              "required_ns": 1.2737,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s1_b3[14]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7753,
+              "status": "MET",
+              "arrival_ns": 2.0486,
+              "required_ns": 1.2733,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p0[1]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7757,
+              "status": "MET",
+              "arrival_ns": 2.0384,
+              "required_ns": 1.2627,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "lane_pos_mask[3]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7758,
+              "status": "MET",
+              "arrival_ns": 2.0391,
+              "required_ns": 1.2633,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[4]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7759,
+              "status": "MET",
+              "arrival_ns": 2.0403,
+              "required_ns": 1.2645,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[5]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.776,
+              "status": "MET",
+              "arrival_ns": 2.0407,
+              "required_ns": 1.2647,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[6]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.776,
+              "status": "MET",
+              "arrival_ns": 2.0406,
+              "required_ns": 1.2646,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[0]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7766,
+              "status": "MET",
+              "arrival_ns": 2.0396,
+              "required_ns": 1.263,
+              "logic_stages": 12
+            },
+            {
+              "startpoint": "rst_n",
+              "endpoint": "s2_p1[1]$_DFF_PN0_",
+              "path_group": "asynchronous",
+              "path_type": "min",
+              "slack_ns": 0.7767,
+              "status": "MET",
+              "arrival_ns": 2.0397,
+              "required_ns": 1.263,
+              "logic_stages": 12
+            }
+          ],
           "setup_endpoints": [],
           "hold_endpoints": [],
           "diagnostics": [
-            "Timing and detailed routing checks are clean at the evaluated corner."
+            "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
           ],
           "raw_sources": [
-            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/1_1_yosys_canonicalize.log",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/1_synth.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/2_1_floorplan.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/2_2_floorplan_macro.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/2_3_floorplan_tapcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/2_4_floorplan_pdn.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/3_1_place_gp_skip_io.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/3_2_place_iop.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/3_3_place_gp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/3_4_place_resized.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/3_5_place_dp.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/4_1_cts.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/5_1_grt.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/5_2_route.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/5_3_fillcell.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/6_1_fill.json",
+            "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/6_report.json",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/5_1_grt.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/5_2_route.log",
             "/OpenROAD-flow-scripts/flow/logs/sky130hd/simd_mac_engine/iter04_gaussian/6_report.log",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/sta_reports/sta_summary.rpt",
+            "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter04_gaussian/6_finish.rpt"
           ]
         },
-        "score": 7.8257,
+        "score": 7.8729,
         "gds_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/6_final.gds",
         "odb_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/6_final.odb",
         "strategy": "gaussian_process_ei"
