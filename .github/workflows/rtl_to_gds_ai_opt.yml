@@ -138,7 +138,7 @@ jobs:
           CLK="${{ github.event.inputs.clock_period || '6.5' }}"
           mkdir -p "$WORKDIR/out/stage2_simd_mac" "$WORKDIR/out/images" "$WORKDIR/out/charts"
 
-          python3 "$WORKDIR/scripts/ai_optimizer.py" \
+          python3 -u "$WORKDIR/scripts/ai_optimizer.py" \
             --orfs-flow-dir "$ORFS_FLOW" \
             --design simd_mac_engine \
             --platform "$PLATFORM" \
@@ -192,6 +192,10 @@ jobs:
           cp -f out/stage2_simd_mac/optimization_summary.json out/stage2_simd_mac/best_6_final.gds out/stage2_simd_mac/best_metrics.json verified_outputs/stage2_simd_mac/ || true
           cp -f out/stage2_simd_mac/iter00_baseline/metrics.json verified_outputs/stage2_simd_mac/baseline_metrics.json || true
           cp -rf out/stage2_simd_mac/iter00_baseline/sta_reports verified_outputs/stage2_simd_mac/baseline_sta_reports || true
+          cp -rf out/stage2_simd_mac/best_sta_reports verified_outputs/stage2_simd_mac/best_sta_reports || true
+          cp -f out/stage2_simd_mac/iter00_baseline/orfs_logs/5_1_grt.log verified_outputs/stage2_simd_mac/baseline_5_1_grt.log || true
+          cp -f out/stage2_simd_mac/iter00_baseline/orfs_logs/6_report.log verified_outputs/stage2_simd_mac/baseline_6_report.log || true
+          cp -f out/stage1_alu8/orfs_logs/5_1_grt.log verified_outputs/stage1_alu8/stage1_5_1_grt.log || true
           cp -f out/charts/*.png verified_outputs/charts/ || true
           cp -f out/images/*.png verified_outputs/layouts/ || true
           ls -lh verified_outputs/stage1_alu8 verified_outputs/stage2_simd_mac verified_outputs/charts verified_outputs/layouts || true
