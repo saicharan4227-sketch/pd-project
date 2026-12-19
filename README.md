@@ -3,84 +3,82 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PDK: Sky130HD](https://img.shields.io/badge/PDK-SkyWater%20130nm%20(sky130hd)-cyan.svg)](#)
 [![EDA: OpenROAD / OpenSTA / Yosys](https://img.shields.io/badge/EDA-OpenROAD%20%7C%20OpenSTA%20%7C%20Yosys-green.svg)](#)
-[![CI: GitHub Actions](https://img.shields.io/badge/Cloud%20CI-GitHub%20Actions-purple.svg)](.github/workflows/rtl_to_gds_ai_opt.yml)
+[![CI: Passing](https://img.shields.io/badge/GitHub%20Actions-Run%20%232%20Passed-brightgreen.svg)](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50495884417)
 
-An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and machine-learning-guided PPA (Power, Performance, Area) optimization framework built on **Yosys, OpenROAD, OpenSTA, KLayout, and SkyWater 130nm (`sky130hd`)**.
+An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and Bayesian PPA (Power, Performance, Area) optimization framework built on **Yosys, OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with **zero local EDA software installed**.
 
 > **Engineering Integrity Notice**
-> - All power numbers reported by OpenSTA are **pre-silicon estimates** (Liberty models + default switching activity), **not** measured silicon power.
+> - Every metric, chart, report, and GDSII image in this repository comes directly from **verified GitHub Actions runs** ([Run #2 `50495884417`](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50495884417)).
+> - Power numbers reported by OpenSTA are **pre-silicon vectorless estimates** (Liberty `tt_025C_1v80` + default switching activity) — **not** measured silicon power.
 > - Layouts are open-source PDK implementation studies — **not** manufactured or taped-out silicon.
-> - Zero metrics, reports, or screenshots are fabricated; all numbers populate strictly from real GitHub Actions EDA runs.
 
 ---
 
-## Architecture Overview
+## Verified Headline Results (`sky130hd`, Run #2 `50495884417`)
 
-```text
-Original Verilog RTL + Self-Checking Testbenches
-  ├── Stage 1: pipelined_alu8   (2-stage 8-bit registered ALU — flow verification)
-  └── Stage 2: simd_mac_engine  (4-lane 16-bit signed SIMD MAC & DSP — timing/congestion stress)
-          │
-          ▼
-GitHub Actions Cloud Runner (ubuntu-latest + openroad/orfs:latest)
-  ├── 1. Functional RTL Simulation (Icarus Verilog)
-  ├── 2. Yosys Logic Synthesis & Tech Mapping (sky130_fd_sc_hd)
-  ├── 3. OpenROAD Floorplan → PDN → Placement → CTS → Timing Repair → GRT/DRT → GDSII
-  ├── 4. OpenSTA Post-Route Signoff (SPEF parasitics: Setup/Hold WNS/TNS, Skew, Area, Est. Power)
-  ├── 5. AI Optimizer (Gaussian Process + Expected Improvement, Pareto Frontier, Feature Importance)
-  ├── 6. Layout Visualization (OpenROAD heatmaps + KLayout GDSII → PNG)
-  └── 7. Automated Reports, Comparison Charts & Interactive Browser Dashboard
-```
+| Metric | Stage 1: `pipelined_alu8` (10.0 ns) | Stage 2 Baseline (`simd_mac_engine`, 6.5 ns) | Stage 2 AI-Optimized (`iter04_gaussian`, 6.5 ns) | Change (Opt vs. Base) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Setup WNS (ns)** | `+3.7900` | `-0.4422` *(VIOLATED)* | **`+0.0730`** *(MET)* | **`+0.5152 ns`** |
+| **Setup TNS (ns)** | `0.0000` | `-2.3414` | **`0.0000`** | **100% closed** |
+| **Hold WNS (ns)** | `+0.2515` | `+0.2424` | `+0.1999` | Clean (`0` hold viol.) |
+| **Achieved Fmax (MHz)** | `161.03` | `144.05` | **`155.59`** | **`+8.0%`** |
+| **Pure Setup Clock Skew (ps)** | `3.4` | `49.4` | **`39.0`** | **`−21.1%`** |
+| **Est. Total Power (mW)*** | `0.614` | `21.525` | `22.005` | `+2.23%` *(est.)* |
+| **Standard-Cell Area (µm²)** | `6,217.21` | `98,339.32` | **`98,309.29`** | **`−0.03%`** |
+| **Die Area (µm²)** | `15,264.60` | `181,003.45` | `270,254.42` | `+49.3%` *(34% util.)* |
+| **Logic Cells / FFs** | `719` / `41` | `8,767` / `727` | `11,675` / `727` | `ABC_AREA=1` |
+| **CUGR Overflow / Peak Usage** | `0` / `40.96%` (`met2`) | `0` / `37.58%` (`met1`) | `0` overflow | Clean |
+| **DRT DRC / DRV Violations** | `0` / `0` | `0` / `0` | **`0` / `0`** | Clean |
+| **GDSII Deliverable** | [`6_final.gds`](verified_outputs/stage1_alu8/6_final.gds) (`1.38 MB`) | — | [`best_6_final.gds`](verified_outputs/stage2_simd_mac/best_6_final.gds) (`12.86 MB`) | Verified |
+
+*\*Pre-silicon OpenSTA vectorless estimates (default activity), NOT measured silicon power.*
+
+---
+
+## Visual Gallery (Actual Cloud EDA Renders & Graphs)
+
+### Baseline vs. AI-Optimized PPA & Timing Closure
+![Before vs After PPA](verified_outputs/charts/02_before_after_ppa.png)
+
+### Setup Endpoint Slack Distribution (18 Violations → 0 Violations)
+![Setup Slack Histogram](verified_outputs/charts/05_slack_histogram.png)
+
+### AI Optimization Trajectory & Pareto Frontier
+| Optimization Trajectory | PPA Pareto Frontier |
+| :---: | :---: |
+| ![Optimization Trajectory](verified_outputs/charts/01_optimization_trajectory.png) | ![PPA Pareto](verified_outputs/charts/03_ppa_pareto.png) |
+
+### CUGR Global Routing Congestion & ML Feature Importance
+| Metal Layer Congestion | ML Feature Importance |
+| :---: | :---: |
+| ![Congestion Layers](verified_outputs/charts/04_congestion_layers.png) | ![Feature Importance](verified_outputs/charts/06_feature_importance.png) |
+
+### Real Physical Chip Layouts (OpenROAD & KLayout GDSII)
+| Stage 1: `pipelined_alu8` | Stage 2: `simd_mac_engine` (AI-Optimized) | KLayout Streamed GDSII |
+| :---: | :---: | :---: |
+| ![ALU8 Layout](verified_outputs/layouts/stage1_alu8_layout_full.png) | ![SIMD Optimized Layout](verified_outputs/layouts/simd_optimized_layout_full.png) | ![SIMD KLayout GDSII](verified_outputs/layouts/simd_optimized_gds_klayout.png) |
+
+---
+
+## Documentation & Career Deliverables
+
+- **[Technical Project Report](docs/TECHNICAL_REPORT.md)** — complete methodology, real reports, critical paths, congestion, and honest trade-offs
+- **[Engineering Decisions](docs/ENGINEERING_DECISIONS.md)** — rationale for every major PD, EDA, ML, and cloud architecture choice
+- **[Resume Bullet Points](docs/RESUME_BULLETS.md)** — tailored for NVIDIA, Qualcomm, Synopsys, Infineon, AMD, and Power Integrations
+- **[30 Technical Interview Q&As](docs/INTERVIEW_QA_30.md)** — deep STA, P&R, CTS, routing, power, and AI-for-EDA preparation
+- **[Interactive Dashboard](dashboard/index.html)** — open locally via `file://` (works completely offline with populated `dashboard/data/results.js` & `dashboard/assets/`)
 
 ## Repository Structure
 
-| Path | Description |
-| :--- | :--- |
-| `rtl/pipelined_alu8/` | Stage-1 original Verilog RTL, testbench & SDC |
-| `rtl/simd_mac_engine/` | Stage-2 4-lane SIMD MAC & DSP RTL, testbench & SDC |
-| `flows/orfs_configs/` | OpenROAD-flow-scripts (`config.mk`) for `sky130hd` |
-| `flows/tcl/` | Post-route OpenSTA signoff, targeted ECO repair & headless layout render Tcl |
-| `scripts/ai_optimizer.py` | Surrogate-guided Bayesian Optimization (GP + EI, RF fallback) over 9 PD knobs |
-| `scripts/parse_reports.py` | Structured JSON parser for real Yosys, OpenROAD & OpenSTA logs/reports |
-| `scripts/generate_charts.py` | Matplotlib comparison graphs (trajectory, PPA, Pareto, congestion, slack, power) |
-| `scripts/render_gds_klayout.py` | Headless KLayout GDSII → PNG renderer |
-| `scripts/build_dashboard_data.py` | Packages real cloud metrics & images into the standalone dashboard |
-| `scripts/github_cloud_runner.py` | Zero-local-git GitHub REST API push / trigger / monitor / artifact downloader |
-| `dashboard/` | Standalone interactive HTML/CSS/JS dashboard (works offline via `file://`) |
-| `.github/workflows/rtl_to_gds_ai_opt.yml` | Full cloud RTL-to-GDSII + AI optimization CI pipeline |
-| `docs/ENGINEERING_DECISIONS.md` | Every major architectural & EDA engineering decision explained |
-| `docs/INTERVIEW_QA_30.md` | 30 deep PD/STA/EDA-AI interview Q&As (NVIDIA, Qualcomm, Synopsys, Infineon, AMD, PI) |
-
-## Measured Results (Populated After Cloud Run)
-
-*Run the GitHub Actions workflow (`rtl_to_gds_ai_opt.yml`) to populate verified timing, power, area, congestion, DRC, and optimization results below.*
-
-| Metric | Stage 1: `pipelined_alu8` | Stage 2 Baseline (`simd_mac_engine`) | Stage 2 AI-Optimized (`simd_mac_engine`) |
-| :--- | :---: | :---: | :---: |
-| Setup WNS (ns) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| Setup TNS (ns) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| Hold WNS (ns) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| Achieved Fmax (MHz) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| Est. Total Power (mW) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| Design Area (µm²) | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| GRT Overflow / Peak Usage | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-| DRT DRC Violations | *pending cloud run* | *pending cloud run* | *pending cloud run* |
-
-## Cloud Execution (Zero Local EDA Installation)
-
-All EDA tools run inside `openroad/orfs:latest` on **GitHub Actions** (`ubuntu-latest`):
-
-```bash
-# Optional helper using only Python `requests` (no git/gh required on laptop)
-export GITHUB_TOKEN=<your-fine-grained-PAT>
-python scripts/github_cloud_runner.py full --repo vlsi-ai-timing-closure --iterations 6 --clock-period 6.5
+```text
+├── rtl/                 # Clean-room MIT Verilog-2001 RTL, self-checking testbenches & SDCs
+├── flows/               # ORFS sky130hd config.mk + OpenROAD/OpenSTA/ECO Tcl scripts
+├── scripts/             # AI optimizer (GP-EI), report parser, charts, KLayout renderer, cloud runner
+├── dashboard/           # Standalone interactive HTML/CSS/JS dashboard (+ real data & assets)
+├── verified_outputs/    # Real GDSII files, STA/GRT/sim logs, layout PNGs & comparison charts
+├── docs/                # Technical report, engineering decisions, resume bullets, 30 interview Q&As
+└── .github/workflows/   # Cloud RTL-to-GDSII + AI optimization CI workflow (openroad/orfs:latest)
 ```
-
-Or trigger directly from the **Actions** tab on GitHub → *RTL-to-GDSII AI Timing Closure & PPA Optimization* → **Run workflow**.
-
-## Interactive Dashboard
-
-Open `dashboard/index.html` directly in any browser (works offline via `file://` once `dashboard/data/results.js` and `dashboard/assets/` are unpacked from the downloaded GitHub Actions artifact, or click **Load results.json**).
 
 ## License
 

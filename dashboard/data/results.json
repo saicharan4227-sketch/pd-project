@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T14:27:08.181154+00:00",
+  "generated_at_utc": "2026-12-19T14:39:44.353685+00:00",
   "data_status": "verified_cloud_eda",
   "disclaimer": "All timing, area, congestion, and DRC metrics come from actual OpenROAD/OpenSTA/Yosys runs on SkyWater sky130hd in GitHub Actions. Power numbers are pre-silicon Liberty/default-activity ESTIMATES, not measured silicon power. Not manufactured/taped-out silicon.",
   "stage1_alu8": {
@@ -35,10 +35,71 @@
       "core_area_um2": 12824.8
     },
     "congestion": {
-      "total_overflow": null,
+      "total_overflow": 0,
       "global_wirelength_um": 31581.0,
-      "max_layer_usage_pct": null,
-      "layers": []
+      "max_layer_usage_pct": 40.96,
+      "layers": [
+        {
+          "layer": "li1",
+          "dir": "V",
+          "resource": 0,
+          "demand": 0,
+          "usage_pct": 0.0,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        },
+        {
+          "layer": "met1",
+          "dir": "H",
+          "resource": 3800,
+          "demand": 1402,
+          "usage_pct": 36.9,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        },
+        {
+          "layer": "met2",
+          "dir": "V",
+          "resource": 3655,
+          "demand": 1497,
+          "usage_pct": 40.96,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        },
+        {
+          "layer": "met3",
+          "dir": "H",
+          "resource": 2526,
+          "demand": 196,
+          "usage_pct": 7.75,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        },
+        {
+          "layer": "met4",
+          "dir": "V",
+          "resource": 1619,
+          "demand": 118,
+          "usage_pct": 7.29,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        },
+        {
+          "layer": "met5",
+          "dir": "H",
+          "resource": 310,
+          "demand": 0,
+          "usage_pct": 0.0,
+          "overflow_h": 0,
+          "overflow_v": 0,
+          "overflow_total": 0
+        }
+      ]
     },
     "routing": {
       "drt_violations": 0,
@@ -494,8 +555,970 @@
         "logic_stages": 8
       }
     ],
-    "setup_endpoints": [],
-    "hold_endpoints": [],
+    "setup_endpoints": [
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "zero_out$_DFF_PN0_/D",
+        "slack_ns": 3.79,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "carry_out$_DFF_PN0_/D",
+        "slack_ns": 4.25,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[14]$_DFF_PN0_/D",
+        "slack_ns": 4.41,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[12]$_DFF_PN0_/D",
+        "slack_ns": 4.45,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[15]$_DFF_PN0_/D",
+        "slack_ns": 4.49,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[7]$_DFF_PN0_/D",
+        "slack_ns": 4.61,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[11]$_DFF_PN0_/D",
+        "slack_ns": 4.63,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[13]$_DFF_PN0_/D",
+        "slack_ns": 4.66,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[10]$_DFF_PN0_/D",
+        "slack_ns": 4.68,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[5]$_DFF_PN0_/D",
+        "slack_ns": 4.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[6]$_DFF_PN0_/D",
+        "slack_ns": 4.79,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[4]$_DFF_PN0_/D",
+        "slack_ns": 4.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[8]$_DFF_PN0_/D",
+        "slack_ns": 4.9,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[9]$_DFF_PN0_/D",
+        "slack_ns": 4.95,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[3]$_DFF_PN0_/D",
+        "slack_ns": 5.92,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[1]$_DFF_PN0_/D",
+        "slack_ns": 6.22,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[0]$_DFF_PN0_/D",
+        "slack_ns": 6.25,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[2]$_DFF_PN0_/D",
+        "slack_ns": 6.29,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[1]$_DFF_PN0_/Q",
+        "endpoint": "overflow_out$_DFF_PN0_/D",
+        "slack_ns": 6.33,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[10]$_DFF_PN0_/Q",
+        "endpoint": "result_out[10]",
+        "slack_ns": 6.75,
+        "status": "MET"
+      },
+      {
+        "startpoint": "zero_out$_DFF_PN0_/Q",
+        "endpoint": "zero_out",
+        "slack_ns": 6.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[6]$_DFF_PN0_/Q",
+        "endpoint": "result_out[6]",
+        "slack_ns": 6.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[15]$_DFF_PN0_/Q",
+        "endpoint": "result_out[15]",
+        "slack_ns": 6.78,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[15]$_DFF_PN0_/Q",
+        "endpoint": "neg_out",
+        "slack_ns": 6.78,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[4]$_DFF_PN0_/Q",
+        "endpoint": "result_out[4]",
+        "slack_ns": 6.79,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[9]$_DFF_PN0_/Q",
+        "endpoint": "result_out[9]",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[8]$_DFF_PN0_/Q",
+        "endpoint": "result_out[8]",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[11]$_DFF_PN0_/Q",
+        "endpoint": "result_out[11]",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[13]$_DFF_PN0_/Q",
+        "endpoint": "result_out[13]",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "carry_out$_DFF_PN0_/Q",
+        "endpoint": "carry_out",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[14]$_DFF_PN0_/Q",
+        "endpoint": "result_out[14]",
+        "slack_ns": 6.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "valid_out$_DFF_PN0_/Q",
+        "endpoint": "valid_out",
+        "slack_ns": 6.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "overflow_out$_DFF_PN0_/Q",
+        "endpoint": "overflow_out",
+        "slack_ns": 6.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[7]",
+        "slack_ns": 6.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[5]$_DFF_PN0_/Q",
+        "endpoint": "result_out[5]",
+        "slack_ns": 6.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[12]$_DFF_PN0_/Q",
+        "endpoint": "result_out[12]",
+        "slack_ns": 6.81,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[2]",
+        "slack_ns": 6.82,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[0]$_DFF_PN0_/Q",
+        "endpoint": "result_out[0]",
+        "slack_ns": 6.82,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[3]$_DFF_PN0_/Q",
+        "endpoint": "result_out[3]",
+        "slack_ns": 6.82,
+        "status": "MET"
+      },
+      {
+        "startpoint": "result_out[1]$_DFF_PN0_/Q",
+        "endpoint": "result_out[1]",
+        "slack_ns": 6.82,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.35,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "overflow_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[10]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "zero_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[15]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[8]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "carry_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[11]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[13]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[9]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[14]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[12]$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.36,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "valid_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 7.37,
+        "status": "MET"
+      }
+    ],
+    "hold_endpoints": [
+      {
+        "startpoint": "valid_s1$_DFF_PN0_/Q",
+        "endpoint": "valid_out$_DFF_PN0_/D",
+        "slack_ns": 0.25,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "carry_out$_DFF_PN0_/D",
+        "slack_ns": 0.8,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "overflow_out$_DFF_PN0_/D",
+        "slack_ns": 0.82,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[11]$_DFF_PN0_/D",
+        "slack_ns": 0.91,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[8]$_DFF_PN0_/D",
+        "slack_ns": 0.91,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[9]$_DFF_PN0_/D",
+        "slack_ns": 0.92,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[13]$_DFF_PN0_/D",
+        "slack_ns": 0.92,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[0]$_DFF_PN0_/D",
+        "slack_ns": 0.93,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[15]$_DFF_PN0_/D",
+        "slack_ns": 0.94,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[10]$_DFF_PN0_/D",
+        "slack_ns": 0.94,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[2]$_DFF_PN0_/Q",
+        "endpoint": "result_out[2]$_DFF_PN0_/D",
+        "slack_ns": 0.95,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[14]$_DFF_PN0_/D",
+        "slack_ns": 0.96,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[1]$_DFF_PN0_/Q",
+        "endpoint": "result_out[1]$_DFF_PN0_/D",
+        "slack_ns": 0.97,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_s1[6]$_DFF_PN0_/Q",
+        "endpoint": "result_out[6]$_DFF_PN0_/D",
+        "slack_ns": 0.99,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[3]$_DFF_PN0_/Q",
+        "endpoint": "result_out[7]$_DFF_PN0_/D",
+        "slack_ns": 1.0,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[0]$_DFF_PN0_/Q",
+        "endpoint": "result_out[4]$_DFF_PN0_/D",
+        "slack_ns": 1.02,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_s1[7]$_DFF_PN0_/Q",
+        "endpoint": "result_out[12]$_DFF_PN0_/D",
+        "slack_ns": 1.02,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[3]$_DFF_PN0_/Q",
+        "endpoint": "result_out[5]$_DFF_PN0_/D",
+        "slack_ns": 1.03,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[3]$_DFF_PN0_/Q",
+        "endpoint": "zero_out$_DFF_PN0_/D",
+        "slack_ns": 1.07,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_s1[1]$_DFF_PN0_/Q",
+        "endpoint": "result_out[3]$_DFF_PN0_/D",
+        "slack_ns": 1.09,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[4]",
+        "endpoint": "a_s1[4]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[6]",
+        "endpoint": "a_s1[6]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[4]",
+        "endpoint": "b_s1[4]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[7]",
+        "endpoint": "b_s1[7]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_in[1]",
+        "endpoint": "opcode_s1[1]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[3]",
+        "endpoint": "b_s1[3]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[6]",
+        "endpoint": "b_s1[6]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[2]",
+        "endpoint": "a_s1[2]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[0]",
+        "endpoint": "b_s1[0]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[3]",
+        "endpoint": "a_s1[3]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "valid_in",
+        "endpoint": "valid_s1$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[1]",
+        "endpoint": "a_s1[1]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[7]",
+        "endpoint": "a_s1[7]$_DFF_PN0_/D",
+        "slack_ns": 1.73,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[1]",
+        "endpoint": "b_s1[1]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[5]",
+        "endpoint": "a_s1[5]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "b_in[5]",
+        "endpoint": "b_s1[5]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "a_in[0]",
+        "endpoint": "a_s1[0]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_in[0]",
+        "endpoint": "opcode_s1[0]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_in[3]",
+        "endpoint": "opcode_s1[3]$_DFF_PN0_/D",
+        "slack_ns": 1.74,
+        "status": "MET"
+      },
+      {
+        "startpoint": "opcode_in[2]",
+        "endpoint": "opcode_s1[2]$_DFF_PN0_/D",
+        "slack_ns": 1.75,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "valid_s1$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.75,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "valid_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.75,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[12]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.75,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[14]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[9]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[13]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[11]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "carry_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[7]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[8]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[15]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "zero_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[10]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[5]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "overflow_out$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[6]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.76,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[4]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[3]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "result_out[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[1]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "a_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "b_s1[0]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      },
+      {
+        "startpoint": "rst_n",
+        "endpoint": "opcode_s1[2]$_DFF_PN0_/RESET_B",
+        "slack_ns": 1.77,
+        "status": "MET"
+      }
+    ],
     "diagnostics": [
       "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
     ],
@@ -633,10 +1656,71 @@
             "core_area_um2": 169471.29
           },
           "congestion": {
-            "total_overflow": null,
+            "total_overflow": 0,
             "global_wirelength_um": 383384.0,
-            "max_layer_usage_pct": null,
-            "layers": []
+            "max_layer_usage_pct": 37.58,
+            "layers": [
+              {
+                "layer": "li1",
+                "dir": "V",
+                "resource": 0,
+                "demand": 0,
+                "usage_pct": 0.0,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met1",
+                "dir": "H",
+                "resource": 46084,
+                "demand": 17320,
+                "usage_pct": 37.58,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met2",
+                "dir": "V",
+                "resource": 47154,
+                "demand": 17263,
+                "usage_pct": 36.61,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met3",
+                "dir": "H",
+                "resource": 31775,
+                "demand": 3186,
+                "usage_pct": 10.03,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met4",
+                "dir": "V",
+                "resource": 20526,
+                "demand": 1954,
+                "usage_pct": 9.52,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met5",
+                "dir": "H",
+                "resource": 3648,
+                "demand": 112,
+                "usage_pct": 3.07,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              }
+            ]
           },
           "routing": {
             "drt_violations": 0,
@@ -1092,8 +2176,970 @@
               "logic_stages": 12
             }
           ],
-          "setup_endpoints": [],
-          "hold_endpoints": [],
+          "setup_endpoints": [
+            {
+              "startpoint": "s1_b0[5]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[0]$_DFF_PN0_/D",
+              "slack_ns": -0.44,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[30]$_DFF_PN0_/D",
+              "slack_ns": -0.44,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_b2[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[2]$_DFF_PN0_/D",
+              "slack_ns": -0.35,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[28]$_DFF_PN0_/D",
+              "slack_ns": -0.23,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_b3[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[3]$_DFF_PN0_/D",
+              "slack_ns": -0.15,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[35]$_DFFE_PN0P_/D",
+              "slack_ns": -0.12,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p2[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[37]$_DFFE_PN0P_/D",
+              "slack_ns": -0.12,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[35]$_DFFE_PN0P_/D",
+              "slack_ns": -0.11,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p2[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[39]$_DFFE_PN0P_/D",
+              "slack_ns": -0.07,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p3[24]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[4]$_DFFE_PN0P_/D",
+              "slack_ns": -0.07,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_b1[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[1]$_DFF_PN0_/D",
+              "slack_ns": -0.04,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[13]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[38]$_DFFE_PN0P_/D",
+              "slack_ns": -0.04,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[27]$_DFFE_PN0P_/D",
+              "slack_ns": -0.03,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[1]$_DFFE_PN0P_/D",
+              "slack_ns": -0.03,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[17]$_DFFE_PN0P_/D",
+              "slack_ns": -0.03,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[37]$_DFFE_PN0P_/D",
+              "slack_ns": -0.02,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s2_p3[24]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[9]$_DFFE_PN0P_/D",
+              "slack_ns": -0.01,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[31]$_DFF_PN0_/D",
+              "slack_ns": -0.01,
+              "status": "VIOLATED"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[29]$_DFF_PN0_/D",
+              "slack_ns": 0.0,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p2[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[29]$_DFFE_PN0P_/D",
+              "slack_ns": 0.0,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[13]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[31]$_DFFE_PN0P_/D",
+              "slack_ns": 0.0,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[13]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[38]$_DFFE_PN0P_/D",
+              "slack_ns": 0.01,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[39]$_DFFE_PN0P_/D",
+              "slack_ns": 0.02,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[31]$_DFF_PN0_/D",
+              "slack_ns": 0.02,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p2[6]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[36]$_DFFE_PN0P_/D",
+              "slack_ns": 0.03,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[24]$_DFFE_PN0P_/D",
+              "slack_ns": 0.03,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[22]$_DFFE_PN0P_/D",
+              "slack_ns": 0.03,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[28]$_DFF_PN0_/D",
+              "slack_ns": 0.03,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[30]$_DFF_PN0_/D",
+              "slack_ns": 0.04,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b1[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p1[30]$_DFF_PN0_/D",
+              "slack_ns": 0.04,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[10]$_DFFE_PN0P_/D",
+              "slack_ns": 0.04,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[21]$_DFFE_PN0P_/D",
+              "slack_ns": 0.04,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a3[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[30]$_DFF_PN0_/D",
+              "slack_ns": 0.05,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[7]$_DFFE_PN0P_/D",
+              "slack_ns": 0.05,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[13]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[34]$_DFFE_PN0P_/D",
+              "slack_ns": 0.05,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[8]$_DFFE_PN0P_/D",
+              "slack_ns": 0.06,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[13]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[34]$_DFFE_PN0P_/D",
+              "slack_ns": 0.06,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[3]$_DFFE_PN0P_/D",
+              "slack_ns": 0.06,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[20]$_DFFE_PN0P_/D",
+              "slack_ns": 0.06,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[24]$_DFF_PN0_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[19]$_DFFE_PN0P_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p2[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[33]$_DFFE_PN0P_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[30]$_DFFE_PN0P_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[15]$_DFFE_PN0P_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[6]$_DFFE_PN0P_/D",
+              "slack_ns": 0.08,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p2[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[32]$_DFFE_PN0P_/D",
+              "slack_ns": 0.08,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[26]$_DFFE_PN0P_/D",
+              "slack_ns": 0.09,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[31]$_DFF_PN0_/D",
+              "slack_ns": 0.1,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[5]$_DFFE_PN0P_/D",
+              "slack_ns": 0.1,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p3[24]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[16]$_DFFE_PN0P_/D",
+              "slack_ns": 0.11,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[26]$_DFF_PN0_/D",
+              "slack_ns": 0.12,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a0[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[27]$_DFF_PN0_/D",
+              "slack_ns": 0.12,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[11]$_DFFE_PN0P_/D",
+              "slack_ns": 0.12,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[23]$_DFFE_PN0P_/D",
+              "slack_ns": 0.12,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p2[6]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[36]$_DFFE_PN0P_/D",
+              "slack_ns": 0.15,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[25]$_DFFE_PN0P_/D",
+              "slack_ns": 0.15,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[29]$_DFF_PN0_/D",
+              "slack_ns": 0.15,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b1[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p1[31]$_DFF_PN0_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[0]$_DFFE_PN0P_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[2]$_DFFE_PN0P_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[13]$_DFFE_PN0P_/D",
+              "slack_ns": 0.17,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p3[24]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[14]$_DFFE_PN0P_/D",
+              "slack_ns": 0.17,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[31]$_DFFE_PN0P_/D",
+              "slack_ns": 0.17,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b1[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p1[28]$_DFF_PN0_/D",
+              "slack_ns": 0.18,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[33]$_DFFE_PN0P_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p3[24]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[12]$_DFFE_PN0P_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[28]$_DFFE_PN0P_/D",
+              "slack_ns": 0.25,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[6]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[21]$_DFF_PN0_/D",
+              "slack_ns": 0.25,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[9]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[27]$_DFFE_PN0P_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[17]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[18]$_DFFE_PN0P_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b1[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p1[29]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b1[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p1[26]$_DFF_PN0_/D",
+              "slack_ns": 0.29,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[23]$_DFFE_PN0P_/D",
+              "slack_ns": 0.29,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[26]$_DFF_PN0_/D",
+              "slack_ns": 0.3,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a3[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[28]$_DFF_PN0_/D",
+              "slack_ns": 0.31,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[21]$_DFFE_PN0P_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s3_shift[0]$_DFF_PN0_/Q",
+              "endpoint": "sat_flag_out$_DFF_PN0_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[29]$_DFF_PN0_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s3_shift[0]$_DFF_PN0_/Q",
+              "endpoint": "result_out[1]$_DFF_PN0_/D",
+              "slack_ns": 0.34,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[19]$_DFFE_PN0P_/D",
+              "slack_ns": 0.34,
+              "status": "MET"
+            }
+          ],
+          "hold_endpoints": [
+            {
+              "startpoint": "vec_a_in[51]",
+              "endpoint": "s1_a3[3]$_DFF_PN0_/D",
+              "slack_ns": 0.24,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[35]",
+              "endpoint": "s1_a2[3]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_mode[0]$_DFF_PN0_/Q",
+              "endpoint": "s2_mode[0]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[28]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[28]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_mode[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_mode[2]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[34]",
+              "endpoint": "s1_a2[2]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_pos_mask[0]$_DFF_PN0_/Q",
+              "endpoint": "s3_pos_mask[0]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[0]",
+              "endpoint": "s1_a0[0]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_pos_mask[2]$_DFF_PN0_/Q",
+              "endpoint": "s3_pos_mask[2]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_mode[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_mode[1]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[0]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[0]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[11]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[11]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_shift[2]$_DFF_PN0_/Q",
+              "endpoint": "s2_shift[2]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[6]",
+              "endpoint": "s1_a0[6]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_pos_mask[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_pos_mask[1]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_shift[0]$_DFF_PN0_/Q",
+              "endpoint": "s2_shift[0]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_shift[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_shift[3]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[13]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[13]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[30]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[30]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[17]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[17]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[12]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[12]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[5]",
+              "endpoint": "s1_a0[5]$_DFF_PN0_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_shift[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_shift[1]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[10]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[10]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[21]",
+              "endpoint": "s1_a1[5]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[19]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[19]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[55]",
+              "endpoint": "s1_a3[7]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[25]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[25]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[22]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[22]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s3_pos_mask[3]$_DFF_PN0_/Q",
+              "endpoint": "lane_pos_mask[3]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[5]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[5]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[32]",
+              "endpoint": "s1_a2[0]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[20]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[20]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[18]",
+              "endpoint": "s1_bias[18]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[14]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[14]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[26]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[26]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[14]",
+              "endpoint": "s1_bias[14]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[17]",
+              "endpoint": "s1_a1[1]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[9]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[9]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[12]",
+              "endpoint": "s1_bias[12]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[15]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[18]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[18]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[16]",
+              "endpoint": "s1_a1[0]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[23]",
+              "endpoint": "s1_a1[7]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[19]",
+              "endpoint": "s1_bias[19]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[56]",
+              "endpoint": "s1_a3[8]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[21]",
+              "endpoint": "s1_bias[21]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[24]",
+              "endpoint": "s1_a1[8]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[26]",
+              "endpoint": "s1_bias[26]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[7]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[7]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[4]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[5]",
+              "endpoint": "s1_bias[5]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[6]",
+              "endpoint": "s1_bias[6]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "post_shift[0]",
+              "endpoint": "s1_shift[0]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[13]",
+              "endpoint": "s1_bias[13]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[24]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[24]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[27]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[27]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[15]",
+              "endpoint": "s1_bias[15]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[0]",
+              "endpoint": "s1_bias[0]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[20]",
+              "endpoint": "s1_bias[20]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[50]",
+              "endpoint": "s1_a3[2]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[3]",
+              "endpoint": "s1_bias[3]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[16]",
+              "endpoint": "s1_bias[16]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[36]",
+              "endpoint": "s1_a2[4]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[3]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[17]",
+              "endpoint": "s1_bias[17]$_DFF_PN0_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[18]",
+              "endpoint": "s1_a1[2]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[31]",
+              "endpoint": "s1_bias[31]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[23]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[23]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[19]",
+              "endpoint": "s1_a1[3]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[22]",
+              "endpoint": "s1_a1[6]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[22]",
+              "endpoint": "s1_bias[22]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[25]",
+              "endpoint": "s1_bias[25]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[49]",
+              "endpoint": "s1_a3[1]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_valid$_DFF_PN0_/Q",
+              "endpoint": "s2_valid$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[53]",
+              "endpoint": "s1_a3[5]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_bias[29]$_DFF_PN0_/Q",
+              "endpoint": "s2_bias[29]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[11]",
+              "endpoint": "s1_bias[11]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "valid_in",
+              "endpoint": "s1_valid$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[33]",
+              "endpoint": "s1_a2[1]$_DFF_PN0_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            }
+          ],
           "diagnostics": [
             "Setup violation detected (WNS=-0.4422 ns, TNS=-2.3414 ns). Recommend enabling ABC_AREA optimization, lowering CORE_UTILIZATION for buffering headroom, or increasing TNS_END_PERCENT."
           ],
@@ -3296,8 +5342,970 @@
               "logic_stages": 12
             }
           ],
-          "setup_endpoints": [],
-          "hold_endpoints": [],
+          "setup_endpoints": [
+            {
+              "startpoint": "s2_p0[31]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[0]$_DFFE_PN0P_/D",
+              "slack_ns": 0.07,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[38]$_DFFE_PN0P_/D",
+              "slack_ns": 0.13,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[30]$_DFFE_PN0P_/D",
+              "slack_ns": 0.14,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[33]$_DFFE_PN0P_/D",
+              "slack_ns": 0.14,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[0]$_DFF_PN0_/D",
+              "slack_ns": 0.15,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[31]$_DFFE_PN0P_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[0]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[34]$_DFFE_PN0P_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[36]$_DFFE_PN0P_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a1[8]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[1]$_DFF_PN0_/D",
+              "slack_ns": 0.16,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a2[8]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[2]$_DFF_PN0_/D",
+              "slack_ns": 0.17,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[25]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[37]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[22]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[35]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[11]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[9]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[38]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[18]$_DFFE_PN0P_/D",
+              "slack_ns": 0.19,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[31]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[10]$_DFFE_PN0P_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[7]$_DFFE_PN0P_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[31]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[14]$_DFFE_PN0P_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[39]$_DFFE_PN0P_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[23]$_DFFE_PN0P_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[15]$_DFFE_PN0P_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[5]$_DFF_PN0_/Q",
+              "endpoint": "s2_pos_mask[3]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[17]$_DFFE_PN0P_/D",
+              "slack_ns": 0.24,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[25]$_DFFE_PN0P_/D",
+              "slack_ns": 0.24,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[3]$_DFFE_PN0P_/D",
+              "slack_ns": 0.24,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[20]$_DFFE_PN0P_/D",
+              "slack_ns": 0.24,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[36]$_DFFE_PN0P_/D",
+              "slack_ns": 0.25,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[32]$_DFFE_PN0P_/D",
+              "slack_ns": 0.25,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[29]$_DFFE_PN0P_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[12]$_DFFE_PN0P_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[25]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[37]$_DFFE_PN0P_/D",
+              "slack_ns": 0.26,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[28]$_DFFE_PN0P_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[1]$_DFFE_PN0P_/D",
+              "slack_ns": 0.27,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[27]$_DFFE_PN0P_/D",
+              "slack_ns": 0.28,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[13]$_DFFE_PN0P_/D",
+              "slack_ns": 0.29,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[5]$_DFFE_PN0P_/D",
+              "slack_ns": 0.3,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[6]$_DFFE_PN0P_/D",
+              "slack_ns": 0.3,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[4]$_DFFE_PN0P_/D",
+              "slack_ns": 0.3,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[8]$_DFFE_PN0P_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[16]$_DFFE_PN0P_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[39]$_DFFE_PN0P_/D",
+              "slack_ns": 0.32,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[2]$_DFFE_PN0P_/D",
+              "slack_ns": 0.33,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a3[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[27]$_DFF_PN0_/D",
+              "slack_ns": 0.33,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[30]$_DFFE_PN0P_/D",
+              "slack_ns": 0.34,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[5]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[30]$_DFF_PN0_/D",
+              "slack_ns": 0.35,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[35]$_DFFE_PN0P_/D",
+              "slack_ns": 0.36,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[22]$_DFFE_PN0P_/D",
+              "slack_ns": 0.36,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[34]$_DFFE_PN0P_/D",
+              "slack_ns": 0.36,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[31]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[26]$_DFFE_PN0P_/D",
+              "slack_ns": 0.38,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[18]$_DFFE_PN0P_/D",
+              "slack_ns": 0.38,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[31]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[21]$_DFFE_PN0P_/D",
+              "slack_ns": 0.38,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[25]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[31]$_DFFE_PN0P_/D",
+              "slack_ns": 0.39,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[32]$_DFFE_PN0P_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[27]$_DFF_PN0_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[23]$_DFFE_PN0P_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[29]$_DFF_PN0_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[28]$_DFF_PN0_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[29]$_DFFE_PN0P_/D",
+              "slack_ns": 0.4,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[24]$_DFFE_PN0P_/D",
+              "slack_ns": 0.41,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a3[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[31]$_DFF_PN0_/D",
+              "slack_ns": 0.41,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[25]$_DFF_PN0_/D",
+              "slack_ns": 0.42,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a2[11]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[31]$_DFF_PN0_/D",
+              "slack_ns": 0.43,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[30]$_DFF_PN0_/D",
+              "slack_ns": 0.44,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b3[5]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[24]$_DFF_PN0_/D",
+              "slack_ns": 0.44,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[20]$_DFF_PN0_/D",
+              "slack_ns": 0.45,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a2[7]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[21]$_DFF_PN0_/D",
+              "slack_ns": 0.45,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "s3_val[19]$_DFFE_PN0P_/D",
+              "slack_ns": 0.47,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[24]$_DFF_PN0_/D",
+              "slack_ns": 0.48,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[23]$_DFF_PN0_/D",
+              "slack_ns": 0.49,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[21]$_DFF_PN0_/D",
+              "slack_ns": 0.5,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a2[3]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[17]$_DFF_PN0_/D",
+              "slack_ns": 0.5,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[26]$_DFF_PN0_/D",
+              "slack_ns": 0.5,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p1[8]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[28]$_DFFE_PN0P_/D",
+              "slack_ns": 0.51,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[31]$_DFF_PN0_/D",
+              "slack_ns": 0.51,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s2_p0[1]$_DFF_PN0_/Q",
+              "endpoint": "acc_reg[33]$_DFFE_PN0P_/D",
+              "slack_ns": 0.51,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b0[1]$_DFF_PN0_/Q",
+              "endpoint": "s2_p0[22]$_DFF_PN0_/D",
+              "slack_ns": 0.52,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_a3[15]$_DFF_PN0_/Q",
+              "endpoint": "s2_p3[29]$_DFF_PN0_/D",
+              "slack_ns": 0.52,
+              "status": "MET"
+            },
+            {
+              "startpoint": "s1_b2[4]$_DFF_PN0_/Q",
+              "endpoint": "s2_p2[30]$_DFF_PN0_/D",
+              "slack_ns": 0.53,
+              "status": "MET"
+            }
+          ],
+          "hold_endpoints": [
+            {
+              "startpoint": "vec_a_in[27]",
+              "endpoint": "s1_a1[11]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[28]",
+              "endpoint": "s1_a1[12]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[31]",
+              "endpoint": "s1_bias[31]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[29]",
+              "endpoint": "s1_a1[13]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "mode_in[0]",
+              "endpoint": "s1_mode[0]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[30]",
+              "endpoint": "s1_a1[14]$_DFF_PN0_/D",
+              "slack_ns": 0.2,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[26]",
+              "endpoint": "s1_a1[10]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "post_shift[2]",
+              "endpoint": "s1_shift[2]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[32]",
+              "endpoint": "s1_a2[0]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "post_shift[3]",
+              "endpoint": "s1_shift[3]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "mode_in[1]",
+              "endpoint": "s1_mode[1]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[38]",
+              "endpoint": "s1_a2[6]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[33]",
+              "endpoint": "s1_a2[1]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[21]",
+              "endpoint": "s1_bias[21]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[35]",
+              "endpoint": "s1_a2[3]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[26]",
+              "endpoint": "s1_bias[26]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[23]",
+              "endpoint": "s1_bias[23]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[14]",
+              "endpoint": "s1_a0[14]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[36]",
+              "endpoint": "s1_a2[4]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "post_shift[0]",
+              "endpoint": "s1_shift[0]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[17]",
+              "endpoint": "s1_a1[1]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "post_shift[1]",
+              "endpoint": "s1_shift[1]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[28]",
+              "endpoint": "s1_bias[28]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[34]",
+              "endpoint": "s1_a2[2]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[25]",
+              "endpoint": "s1_a1[9]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[24]",
+              "endpoint": "s1_bias[24]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[24]",
+              "endpoint": "s1_a1[8]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[25]",
+              "endpoint": "s1_bias[25]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[37]",
+              "endpoint": "s1_a2[5]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[39]",
+              "endpoint": "s1_a2[7]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[30]",
+              "endpoint": "s1_bias[30]$_DFF_PN0_/D",
+              "slack_ns": 0.21,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[16]",
+              "endpoint": "s1_a1[0]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[21]",
+              "endpoint": "s1_a1[5]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[41]",
+              "endpoint": "s1_a2[9]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[40]",
+              "endpoint": "s1_a2[8]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[3]",
+              "endpoint": "s1_bias[3]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[10]",
+              "endpoint": "s1_bias[10]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[9]",
+              "endpoint": "s1_bias[9]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[58]",
+              "endpoint": "s1_a3[10]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "mode_in[2]",
+              "endpoint": "s1_mode[2]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[7]",
+              "endpoint": "s1_a0[7]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[27]",
+              "endpoint": "s1_bias[27]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[57]",
+              "endpoint": "s1_a3[9]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[20]",
+              "endpoint": "s1_a1[4]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[42]",
+              "endpoint": "s1_a2[10]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[29]",
+              "endpoint": "s1_bias[29]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[22]",
+              "endpoint": "s1_a1[6]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[47]",
+              "endpoint": "s1_a2[15]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "valid_in",
+              "endpoint": "s1_valid$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[46]",
+              "endpoint": "s1_a2[14]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[12]",
+              "endpoint": "s1_bias[12]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[19]",
+              "endpoint": "s1_a1[3]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[60]",
+              "endpoint": "s1_a3[12]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[56]",
+              "endpoint": "s1_a3[8]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[11]",
+              "endpoint": "s1_bias[11]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[61]",
+              "endpoint": "s1_a3[13]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[18]",
+              "endpoint": "s1_a1[2]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[23]",
+              "endpoint": "s1_a1[7]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[15]",
+              "endpoint": "s1_a0[15]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[44]",
+              "endpoint": "s1_a2[12]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[1]",
+              "endpoint": "s1_bias[1]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[63]",
+              "endpoint": "s1_a3[15]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[59]",
+              "endpoint": "s1_a3[11]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[5]",
+              "endpoint": "s1_a0[5]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[62]",
+              "endpoint": "s1_a3[14]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[8]",
+              "endpoint": "s1_a0[8]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[10]",
+              "endpoint": "s1_a0[10]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[43]",
+              "endpoint": "s1_a2[11]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[4]",
+              "endpoint": "s1_a0[4]$_DFF_PN0_/D",
+              "slack_ns": 0.22,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[5]",
+              "endpoint": "s1_bias[5]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[45]",
+              "endpoint": "s1_a2[13]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[20]",
+              "endpoint": "s1_bias[20]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[2]",
+              "endpoint": "s1_a0[2]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[0]",
+              "endpoint": "s1_bias[0]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[7]",
+              "endpoint": "s1_bias[7]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[6]",
+              "endpoint": "s1_a0[6]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[13]",
+              "endpoint": "s1_a0[13]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[3]",
+              "endpoint": "s1_a0[3]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "vec_a_in[11]",
+              "endpoint": "s1_a0[11]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            },
+            {
+              "startpoint": "bias_in[14]",
+              "endpoint": "s1_bias[14]$_DFF_PN0_/D",
+              "slack_ns": 0.23,
+              "status": "MET"
+            }
+          ],
           "diagnostics": [
             "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
           ],
@@ -3337,6 +6345,8 @@
     "assets/chart_01_optimization_trajectory.png",
     "assets/chart_02_before_after_ppa.png",
     "assets/chart_03_ppa_pareto.png",
+    "assets/chart_04_congestion_layers.png",
+    "assets/chart_05_slack_histogram.png",
     "assets/chart_06_feature_importance.png",
     "assets/chart_07_power_breakdown.png"
   ],

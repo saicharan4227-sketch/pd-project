@@ -146,8 +146,12 @@ def parse_endpoint_slacks(text: str, max_items: int = 80) -> List[Dict[str, Any]
         line = line.strip()
         if not line or line.startswith("Startpoint") or line.startswith("-") or line.startswith("["):
             continue
-        # Handles both "sp ep slack (MET)" and "sp ep slack"
-        m = re.match(rf"^(\S+)\s+(\S+)\s+({FLOAT_RE})(?:\s+\((MET|VIOLATED)\))?$", line, re.IGNORECASE)
+        # Handles: "sp_pin (cell) ep_pin (cell) slack" or "sp ep slack (MET)"
+        m = re.match(
+            rf"^(\S+)(?:\s+\([^)]*\))?\s+(\S+)(?:\s+\([^)]*\))?\s+({FLOAT_RE})(?:\s+\((MET|VIOLATED)\))?$",
+            line,
+            re.IGNORECASE,
+        )
         if m:
             slack = float(m.group(3))
             status = m.group(4).upper() if m.group(4) else ("MET" if slack >= 0 else "VIOLATED")
@@ -164,49 +168,70 @@ def parse_endpoint_slacks(text: str, max_items: int = 80) -> List[Dict[str, Any]
 
 def parse_grt_congestion(log_text: str) -> Dict[str, Any]:
     """
-    Parses OpenROAD global_route congestion report (takes the FINAL report table).
-    Format:
-      [INFO GRT-0096] Final congestion report:
-      Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Overflow
-      ---------------------------------------------------------------------------------------
-      li1                  0             0            0.00%             0 /  0 /  0
-      met1            123456         45678           37.00%             0 /  0 /  0
+    Parses BOTH OpenROAD CUGR congestion reports ([INFO GRT-0130]) and classic
+    FastRoute GRT congestion reports ([INFO GRT-0096]).
     """
-    # Use text starting at the LAST "Final congestion report" marker if present
-    idx = log_text.rfind("Final congestion report")
-    section = log_text[idx:] if idx != -1 else log_text
-
     layers: List[Dict[str, Any]] = []
-    row_re = re.compile(
-        r"^\s*(li1|met\d+|metal\d+|M\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
-        flags=re.MULTILINE | re.IGNORECASE,
-    )
-    for m in row_re.finditer(section):
-        layers.append({
-            "layer": m.group(1),
-            "resource": int(m.group(2)),
-            "demand": int(m.group(3)),
-            "usage_pct": float(m.group(4)),
-            "overflow_h": int(m.group(5)),
-            "overflow_v": int(m.group(6)),
-            "overflow_total": int(m.group(7)),
-        })
-
-    # Parse Total summary row
     total_overflow: Optional[int] = None
-    m_tot = re.search(
-        r"^\s*Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
-        section,
-        flags=re.MULTILINE | re.IGNORECASE,
-    )
-    if m_tot:
-        total_overflow = int(m_tot.group(6))
-    else:
-        m_ovf = re.search(r"Total\s+overflow:\s*(\d+)", section, flags=re.IGNORECASE)
-        if m_ovf:
-            total_overflow = int(m_ovf.group(1))
+
+    # 1. Try CUGR format first (OpenROAD 26Q4 default)
+    cugr_idx = log_text.rfind("CUGR congestion report")
+    if cugr_idx != -1:
+        section = log_text[cugr_idx:]
+        cugr_re = re.compile(
+            r"^\s*(li1|met\d+|metal\d+|M\d+)\s+([HV])\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*$",
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        for m in cugr_re.finditer(section):
+            res = float(m.group(3))
+            tot_dmd = float(m.group(6))
+            layers.append({
+                "layer": m.group(1),
+                "dir": m.group(2),
+                "resource": int(round(res)),
+                "demand": int(round(tot_dmd)),
+                "usage_pct": float(m.group(7)),
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": max(0, int(round(tot_dmd - res))) if res > 0 else 0,
+            })
+        m_tot_cong = re.search(rf"Total congestion:\s*({FLOAT_RE})", log_text, flags=re.IGNORECASE)
+        if m_tot_cong:
+            total_overflow = int(round(float(m_tot_cong.group(1))))
         elif layers:
             total_overflow = sum(l["overflow_total"] for l in layers)
+
+    # 2. Fallback to classic FastRoute GRT-0096 format
+    if not layers:
+        idx = log_text.rfind("Final congestion report")
+        section = log_text[idx:] if idx != -1 else log_text
+        row_re = re.compile(
+            r"^\s*(li1|met\d+|metal\d+|M\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        for m in row_re.finditer(section):
+            layers.append({
+                "layer": m.group(1),
+                "resource": int(m.group(2)),
+                "demand": int(m.group(3)),
+                "usage_pct": float(m.group(4)),
+                "overflow_h": int(m.group(5)),
+                "overflow_v": int(m.group(6)),
+                "overflow_total": int(m.group(7)),
+            })
+        m_tot = re.search(
+            r"^\s*Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+            section,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        if m_tot:
+            total_overflow = int(m_tot.group(6))
+        else:
+            m_ovf = re.search(r"Total\s+overflow:\s*(\d+)", section, flags=re.IGNORECASE)
+            if m_ovf:
+                total_overflow = int(m_ovf.group(1))
+            elif layers:
+                total_overflow = sum(l["overflow_total"] for l in layers)
 
     m_wl = re.search(rf"Total\s+wirelength:\s*({FLOAT_RE})\s*um", log_text, flags=re.IGNORECASE)
     total_wirelength_um = float(m_wl.group(1)) if m_wl else None
