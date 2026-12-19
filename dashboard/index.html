@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Assisted VLSI Timing Closure & PPA Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="chip-icon">IC</div>
+      <div>
+        <h1>AI-Assisted Timing Closure &amp; PPA Dashboard</h1>
+        <p class="subtitle">SkyWater 130nm (sky130hd) &bull; Yosys &bull; OpenROAD &bull; OpenSTA &bull; Bayesian Optimization</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="status-badge" class="badge pending">Awaiting Cloud EDA Run</span>
+      <label class="upload-btn">
+        Load results.json
+        <input id="json-loader" type="file" accept=".json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="disclaimer-bar" class="disclaimer">
+      <strong>Engineering Integrity Notice:</strong>
+      Power metrics reported by OpenSTA are <em>pre-silicon estimates</em> based on Liberty models and default activity — NOT measured silicon power.
+      Layouts are open-source PDK implementation studies (not manufactured/taped-out silicon). Zero numbers are fabricated.
+    </section>
+
+    <section id="empty-state" class="card empty-state">
+      <h2>No Verified Cloud EDA Data Loaded Yet</h2>
+      <p>
+        This dashboard intentionally displays no placeholder or synthetic metrics. Run the GitHub Actions workflow
+        (<code>.github/workflows/rtl_to_gds_ai_opt.yml</code>), place the downloaded <code>dashboard/data/results.js</code>
+        and <code>dashboard/assets/</code> into this folder, or click <strong>Load results.json</strong> above.
+      </p>
+    </section>
+
+    <div id="dashboard-content" class="hidden">
+      <nav class="tabs">
+        <button class="tab active" data-tab="overview">Overview &amp; PPA</button>
+        <button class="tab" data-tab="iterations">AI Optimization Iterations</button>
+        <button class="tab" data-tab="timing">Critical Paths (Setup/Hold)</button>
+        <button class="tab" data-tab="congestion">Congestion &amp; Routing</button>
+        <button class="tab" data-tab="layouts">GDSII Layouts &amp; Charts</button>
+        <button class="tab" data-tab="stage1">Stage 1: pipelined_alu8</button>
+      </nav>
+
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Baseline vs. AI-Optimized Comparison (<code>simd_mac_engine</code>)</h3>
+            <table class="data-table" id="compare-table"></table>
+          </div>
+          <div class="card">
+            <h3>Automated Engineering Diagnostics</h3>
+            <ul id="diagnostics-list" class="diag-list"></ul>
+            <h3 style="margin-top:1.25rem;">Best AI-Selected Physical Design Knobs</h3>
+            <div id="best-knobs" class="knob-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-iterations" class="tab-panel">
+        <div class="card">
+          <h3>Optimization History (Real OpenROAD/OpenSTA Runs)</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="iter-table"></table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>ML Surrogate Feature Importance</h3>
+          <div id="feature-importance-bars" class="bar-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-timing" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h3>Setup Critical Paths — Baseline</h3>
+            <div class="table-wrap"><table class="data-table" id="setup-base-table"></table></div>
+          </div>
+          <div class="card">
+            <h3>Setup Critical Paths — AI-Optimized</h3>
+            <div class="table-wrap"><table class="data-table" id="setup-opt-table"></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Hold Critical Paths — AI-Optimized</h3>
+          <div class="table-wrap"><table class="data-table" id="hold-opt-table"></table></div>
+        </div>
+      </section>
+
+      <section id="tab-congestion" class="tab-panel">
+        <div class="card">
+          <h3>Global Routing Metal Layer Usage (Baseline vs. AI-Optimized)</h3>
+          <div class="table-wrap"><table class="data-table" id="cong-table"></table></div>
+        </div>
+      </section>
+
+      <section id="tab-layouts" class="tab-panel">
+        <div class="card">
+          <h3>Optimization Comparison Graphs</h3>
+          <div id="charts-gallery" class="gallery-grid"></div>
+        </div>
+        <div class="card">
+          <h3>Real GDSII &amp; OpenROAD Layout Snapshots</h3>
+          <div id="layouts-gallery" class="gallery-grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-stage1" class="tab-panel">
+        <div class="card">
+          <h3>Stage 1 Verified Flow: <code>pipelined_alu8</code> (10.0 ns target)</h3>
+          <div class="kpi-grid" id="stage1-kpis"></div>
+          <ul id="stage1-diags" class="diag-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="meta-timestamp"></span>
+    <span>MIT License &bull; AI-Assisted Timing Closure &amp; PPA Optimization Framework</span>
+  </footer>
+
+  <!-- Populated by build_dashboard_data.py after actual GitHub Actions EDA run -->
+  <script src="data/results.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
