@@ -1,0 +1,67 @@
+name: Extract Optimized CUGR Congestion Report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-best-grt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      PLATFORM: sky130hd
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run iter04_gaussian through Global Route (CUGR) & Detailed Route
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            [ -d "$d" ] && export PATH="$d:$PATH"
+          done
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+
+          WORKDIR="$PWD"
+          mkdir -p "$ORFS_FLOW/designs/src/simd_mac_engine" "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine"
+          cp rtl/simd_mac_engine/simd_mac_engine.v rtl/simd_mac_engine/constraint.sdc "$ORFS_FLOW/designs/src/simd_mac_engine/"
+          cp flows/orfs_configs/simd_mac_engine/config.mk "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine/"
+
+          cd "$ORFS_FLOW"
+          export FLOW_VARIANT="iter04_gaussian"
+          export CLOCK_PERIOD="6.5"
+          export CORE_UTILIZATION="34"
+          export PLACE_DENSITY="0.598"
+          export TNS_END_PERCENT="69"
+          export SETUP_SLACK_MARGIN="0.098"
+          export HOLD_SLACK_MARGIN="0.101"
+          export CELL_PAD_IN_SITES_GLOBAL_PLACEMENT="2"
+          export CTS_CLUSTER_SIZE="26"
+          export ROUTING_LAYER_ADJUSTMENT="0.202"
+          export ABC_AREA="1"
+
+          make DESIGN_CONFIG="designs/$PLATFORM/simd_mac_engine/config.mk" clean_all
+          make DESIGN_CONFIG="designs/$PLATFORM/simd_mac_engine/config.mk" route
+
+          LOG="$ORFS_FLOW/logs/$PLATFORM/simd_mac_engine/iter04_gaussian"
+          mkdir -p "$WORKDIR/verified_outputs/stage2_simd_mac"
+          cp -f "$LOG/5_1_grt.log" "$WORKDIR/verified_outputs/stage2_simd_mac/best_5_1_grt.log"
+          cp -f "$LOG/5_2_route.log" "$WORKDIR/verified_outputs/stage2_simd_mac/best_5_2_route.log" || true
+          echo "=== CUGR EXCERPT ==="
+          grep -A 12 "CUGR congestion report" "$WORKDIR/verified_outputs/stage2_simd_mac/best_5_1_grt.log" || true
+
+          cd "$WORKDIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add verified_outputs/stage2_simd_mac/best_5_1_grt.log verified_outputs/stage2_simd_mac/best_5_2_route.log
+          git diff --cached --quiet || git commit -m "Add verified iter04_gaussian CUGR 5_1_grt.log [skip ci]"
+          git push origin HEAD:main
