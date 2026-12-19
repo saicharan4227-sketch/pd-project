@@ -1,0 +1,8 @@
+Clock clk
+ 0.5820 source latency p3[6]$_DFF_PN0_/CLK ^
+-0.5588 target latency s23[24]$_DFF_PN0_/CLK ^
+ 0.2500 clock uncertainty
+ 0.0000 CRPR
+--------------
+ 0.2732 setup skew
+

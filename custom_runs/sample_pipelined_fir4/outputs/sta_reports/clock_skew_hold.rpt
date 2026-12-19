@@ -1,0 +1,8 @@
+Clock clk
+ 0.5525 source latency x0[0]$_DFF_PN0_/CLK ^
+-0.5767 target latency p0[6]$_DFF_PN0_/CLK ^
+-0.1000 clock uncertainty
+ 0.0000 CRPR
+--------------
+-0.1242 hold skew
+
