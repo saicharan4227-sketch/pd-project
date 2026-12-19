@@ -317,8 +317,8 @@ def run_orfs_flow(
     cmd = ["make", f"DESIGN_CONFIG={config_mk}", "clean_all", "finish"]
     # Clean only this variant, then run full RTL->GDSII
     t0 = time.time()
-    print(f"\n[ai_optimizer] === Running {design} / {run_id} ===")
-    print(f"[ai_optimizer] Params: {json.dumps(params)}")
+    print(f"\n[ai_optimizer] === Running {design} / {run_id} ===", flush=True)
+    print(f"[ai_optimizer] Params: {json.dumps(params)}", flush=True)
 
     clean_cmd = ["make", f"DESIGN_CONFIG={config_mk}", "clean_all"]
     subprocess.run(clean_cmd, cwd=orfs_flow_dir, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
@@ -402,8 +402,11 @@ def run_orfs_flow(
         f"WNS_h={metrics['timing'].get('wns_hold_ns')} ns | "
         f"Pwr={metrics['power'].get('total_power_w')} W | "
         f"Area={metrics['area'].get('design_area_um2')} um^2 | "
+        f"Cells={metrics['synthesis'].get('cell_count')} | "
         f"OVF={metrics['congestion'].get('total_overflow')} | "
-        f"DRC={metrics['routing'].get('drt_violations')}"
+        f"MaxUse={metrics['congestion'].get('max_layer_usage_pct')}% | "
+        f"DRC={metrics['routing'].get('drt_violations')}",
+        flush=True,
     )
     return {
         "run_id": run_id,
@@ -514,15 +517,21 @@ def main() -> None:
     summary_path = args.out_dir / "optimization_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    # Copy best GDS/ODB shortcuts
+    # Copy best GDS/ODB/reports shortcuts
     for ext in ["6_final.gds", "6_final.odb", "6_final.v", "6_final.spef", "6_final.sdc", "metrics.json"]:
         src = args.out_dir / best["run_id"] / ext
         if src.is_file():
             shutil.copy2(src, args.out_dir / f"best_{ext}")
+    best_sta = args.out_dir / best["run_id"] / "sta_reports"
+    if best_sta.is_dir():
+        dst_sta = args.out_dir / "best_sta_reports"
+        if dst_sta.exists():
+            shutil.rmtree(dst_sta)
+        shutil.copytree(best_sta, dst_sta)
 
-    print(f"\n[ai_optimizer] DONE! Baseline={base['run_id']} (score={base.get('score')}) | Best={best['run_id']} (score={best.get('score')})")
-    print(f"[ai_optimizer] Pareto frontier: {pareto}")
-    print(f"[ai_optimizer] Saved {summary_path}")
+    print(f"\n[ai_optimizer] DONE! Baseline={base['run_id']} (score={base.get('score')}) | Best={best['run_id']} (score={best.get('score')})", flush=True)
+    print(f"[ai_optimizer] Pareto frontier: {pareto}", flush=True)
+    print(f"[ai_optimizer] Saved {summary_path}", flush=True)
 
 
 if __name__ == "__main__":

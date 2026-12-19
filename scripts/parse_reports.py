@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -47,31 +46,32 @@ def first_int(pattern: str, text: str) -> Optional[int]:
 
 
 def parse_sta_summary(text: str) -> Dict[str, Optional[float]]:
-    out: Dict[str, Optional[float]] = {
-        "wns_setup_ns": None,
-        "wns_hold_ns": None,
-        "tns_setup_ns": None,
-        "tns_hold_ns": None,
-    }
-    sections = {
+    mapping = {
         "WNS_MAX": "wns_setup_ns",
         "WNS_MIN": "wns_hold_ns",
         "TNS_MAX": "tns_setup_ns",
         "TNS_MIN": "tns_hold_ns",
+        "DIE_AREA_UM2": "die_area_um2",
+        "CORE_AREA_UM2": "core_area_um2",
+        "STD_CELL_AREA_UM2": "design_area_um2",
+        "UTILIZATION_PCT": "utilization_pct",
+        "LOGIC_CELL_COUNT": "logic_cell_count",
+        "FLIP_FLOP_COUNT": "flip_flop_count",
+        "TOTAL_INST_COUNT": "total_inst_count",
     }
-    for sec, key in sections.items():
+    out: Dict[str, Optional[float]] = {}
+    for sec, key in mapping.items():
         m = re.search(rf"===\s*{sec}\s*===\s*\n\s*({FLOAT_RE})", text)
         if m:
-            out[key] = float(m.group(1))
+            val = float(m.group(1))
+            if key.endswith("_count"):
+                out[key] = int(round(val))
+            else:
+                out[key] = val
     return out
 
 
 def parse_power_report(text: str) -> Dict[str, Optional[float]]:
-    """
-    Parses OpenSTA `report_power` table.
-    IMPORTANT: Values are pre-silicon ESTIMATED power from Liberty models
-    and default/propagated switching activity — NOT measured silicon power.
-    """
     result: Dict[str, Optional[float]] = {
         "internal_power_w": None,
         "switching_power_w": None,
@@ -108,7 +108,7 @@ def parse_area_report(text: str) -> Dict[str, Optional[float]]:
     return out
 
 
-def parse_critical_paths(text: str, max_paths: int = 15) -> List[Dict[str, Any]]:
+def parse_critical_paths(text: str, max_paths: int = 20) -> List[Dict[str, Any]]:
     paths: List[Dict[str, Any]] = []
     blocks = re.split(r"(?=^Startpoint:\s*)", text, flags=re.MULTILINE)
     for blk in blocks:
@@ -121,7 +121,6 @@ def parse_critical_paths(text: str, max_paths: int = 15) -> List[Dict[str, Any]]
         sl = re.search(rf"({FLOAT_RE})\s+slack\s+\((MET|VIOLATED)\)", blk, re.IGNORECASE)
         arr = re.search(rf"({FLOAT_RE})\s+data arrival time", blk, re.IGNORECASE)
         req = re.search(rf"({FLOAT_RE})\s+data required time", blk, re.IGNORECASE)
-        # Approximate logic stages by counting cell lines containing '(' and ')'
         stages = len(re.findall(r"\([^)]*sky130_[^)]*\)", blk))
         if not stages:
             stages = max(0, len(re.findall(r"\s+\^|\s+v\s", blk)) // 2)
@@ -141,19 +140,22 @@ def parse_critical_paths(text: str, max_paths: int = 15) -> List[Dict[str, Any]]
     return paths
 
 
-def parse_endpoint_slacks(text: str, max_items: int = 50) -> List[Dict[str, Any]]:
+def parse_endpoint_slacks(text: str, max_items: int = 80) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     for line in text.splitlines():
         line = line.strip()
-        if not line or line.startswith("Startpoint") or line.startswith("-"):
+        if not line or line.startswith("Startpoint") or line.startswith("-") or line.startswith("["):
             continue
-        m = re.match(rf"^(\S+)\s+(\S+)\s+({FLOAT_RE})\s+\((MET|VIOLATED)\)$", line, re.IGNORECASE)
+        # Handles both "sp ep slack (MET)" and "sp ep slack"
+        m = re.match(rf"^(\S+)\s+(\S+)\s+({FLOAT_RE})(?:\s+\((MET|VIOLATED)\))?$", line, re.IGNORECASE)
         if m:
+            slack = float(m.group(3))
+            status = m.group(4).upper() if m.group(4) else ("MET" if slack >= 0 else "VIOLATED")
             items.append({
                 "startpoint": m.group(1),
                 "endpoint": m.group(2),
-                "slack_ns": float(m.group(3)),
-                "status": m.group(4).upper(),
+                "slack_ns": slack,
+                "status": status,
             })
         if len(items) >= max_items:
             break
@@ -161,38 +163,53 @@ def parse_endpoint_slacks(text: str, max_items: int = 50) -> List[Dict[str, Any]
 
 
 def parse_grt_congestion(log_text: str) -> Dict[str, Any]:
-    """Parses OpenROAD global_route congestion table & overflow summary."""
+    """
+    Parses OpenROAD global_route congestion report (takes the FINAL report table).
+    Format:
+      [INFO GRT-0096] Final congestion report:
+      Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Overflow
+      ---------------------------------------------------------------------------------------
+      li1                  0             0            0.00%             0 /  0 /  0
+      met1            123456         45678           37.00%             0 /  0 /  0
+    """
+    # Use text starting at the LAST "Final congestion report" marker if present
+    idx = log_text.rfind("Final congestion report")
+    section = log_text[idx:] if idx != -1 else log_text
+
     layers: List[Dict[str, Any]] = []
-    total_overflow: Optional[int] = None
-    total_wirelength_um: Optional[float] = None
-
-    m_ovf = re.search(r"Total\s+overflow:\s*(\d+)", log_text, flags=re.IGNORECASE)
-    if m_ovf:
-        total_overflow = int(m_ovf.group(1))
-
-    m_wl = re.search(rf"Total\s+wirelength:\s*({FLOAT_RE})\s*um", log_text, flags=re.IGNORECASE)
-    if m_wl:
-        total_wirelength_um = float(m_wl.group(1))
-
-    # Match ORFS GRT layer table rows:
-    # met1       1234     5678     21.70%    0 / 0 / 0
     row_re = re.compile(
-        r"^(li1|met\d|metal\d|M\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+        r"^\s*(li1|met\d+|metal\d+|M\d+)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
         flags=re.MULTILINE | re.IGNORECASE,
     )
-    for m in row_re.finditer(log_text):
+    for m in row_re.finditer(section):
         layers.append({
             "layer": m.group(1),
             "resource": int(m.group(2)),
             "demand": int(m.group(3)),
             "usage_pct": float(m.group(4)),
-            "overflow_total": int(m.group(5)),
-            "overflow_h": int(m.group(6)),
-            "overflow_v": int(m.group(7)),
+            "overflow_h": int(m.group(5)),
+            "overflow_v": int(m.group(6)),
+            "overflow_total": int(m.group(7)),
         })
 
-    if total_overflow is None and layers:
-        total_overflow = sum(l["overflow_total"] for l in layers)
+    # Parse Total summary row
+    total_overflow: Optional[int] = None
+    m_tot = re.search(
+        r"^\s*Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+        section,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+    if m_tot:
+        total_overflow = int(m_tot.group(6))
+    else:
+        m_ovf = re.search(r"Total\s+overflow:\s*(\d+)", section, flags=re.IGNORECASE)
+        if m_ovf:
+            total_overflow = int(m_ovf.group(1))
+        elif layers:
+            total_overflow = sum(l["overflow_total"] for l in layers)
+
+    m_wl = re.search(rf"Total\s+wirelength:\s*({FLOAT_RE})\s*um", log_text, flags=re.IGNORECASE)
+    total_wirelength_um = float(m_wl.group(1)) if m_wl else None
 
     max_usage = max((l["usage_pct"] for l in layers), default=None)
     return {
@@ -214,7 +231,6 @@ def parse_orfs_metrics_json(path: Path) -> Dict[str, Any]:
 
 def parse_drt_log(log_text: str) -> Dict[str, Any]:
     drc_count = None
-    # OpenROAD detailed route prints: "Number of violations = N"
     matches = re.findall(r"Number of violations\s*=\s*(\d+)", log_text, flags=re.IGNORECASE)
     if matches:
         drc_count = int(matches[-1])
@@ -280,20 +296,42 @@ def parse_run(
         "raw_sources": [],
     }
 
-    # 1. ORFS metadata json if available
+    # 1. ORFS logs & native JSON metrics
     if orfs_logs_dir and orfs_logs_dir.is_dir():
-        for cand in ["6_finish.json", "metadata-base-ok.json"]:
-            p = orfs_logs_dir / cand
-            if p.is_file():
-                metrics["raw_sources"].append(str(p))
-                meta = parse_orfs_metrics_json(p)
-                if meta:
-                    metrics["orfs_metadata"] = meta
+        for json_file in sorted(orfs_logs_dir.glob("*.json")):
+            meta = parse_orfs_metrics_json(json_file)
+            if not meta:
+                continue
+            metrics["raw_sources"].append(str(json_file))
+            # Pull guaranteed ORFS keys if present
+            if "finish__design__instance__area" in meta:
+                metrics["area"]["design_area_um2"] = float(meta["finish__design__instance__area"])
+            if "finish__design__instance__utilization" in meta:
+                u = float(meta["finish__design__instance__utilization"])
+                metrics["area"]["utilization_pct"] = round(u * 100.0 if u <= 1.0 else u, 2)
+            if "finish__design__die__area" in meta:
+                metrics["area"]["die_area_um2"] = float(meta["finish__design__die__area"])
+            if "finish__design__core__area" in meta:
+                metrics["area"]["core_area_um2"] = float(meta["finish__design__core__area"])
+            if "finish__design__instance__count__stdcell" in meta:
+                metrics["synthesis"]["cell_count"] = int(meta["finish__design__instance__count__stdcell"])
+            if "finish__timing__drv__setup_violation_count" in meta:
+                metrics["timing"]["setup_violation_count"] = int(meta["finish__timing__drv__setup_violation_count"])
+            if "finish__timing__drv__hold_violation_count" in meta:
+                metrics["timing"]["hold_violation_count"] = int(meta["finish__timing__drv__hold_violation_count"])
+            if "cts__clock__skew__setup" in meta:
+                metrics["timing"]["clock_skew_setup_ns"] = float(meta["cts__clock__skew__setup"])
+            if "cts__clock__skew__hold" in meta:
+                metrics["timing"]["clock_skew_hold_ns"] = float(meta["cts__clock__skew__hold"])
 
-        # Synthesis log
-        for p in sorted(orfs_logs_dir.glob("1_1_yosys*.log")):
-            metrics["raw_sources"].append(str(p))
-            metrics["synthesis"] = parse_yosys_stat(read_text(p))
+        # Synthesis log (check ALL 1_*_yosys*.log, prefer the one that has "Number of cells:")
+        for p in sorted(orfs_logs_dir.glob("1_*_yosys*.log")):
+            parsed_syn = parse_yosys_stat(read_text(p))
+            if parsed_syn.get("cell_count") is not None:
+                metrics["raw_sources"].append(str(p))
+                for k, v in parsed_syn.items():
+                    if v is not None:
+                        metrics["synthesis"][k] = v
 
         # Global route congestion
         for p in sorted(orfs_logs_dir.glob("5_1_grt*.log")):
@@ -305,17 +343,23 @@ def parse_run(
             metrics["raw_sources"].append(str(p))
             metrics["routing"] = parse_drt_log(read_text(p))
 
-        # Final finish log fallback for WNS/TNS/Power/Area
+        # Final finish log fallback
         finish_log = orfs_logs_dir / "6_report.log"
         if finish_log.is_file():
             ftxt = read_text(finish_log)
             metrics["raw_sources"].append(str(finish_log))
-            metrics["timing"]["wns_setup_ns"] = first_float(rf"wns\s+({FLOAT_RE})", ftxt)
-            metrics["timing"]["tns_setup_ns"] = first_float(rf"tns\s+({FLOAT_RE})", ftxt)
-            if not metrics["power"]:
-                metrics["power"] = parse_power_report(ftxt)
-            if not metrics["area"]:
-                metrics["area"] = parse_area_report(ftxt)
+            if metrics["timing"].get("wns_setup_ns") is None:
+                metrics["timing"]["wns_setup_ns"] = first_float(rf"wns\s+({FLOAT_RE})", ftxt)
+            if metrics["timing"].get("tns_setup_ns") is None:
+                metrics["timing"]["tns_setup_ns"] = first_float(rf"tns\s+({FLOAT_RE})", ftxt)
+            if not metrics["power"].get("total_power_w"):
+                p_fb = parse_power_report(ftxt)
+                if p_fb.get("total_power_w") is not None:
+                    metrics["power"] = p_fb
+            if not metrics["area"].get("design_area_um2"):
+                a_fb = parse_area_report(ftxt)
+                if a_fb.get("design_area_um2") is not None:
+                    metrics["area"].update(a_fb)
 
     # 2. Custom OpenSTA signoff reports (preferred source of truth)
     if sta_dir and sta_dir.is_dir():
@@ -323,11 +367,19 @@ def parse_run(
         if sta_sum.is_file():
             metrics["raw_sources"].append(str(sta_sum))
             parsed = parse_sta_summary(read_text(sta_sum))
-            for k, v in parsed.items():
-                if v is not None:
-                    metrics["timing"][k] = v
+            for k in ["wns_setup_ns", "wns_hold_ns", "tns_setup_ns", "tns_hold_ns"]:
+                if parsed.get(k) is not None:
+                    metrics["timing"][k] = parsed[k]
+            for k in ["design_area_um2", "utilization_pct", "die_area_um2", "core_area_um2"]:
+                if parsed.get(k) is not None:
+                    metrics["area"][k] = parsed[k]
+            if parsed.get("logic_cell_count") is not None:
+                metrics["synthesis"]["cell_count"] = parsed["logic_cell_count"]
+            if parsed.get("flip_flop_count") is not None:
+                metrics["synthesis"]["flip_flop_count"] = parsed["flip_flop_count"]
+            if parsed.get("total_inst_count") is not None:
+                metrics["synthesis"]["total_inst_count"] = parsed["total_inst_count"]
 
-        # Direct WNS/TNS fallback files
         for fname, key in [
             ("wns_max.rpt", "wns_setup_ns"),
             ("wns_min.rpt", "wns_hold_ns"),
@@ -343,35 +395,43 @@ def parse_run(
         skew_s = sta_dir / "clock_skew_setup.rpt"
         skew_h = sta_dir / "clock_skew_hold.rpt"
         if skew_s.is_file():
-            metrics["timing"]["clock_skew_setup_ns"] = parse_clock_skew(read_text(skew_s))
+            v = parse_clock_skew(read_text(skew_s))
+            if v is not None:
+                metrics["timing"]["clock_skew_setup_ns"] = v
         if skew_h.is_file():
-            metrics["timing"]["clock_skew_hold_ns"] = parse_clock_skew(read_text(skew_h))
+            v = parse_clock_skew(read_text(skew_h))
+            if v is not None:
+                metrics["timing"]["clock_skew_hold_ns"] = v
 
         pwr = sta_dir / "power.rpt"
         if pwr.is_file():
-            metrics["raw_sources"].append(str(pwr))
-            metrics["power"] = parse_power_report(read_text(pwr))
+            p_parsed = parse_power_report(read_text(pwr))
+            if p_parsed.get("total_power_w") is not None:
+                metrics["raw_sources"].append(str(pwr))
+                metrics["power"] = p_parsed
 
         area = sta_dir / "area.rpt"
-        if area.is_file():
-            metrics["raw_sources"].append(str(area))
-            metrics["area"] = parse_area_report(read_text(area))
+        if area.is_file() and metrics["area"].get("design_area_um2") is None:
+            a_parsed = parse_area_report(read_text(area))
+            if a_parsed.get("design_area_um2") is not None:
+                metrics["raw_sources"].append(str(area))
+                metrics["area"].update(a_parsed)
 
         sp = sta_dir / "setup_paths.rpt"
         if sp.is_file():
-            metrics["critical_paths_setup"] = parse_critical_paths(read_text(sp), max_paths=15)
+            metrics["critical_paths_setup"] = parse_critical_paths(read_text(sp), max_paths=20)
 
         hp = sta_dir / "hold_paths.rpt"
         if hp.is_file():
-            metrics["critical_paths_hold"] = parse_critical_paths(read_text(hp), max_paths=15)
+            metrics["critical_paths_hold"] = parse_critical_paths(read_text(hp), max_paths=20)
 
         se = sta_dir / "setup_endpoints.rpt"
         if se.is_file():
-            metrics["setup_endpoints"] = parse_endpoint_slacks(read_text(se), max_items=50)
+            metrics["setup_endpoints"] = parse_endpoint_slacks(read_text(se), max_items=80)
 
         he = sta_dir / "hold_endpoints.rpt"
         if he.is_file():
-            metrics["hold_endpoints"] = parse_endpoint_slacks(read_text(he), max_items=50)
+            metrics["hold_endpoints"] = parse_endpoint_slacks(read_text(he), max_items=80)
 
         drv = sta_dir / "drv_violators.rpt"
         if drv.is_file():
@@ -393,9 +453,9 @@ def parse_run(
             if metrics["area"].get("design_area_um2") is None:
                 a_parsed = parse_area_report(ftxt)
                 if a_parsed.get("design_area_um2") is not None:
-                    metrics["area"] = a_parsed
+                    metrics["area"].update(a_parsed)
 
-    # 4. Derived Fmax from real clock period and real WNS
+    # 4. Derived Fmax
     wns = metrics["timing"].get("wns_setup_ns")
     if clock_period_ns is not None and wns is not None:
         eff_period = clock_period_ns - wns
@@ -403,7 +463,7 @@ def parse_run(
             metrics["timing"]["effective_period_ns"] = round(eff_period, 4)
             metrics["timing"]["achieved_fmax_mhz"] = round(1000.0 / eff_period, 2)
 
-    # 5. Automated Engineering Diagnostics (strictly derived from parsed data)
+    # 5. Automated Engineering Diagnostics
     wns_s = metrics["timing"].get("wns_setup_ns")
     wns_h = metrics["timing"].get("wns_hold_ns")
     tns_s = metrics["timing"].get("tns_setup_ns")
@@ -414,7 +474,7 @@ def parse_run(
     if wns_s is not None and wns_s < 0:
         metrics["diagnostics"].append(
             f"Setup violation detected (WNS={wns_s:.4f} ns, TNS={tns_s:.4f} ns). "
-            "Recommend increasing TNS_END_PERCENT, adding setup slack margin, tuning PLACE_DENSITY, or adjusting CTS clustering."
+            "Recommend enabling ABC_AREA optimization, lowering CORE_UTILIZATION for buffering headroom, or increasing TNS_END_PERCENT."
         )
     if wns_h is not None and wns_h < 0:
         metrics["diagnostics"].append(
@@ -433,12 +493,11 @@ def parse_run(
         )
     if drc is not None and drc > 0:
         metrics["diagnostics"].append(
-            f"Detailed routing reports {drc} DRC violations. "
-            "Review congestion hotspots and relax placement density."
+            f"Detailed routing reports {drc} DRC violations. Review congestion hotspots and relax placement density."
         )
     if wns_s is not None and wns_s >= 0 and (wns_h is None or wns_h >= 0) and (drc is None or drc == 0):
         metrics["diagnostics"].append(
-            "Timing and detailed routing checks are clean at the evaluated corner."
+            "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
         )
 
     return metrics
