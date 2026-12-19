@@ -1,0 +1,299 @@
+OpenROAD 26Q4-3723-ge545fa7c8a 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+read_liberty ./objects/binary_libs/sky130hd/sky130_fd_sc_hd__tt_025C_1v80@12800135-1797541142-ed1652ed.blib
+read_db ./results/sky130hd/simd_mac_engine/iter04_gaussian/4_cts.odb
+read_sdc ./results/sky130hd/simd_mac_engine/iter04_gaussian/4_cts.sdc
+source /OpenROAD-flow-scripts/flow/platforms/sky130hd/setRC.tcl
+pin_access
+[INFO DRT-0149] Reading tech and libs.
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer mcon
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer mcon
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via2
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via2
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via3
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via3
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via4
+[WARNING DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer via4
+
+Units:                1000
+Number of layers:     13
+Number of macros:     441
+Number of vias:       29
+Number of viarulegen: 25
+
+[INFO DRT-0150] Reading design.
+
+Design:                   simd_mac_engine
+Die area:                 ( 0 0 ) ( 519860 519860 )
+Number of track patterns: 12
+Number of DEF vias:       0
+Number of components:     15015
+Number of terminals:      217
+Number of snets:          2
+Number of nets:           13634
+
+[INFO DRT-0167] List of default vias:
+  Layer via
+    default via: M1M2_PR
+  Layer via2
+    default via: M2M3_PR
+  Layer via3
+    default via: M3M4_PR
+  Layer via4
+    default via: M4M5_PR
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 156.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete FR_MASTERSLICE.
+[INFO DRT-0024]   Complete Fr_VIA.
+[INFO DRT-0024]   Complete li1.
+[INFO DRT-0024]   Complete mcon.
+[INFO DRT-0024]   Complete met1.
+[INFO DRT-0024]   Complete via.
+[INFO DRT-0024]   Complete met2.
+[INFO DRT-0024]   Complete via2.
+[INFO DRT-0024]   Complete met3.
+[INFO DRT-0024]   Complete via3.
+[INFO DRT-0024]   Complete met4.
+[INFO DRT-0024]   Complete via4.
+[INFO DRT-0024]   Complete met5.
+[INFO DRT-0033] FR_MASTERSLICE shape region query size = 0.
+[INFO DRT-0033] FR_VIA shape region query size = 0.
+[INFO DRT-0033] li1 shape region query size = 306549.
+[INFO DRT-0033] mcon shape region query size = 180883.
+[INFO DRT-0033] met1 shape region query size = 67392.
+[INFO DRT-0033] via shape region query size = 17205.
+[INFO DRT-0033] met2 shape region query size = 10403.
+[INFO DRT-0033] via2 shape region query size = 13764.
+[INFO DRT-0033] met3 shape region query size = 10458.
+[INFO DRT-0033] via3 shape region query size = 13764.
+[INFO DRT-0033] met4 shape region query size = 4163.
+[INFO DRT-0033] via4 shape region query size = 685.
+[INFO DRT-0033] met5 shape region query size = 759.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1187 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0081]   Complete 156 unique inst patterns.
+[INFO DRT-0084]   Complete 7989 groups.
+#scanned instances     = 15015
+#unique  instances     = 156
+#stdCellGenAp          = 6172
+#stdCellValidPlanarAp  = 123
+#stdCellValidViaAp     = 3484
+#stdCellPinNoAp        = 10
+#stdCellPinCnt         = 38409
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:01:55, elapsed time = 00:00:30, memory = 207.43 (MB), peak = 207.12 (MB)
+Took 30 seconds: pin_access
+set_global_routing_layer_adjustment met1 0.10000000149011612
+set_global_routing_layer_adjustment met2 0.10000000149011612
+set_global_routing_layer_adjustment met3 0.10000000149011612
+set_global_routing_layer_adjustment met4 0.10000000149011612
+set_global_routing_layer_adjustment met5 0.10000000149011612
+global_route -congestion_report_file ./reports/sky130hd/simd_mac_engine/iter04_gaussian/congestion.rpt -congestion_iterations 10 -congestion_report_iter_step 5 -verbose -use_cugr
+[INFO GRT-0020] Min routing layer: met1
+[INFO GRT-0021] Max routing layer: met5
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer li1     Track-Pitch = 0.4600  line-2-Via Pitch: 0.3400
+[INFO GRT-0088] Layer met1    Track-Pitch = 0.3400  line-2-Via Pitch: 0.3400
+[INFO GRT-0088] Layer met2    Track-Pitch = 0.4600  line-2-Via Pitch: 0.3500
+[INFO GRT-0088] Layer met3    Track-Pitch = 0.6800  line-2-Via Pitch: 0.6150
+[INFO GRT-0088] Layer met4    Track-Pitch = 0.9200  line-2-Via Pitch: 1.0400
+[INFO GRT-0088] Layer met5    Track-Pitch = 3.4000  line-2-Via Pitch: 3.1100
+[INFO GRT-0003] Macros: 0
+[INFO GRT-0004] Blockages: 16413
+[INFO GRT-0019] Found 58 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 51
+Design statistics
+Nets:                13598
+Special nets:        2
+Routing layers:      6
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+li1        Vertical            0             0          0.00%
+met1       Horizontal      80227         72204          10.00%
+met2       Vertical        78887         70998          10.00%
+met3       Horizontal      53230         47907          10.00%
+met4       Vertical        34344         30910          10.00%
+met5       Horizontal       5846          5535          5.32%
+---------------------------------------------------------------
+
+Stage 1: Pattern routing.
+Stage 2: Re-route of nets with negative slack.
+Stage 3: Pattern routing with detours.
+Routing statistics
+Wire length:           970663
+Total via count:       54649
+Total congestion:      0.00
+Min resource:          0.00
+Bottleneck:            (5, 0, 18)
+[INFO GRT-0130] CUGR congestion report:
+Layer   Dir     Resource     Wire Dmd      Via Dmd    Total Dmd  Usage (%)
+--------------------------------------------------------------------------
+li1       V         0.00         0.00         0.00         0.00       0.00
+met1      H     72204.12     20361.00      3098.70     23459.70      32.49
+met2      V     70998.27     22004.00      2112.78     24116.78      33.97
+met3      H     47906.73      3338.26       215.38      3553.64       7.42
+met4      V     30909.53      2145.35        74.59      2219.93       7.18
+met5      H      5535.20        64.00         5.76        69.76       1.26
+--------------------------------------------------------------------------
+Total          227553.85     47912.61      5507.21     53419.82      23.48
+[INFO GRT-0018] Total wirelength: 498890 um
+[INFO GRT-0014] Routed nets: 13598
+[INFO GRT-0303] Global routing runtime = 00:00:01
+estimate_parasitics
+Perform buffer insertion and gate resizing...
+repair_design -verbose -match_cell_footprint
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     13681
+     1000 |     +0.0% |       0 |       0 |             0 |     12681
+     2000 |     +0.0% |       0 |       0 |             0 |     11681
+[WARNING RSZ-0104] Net _11448_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11446_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11444_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11442_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11479_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11477_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11475_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11473_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11449_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11447_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11445_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11443_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11441_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11499_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11424_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11415_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11413_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11412_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11387_ only has one pin. Check if it is intended to be dangling.
+     3000 |     +0.0% |       0 |       0 |             0 |     10681
+[WARNING RSZ-0104] Net _11500_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11466_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11464_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11462_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11460_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11414_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11409_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11480_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11476_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11474_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11472_ only has one pin. Check if it is intended to be dangling.
+     4000 |     +0.0% |       0 |       0 |             0 |      9681
+[WARNING RSZ-0104] Net _11478_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11463_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11461_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11459_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11467_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _11465_ only has one pin. Check if it is intended to be dangling.
+     5000 |     +0.0% |       0 |       0 |             0 |      8681
+     6000 |     +0.0% |       0 |       0 |             0 |      7681
+     7000 |     +0.0% |       0 |       0 |             0 |      6681
+     8000 |     +0.0% |       0 |       0 |             0 |      5681
+     9000 |     +0.0% |       0 |       0 |             0 |      4681
+    10000 |     +0.0% |       0 |       0 |             0 |      3681
+    11000 |     +0.0% |       0 |       0 |             0 |      2681
+    12000 |     +0.0% |       0 |       0 |             0 |      1681
+    13000 |     +0.0% |       0 |       0 |             0 |       681
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0504] Runtime: 0.70s
+global_route -start_incremental
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 40.0%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 294964.1 -> 294964.1 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.06s
+global_route -end_incremental -congestion_report_file ./reports/sky130hd/simd_mac_engine/iter04_gaussian/congestion_post_repair_design.rpt
+Repair setup and hold violations...
+estimate_parasitics
+repair_timing -setup_margin 0.098 -hold_margin 0.101 -repair_tns 69 -match_cell_footprint -verbose
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0094] Found 8 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 5 out of 8 (69.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |    0.018 |        0.0 |      8 | s2_pos_mask\[3\]$_DFF_PN0_/D
+      10* |       0 |       6 |        2 |      0 |     1 |    +0.0% |    0.045 |        0.0 |      8 | s2_pos_mask\[0\]$_DFF_PN0_/D
+      20* |       0 |      15 |        3 |      0 |     1 |    +0.1% |    0.064 |        0.0 |      8 | s2_pos_mask\[3\]$_DFF_PN0_/D
+      30* |       0 |      23 |        4 |      0 |     2 |    +0.2% |    0.074 |        0.0 |      8 | s2_pos_mask\[2\]$_DFF_PN0_/D
+      40* |       0 |      29 |        6 |      0 |     4 |    +0.2% |    0.077 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+      50* |       0 |      35 |        6 |      0 |     8 |    +0.2% |    0.057 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+      60* |       0 |      42 |        6 |      0 |    11 |    +0.2% |    0.054 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+      70* |       0 |      47 |        7 |      0 |    15 |    +0.3% |    0.074 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+      80* |       0 |      50 |       10 |      0 |    19 |    +0.3% |    0.088 |        0.0 |      8 | s2_pos_mask\[2\]$_DFF_PN0_/D
+      90* |       0 |      59 |       11 |      0 |    19 |    +0.3% |    0.048 |        0.0 |      8 | s2_pos_mask\[3\]$_DFF_PN0_/D
+     100* |       0 |      66 |       12 |      0 |    21 |    +0.4% |    0.085 |        0.0 |      8 | s2_pos_mask\[2\]$_DFF_PN0_/D
+     104* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+     105* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+     106* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+     107* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+     108* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+     108* |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      8 | s2_pos_mask\[1\]$_DFF_PN0_/D
+    final |       0 |      70 |       12 |      0 |    21 |    +0.4% |    0.098 |        0.0 |      0 | s2_pos_mask\[1\]$_DFF_PN0_/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0045] Inserted 12 buffers, 8 to split loads.
+[INFO RSZ-0051] Resized 70 instances: 70 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0043] Swapped pins on 21 instances.
+[INFO RSZ-0505] Runtime: 1.79s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.10s
+global_route -start_incremental
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 40.1%
+[INFO DPL-0501] Legalized with 957 moves: displacement total 108.9 u, max 7.3 u; HPWL 296203.7 -> 296297.8 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.08s
+check_placement -placeable -verbose
+global_route -end_incremental -congestion_report_file ./reports/sky130hd/simd_mac_engine/iter04_gaussian/congestion_post_repair_timing.rpt
+estimate_parasitics
+Repair antennas...
+[INFO GRT-0012] Found 9 antenna violations.
+[INFO GRT-0302] Inserted 5 jumpers for 5 nets.
+[INFO GRT-0012] Found 4 antenna violations.
+[WARNING GRT-0243] Unable to repair antennas on net with diodes.
+[INFO DPL-0009] Utilization: 40.2%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 296309.2 -> 296309.2 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.07s
+[INFO GRT-0015] Inserted 11 diodes.
+[INFO GRT-0012] Found 0 antenna violations.
+check_placement -placeable -verbose
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+Estimate parasitics...
+estimate_parasitics
+Report metrics stage 5, global route...
+
+==========================================================================
+global route report_design_area
+--------------------------------------------------------------------------
+Design area 102513 um^2 40% utilization.
+[INFO FLW-0007] clock clk period 6.500000
+[INFO FLW-0008] Clock clk period 6.094
+[INFO FLW-0009] Clock clk slack 0.085
+write_sdc -no_timestamp ./results/sky130hd/simd_mac_engine/iter04_gaussian/updated_clks.sdc
+[INFO FLW-0011] Path endpoint path count 1587
+write_sdc -no_timestamp ./results/sky130hd/simd_mac_engine/iter04_gaussian/5_1_grt.sdc
+write_db ./results/sky130hd/simd_mac_engine/iter04_gaussian/5_1_grt.odb
+Elapsed time: 0:51.72[h:]min:sec. CPU time: user 181.26 sys 0.64 (351%). Peak memory: 396028KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_1_grt                .odb         51      182     3.52      386 7c27869a7e
+5_1_grt                .sdc                                       38af3f0c4b
