@@ -80,27 +80,58 @@
       </section>
 
       <section id="tab-timing" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+            <h3 style="margin:0;">Critical Timing Paths — Post-Route OpenSTA (SPEF Parasitics)</h3>
+            <div class="filter-group" id="path-group-filters">
+              <button class="filter-btn active" data-group="sync">Synchronous (clk)</button>
+              <button class="filter-btn" data-group="async">Async Reset (rst_n)</button>
+              <button class="filter-btn" data-group="all">All Groups</button>
+            </div>
+          </div>
+          <p class="muted-note" id="timing-summary-note"></p>
+        </div>
         <div class="two-col">
           <div class="card">
-            <h3>Setup Critical Paths — Baseline</h3>
+            <h3>Setup Critical Paths — Baseline (<span id="base-viol-count">0</span> violating endpoints)</h3>
             <div class="table-wrap"><table class="data-table" id="setup-base-table"></table></div>
           </div>
           <div class="card">
-            <h3>Setup Critical Paths — AI-Optimized</h3>
+            <h3>Setup Critical Paths — AI-Optimized (<span id="opt-viol-count">0</span> violating endpoints)</h3>
             <div class="table-wrap"><table class="data-table" id="setup-opt-table"></table></div>
           </div>
         </div>
-        <div class="card">
-          <h3>Hold Critical Paths — AI-Optimized</h3>
-          <div class="table-wrap"><table class="data-table" id="hold-opt-table"></table></div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Hold Critical Paths — Baseline</h3>
+            <div class="table-wrap"><table class="data-table" id="hold-base-table"></table></div>
+          </div>
+          <div class="card">
+            <h3>Hold Critical Paths — AI-Optimized</h3>
+            <div class="table-wrap"><table class="data-table" id="hold-opt-table"></table></div>
+          </div>
         </div>
+        <div class="card" id="timing-hist-card"></div>
       </section>
 
       <section id="tab-congestion" class="tab-panel">
+        <div class="kpi-grid" id="cong-kpis"></div>
         <div class="card">
-          <h3>Global Routing Metal Layer Usage (Baseline vs. AI-Optimized)</h3>
+          <h3>Global Routing (CUGR) Metal Layer Usage — Stage 2: <code>simd_mac_engine</code></h3>
+          <p class="muted-note" id="cong-note"></p>
           <div class="table-wrap"><table class="data-table" id="cong-table"></table></div>
         </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Stage 1 Metal Layer Usage — <code>pipelined_alu8</code></h3>
+            <div class="table-wrap"><table class="data-table" id="cong-stage1-table"></table></div>
+          </div>
+          <div class="card">
+            <h3>Routing, Via &amp; Antenna Repair Summary</h3>
+            <div class="table-wrap"><table class="data-table" id="routing-summary-table"></table></div>
+          </div>
+        </div>
+        <div class="card" id="cong-chart-card"></div>
       </section>
 
       <section id="tab-layouts" class="tab-panel">
@@ -119,6 +150,16 @@
           <h3>Stage 1 Verified Flow: <code>pipelined_alu8</code> (10.0 ns target)</h3>
           <div class="kpi-grid" id="stage1-kpis"></div>
           <ul id="stage1-diags" class="diag-list"></ul>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Stage 1 Top Setup Paths (<code>clk</code>)</h3>
+            <div class="table-wrap"><table class="data-table" id="stage1-setup-table"></table></div>
+          </div>
+          <div class="card">
+            <h3>Stage 1 Top Hold Paths (<code>clk</code>)</h3>
+            <div class="table-wrap"><table class="data-table" id="stage1-hold-table"></table></div>
+          </div>
         </div>
       </section>
     </div>

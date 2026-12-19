@@ -109,7 +109,12 @@ def parse_area_report(text: str) -> Dict[str, Optional[float]]:
 
 
 def parse_critical_paths(text: str, max_paths: int = 20) -> List[Dict[str, Any]]:
-    paths: List[Dict[str, Any]] = []
+    """
+    Parses ALL timing paths from OpenSTA `report_checks`, prioritizing
+    synchronous clock-group paths (`clk`) before asynchronous recovery/removal
+    paths (`asynchronous`), sorted by worst slack first.
+    """
+    all_paths: List[Dict[str, Any]] = []
     blocks = re.split(r"(?=^Startpoint:\s*)", text, flags=re.MULTILINE)
     for blk in blocks:
         if not blk.strip().startswith("Startpoint:"):
@@ -124,7 +129,7 @@ def parse_critical_paths(text: str, max_paths: int = 20) -> List[Dict[str, Any]]
         stages = len(re.findall(r"\([^)]*sky130_[^)]*\)", blk))
         if not stages:
             stages = max(0, len(re.findall(r"\s+\^|\s+v\s", blk)) // 2)
-        paths.append({
+        all_paths.append({
             "startpoint": sp.group(1) if sp else "unknown",
             "endpoint": ep.group(1) if ep else "unknown",
             "path_group": pg.group(1) if pg else "unknown",
@@ -135,9 +140,26 @@ def parse_critical_paths(text: str, max_paths: int = 20) -> List[Dict[str, Any]]
             "required_ns": float(req.group(1)) if req else None,
             "logic_stages": stages,
         })
-        if len(paths) >= max_paths:
-            break
-    return paths
+
+    # Prioritize synchronous non-async paths first, then async, each sorted worst-slack-first
+    sync_paths = [p for p in all_paths if p["path_group"].lower() != "asynchronous"]
+    async_paths = [p for p in all_paths if p["path_group"].lower() == "asynchronous"]
+    sync_paths.sort(key=lambda p: p["slack_ns"] if p["slack_ns"] is not None else 1e9)
+    async_paths.sort(key=lambda p: p["slack_ns"] if p["slack_ns"] is not None else 1e9)
+    return (sync_paths[:max_paths] + async_paths[:max_paths])
+
+
+def parse_antenna_repairs(log_text: str) -> Dict[str, Optional[int]]:
+    init_m = re.search(r"Found\s+(\d+)\s+antenna\s+violations", log_text, flags=re.IGNORECASE)
+    final_m = re.findall(r"Found\s+(\d+)\s+antenna\s+violations", log_text, flags=re.IGNORECASE)
+    jump_m = re.search(r"Inserted\s+(\d+)\s+jumpers", log_text, flags=re.IGNORECASE)
+    diode_m = re.search(r"Inserted\s+(\d+)\s+diodes", log_text, flags=re.IGNORECASE)
+    return {
+        "initial_antenna_violations": int(init_m.group(1)) if init_m else None,
+        "final_antenna_violations": int(final_m[-1]) if final_m else None,
+        "antenna_jumpers_inserted": int(jump_m.group(1)) if jump_m else None,
+        "antenna_diodes_inserted": int(diode_m.group(1)) if diode_m else None,
+    }
 
 
 def parse_endpoint_slacks(text: str, max_items: int = 80) -> List[Dict[str, Any]]:
@@ -358,10 +380,12 @@ def parse_run(
                     if v is not None:
                         metrics["synthesis"][k] = v
 
-        # Global route congestion
+        # Global route congestion & antenna repairs
         for p in sorted(orfs_logs_dir.glob("5_1_grt*.log")):
             metrics["raw_sources"].append(str(p))
-            metrics["congestion"] = parse_grt_congestion(read_text(p))
+            grt_txt = read_text(p)
+            metrics["congestion"] = parse_grt_congestion(grt_txt)
+            metrics["antenna"] = parse_antenna_repairs(grt_txt)
 
         # Detailed route DRC/wirelength/vias
         for p in sorted(orfs_logs_dir.glob("5_2_route*.log")):

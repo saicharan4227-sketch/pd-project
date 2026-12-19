@@ -102,25 +102,29 @@ def main() -> None:
     ax2_r.legend(loc="lower right", facecolor=CARD_BG, edgecolor=GRID_COL, labelcolor=TEXT_COL, fontsize=8)
     save_fig(fig, out / "01_optimization_trajectory.png")
 
-    # 2. Before vs After Normalized Comparison
+    # 2. Before vs After Normalized Comparison (never plots fake 0 for missing metrics!)
     bm, om = base["metrics"], best["metrics"]
     metrics_cmp = [
         ("WNS Setup\n(ns)", bm["timing"].get("wns_setup_ns"), om["timing"].get("wns_setup_ns")),
         ("TNS Setup\n(ns)", bm["timing"].get("tns_setup_ns"), om["timing"].get("tns_setup_ns")),
         ("Fmax\n(MHz)", bm["timing"].get("achieved_fmax_mhz"), om["timing"].get("achieved_fmax_mhz")),
-        ("Est. Power\n(mW)", (bm["power"].get("total_power_w") or 0) * 1e3, (om["power"].get("total_power_w") or 0) * 1e3),
-        ("Design Area\n(x1000 um²)", (bm["area"].get("design_area_um2") or 0) / 1e3, (om["area"].get("design_area_um2") or 0) / 1e3),
+        ("Est. Power\n(mW)", bm["power"]["total_power_w"] * 1e3 if bm["power"].get("total_power_w") is not None else None,
+         om["power"]["total_power_w"] * 1e3 if om["power"].get("total_power_w") is not None else None),
+        ("Std-Cell Area\n(x1000 um²)", bm["area"]["design_area_um2"] / 1e3 if bm["area"].get("design_area_um2") is not None else None,
+         om["area"]["design_area_um2"] / 1e3 if om["area"].get("design_area_um2") is not None else None),
         ("Peak Cong.\n(%)", bm["congestion"].get("max_layer_usage_pct"), om["congestion"].get("max_layer_usage_pct")),
     ]
     fig, axes = plt.subplots(2, 3, figsize=(13, 7))
     for ax, (name, bv, ov) in zip(axes.flat, metrics_cmp):
-        bv = 0.0 if bv is None else bv
-        ov = 0.0 if ov is None else ov
         style_ax(ax, name, "", "")
-        bars = ax.bar(["Baseline", "AI-Optimized"], [bv, ov], color=[RED, GREEN], width=0.55)
-        for bar, val in zip(bars, [bv, ov]):
-            y_pos = val + (abs(val) * 0.04 if val >= 0 else -abs(val) * 0.14)
-            ax.text(bar.get_x() + bar.get_width() / 2, val, f"{val:.3g}", ha="center", va="bottom" if val >= 0 else "top", color=TEXT_COL, fontsize=9, fontweight="bold")
+        vals = [0.0 if bv is None else bv, 0.0 if ov is None else ov]
+        colors = [GRID_COL if bv is None else RED, GRID_COL if ov is None else GREEN]
+        bars = ax.bar(["Baseline", "AI-Optimized"], vals, color=colors, width=0.55)
+        for bar, raw_val in zip(bars, [bv, ov]):
+            if raw_val is None:
+                ax.text(bar.get_x() + bar.get_width() / 2, 0.02, "N/A", ha="center", va="bottom", color=MUTED_COL, fontsize=9, fontweight="bold")
+            else:
+                ax.text(bar.get_x() + bar.get_width() / 2, raw_val, f"{raw_val:.3g}", ha="center", va="bottom" if raw_val >= 0 else "top", color=TEXT_COL, fontsize=9, fontweight="bold")
         ax.axhline(0, color=GRID_COL, linewidth=0.8)
     fig.suptitle(
         f"{summary['design']} — Baseline vs AI-Optimized (Estimated Power, Sky130HD)",

@@ -118,6 +118,226 @@
   },
   "critical_paths_setup": [
     {
+      "startpoint": "s1_b0[5]$_DFF_PN0_",
+      "endpoint": "s2_pos_mask[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.4422,
+      "status": "VIOLATED",
+      "arrival_ns": 7.3149,
+      "required_ns": 6.8727,
+      "logic_stages": 56
+    },
+    {
+      "startpoint": "s1_a0[6]$_DFF_PN0_",
+      "endpoint": "s2_p0[30]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.4412,
+      "status": "VIOLATED",
+      "arrival_ns": 7.2893,
+      "required_ns": 6.848,
+      "logic_stages": 60
+    },
+    {
+      "startpoint": "s1_b2[4]$_DFF_PN0_",
+      "endpoint": "s2_pos_mask[2]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.3458,
+      "status": "VIOLATED",
+      "arrival_ns": 7.1823,
+      "required_ns": 6.8365,
+      "logic_stages": 56
+    },
+    {
+      "startpoint": "s1_a0[6]$_DFF_PN0_",
+      "endpoint": "s2_p0[28]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.2313,
+      "status": "VIOLATED",
+      "arrival_ns": 7.1294,
+      "required_ns": 6.8981,
+      "logic_stages": 56
+    },
+    {
+      "startpoint": "s1_b3[3]$_DFF_PN0_",
+      "endpoint": "s2_pos_mask[3]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.1549,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9838,
+      "required_ns": 6.8288,
+      "logic_stages": 54
+    },
+    {
+      "startpoint": "s2_p0[9]$_DFF_PN0_",
+      "endpoint": "s3_val[35]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.1247,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9366,
+      "required_ns": 6.8119,
+      "logic_stages": 64
+    },
+    {
+      "startpoint": "s2_p2[8]$_DFF_PN0_",
+      "endpoint": "s3_val[37]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.1219,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9978,
+      "required_ns": 6.8759,
+      "logic_stages": 62
+    },
+    {
+      "startpoint": "s2_p0[9]$_DFF_PN0_",
+      "endpoint": "acc_reg[35]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.1108,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9348,
+      "required_ns": 6.8241,
+      "logic_stages": 64
+    },
+    {
+      "startpoint": "s2_p2[8]$_DFF_PN0_",
+      "endpoint": "s3_val[39]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0711,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9555,
+      "required_ns": 6.8844,
+      "logic_stages": 62
+    },
+    {
+      "startpoint": "s2_p3[24]$_DFF_PN0_",
+      "endpoint": "s3_val[4]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0697,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8855,
+      "required_ns": 6.8158,
+      "logic_stages": 72
+    },
+    {
+      "startpoint": "s1_b1[1]$_DFF_PN0_",
+      "endpoint": "s2_pos_mask[1]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0444,
+      "status": "VIOLATED",
+      "arrival_ns": 6.879,
+      "required_ns": 6.8346,
+      "logic_stages": 56
+    },
+    {
+      "startpoint": "s2_p0[13]$_DFF_PN0_",
+      "endpoint": "s3_val[38]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0431,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9262,
+      "required_ns": 6.8831,
+      "logic_stages": 66
+    },
+    {
+      "startpoint": "s2_p0[1]$_DFF_PN0_",
+      "endpoint": "s3_val[27]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0324,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8613,
+      "required_ns": 6.8289,
+      "logic_stages": 58
+    },
+    {
+      "startpoint": "s2_p0[1]$_DFF_PN0_",
+      "endpoint": "s3_val[1]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0315,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8558,
+      "required_ns": 6.8242,
+      "logic_stages": 56
+    },
+    {
+      "startpoint": "s2_p0[17]$_DFF_PN0_",
+      "endpoint": "s3_val[17]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0267,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9178,
+      "required_ns": 6.8911,
+      "logic_stages": 68
+    },
+    {
+      "startpoint": "s2_p0[9]$_DFF_PN0_",
+      "endpoint": "acc_reg[37]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0235,
+      "status": "VIOLATED",
+      "arrival_ns": 6.9181,
+      "required_ns": 6.8946,
+      "logic_stages": 66
+    },
+    {
+      "startpoint": "s2_p3[24]$_DFF_PN0_",
+      "endpoint": "s3_val[9]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0116,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8731,
+      "required_ns": 6.8615,
+      "logic_stages": 74
+    },
+    {
+      "startpoint": "s1_a0[6]$_DFF_PN0_",
+      "endpoint": "s2_p0[31]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0109,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8956,
+      "required_ns": 6.8848,
+      "logic_stages": 58
+    },
+    {
+      "startpoint": "s1_a0[6]$_DFF_PN0_",
+      "endpoint": "s2_p0[29]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0029,
+      "status": "VIOLATED",
+      "arrival_ns": 6.8475,
+      "required_ns": 6.8446,
+      "logic_stages": 58
+    },
+    {
+      "startpoint": "s2_p2[8]$_DFF_PN0_",
+      "endpoint": "s3_val[29]$_DFFE_PN0P_",
+      "path_group": "clk",
+      "path_type": "max",
+      "slack_ns": -0.0008,
+      "status": "VIOLATED",
+      "arrival_ns": 6.7952,
+      "required_ns": 6.7944,
+      "logic_stages": 58
+    },
+    {
       "startpoint": "rst_n",
       "endpoint": "s2_p2[24]$_DFF_PN0_",
       "path_group": "asynchronous",
@@ -339,6 +559,226 @@
     }
   ],
   "critical_paths_hold": [
+    {
+      "startpoint": "vec_a_in[51]",
+      "endpoint": "s1_a3[3]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2424,
+      "status": "MET",
+      "arrival_ns": 1.0521,
+      "required_ns": 0.8097,
+      "logic_stages": 10
+    },
+    {
+      "startpoint": "vec_a_in[35]",
+      "endpoint": "s1_a2[3]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.257,
+      "status": "MET",
+      "arrival_ns": 1.0621,
+      "required_ns": 0.8051,
+      "logic_stages": 10
+    },
+    {
+      "startpoint": "s1_mode[0]$_DFF_PN0_",
+      "endpoint": "s2_mode[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2571,
+      "status": "MET",
+      "arrival_ns": 1.0293,
+      "required_ns": 0.7721,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[28]$_DFF_PN0_",
+      "endpoint": "s2_bias[28]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2574,
+      "status": "MET",
+      "arrival_ns": 1.02,
+      "required_ns": 0.7626,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_mode[2]$_DFF_PN0_",
+      "endpoint": "s2_mode[2]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2576,
+      "status": "MET",
+      "arrival_ns": 1.0296,
+      "required_ns": 0.772,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "vec_a_in[34]",
+      "endpoint": "s1_a2[2]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.258,
+      "status": "MET",
+      "arrival_ns": 1.0617,
+      "required_ns": 0.8037,
+      "logic_stages": 10
+    },
+    {
+      "startpoint": "s2_pos_mask[0]$_DFF_PN0_",
+      "endpoint": "s3_pos_mask[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2591,
+      "status": "MET",
+      "arrival_ns": 1.066,
+      "required_ns": 0.8068,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "vec_a_in[0]",
+      "endpoint": "s1_a0[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2592,
+      "status": "MET",
+      "arrival_ns": 1.0622,
+      "required_ns": 0.803,
+      "logic_stages": 10
+    },
+    {
+      "startpoint": "s2_pos_mask[2]$_DFF_PN0_",
+      "endpoint": "s3_pos_mask[2]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2596,
+      "status": "MET",
+      "arrival_ns": 1.0421,
+      "required_ns": 0.7826,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_mode[1]$_DFF_PN0_",
+      "endpoint": "s2_mode[1]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2607,
+      "status": "MET",
+      "arrival_ns": 1.0324,
+      "required_ns": 0.7718,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[0]$_DFF_PN0_",
+      "endpoint": "s2_bias[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.261,
+      "status": "MET",
+      "arrival_ns": 1.0405,
+      "required_ns": 0.7795,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[11]$_DFF_PN0_",
+      "endpoint": "s2_bias[11]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2611,
+      "status": "MET",
+      "arrival_ns": 1.0406,
+      "required_ns": 0.7795,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_shift[2]$_DFF_PN0_",
+      "endpoint": "s2_shift[2]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2618,
+      "status": "MET",
+      "arrival_ns": 1.0317,
+      "required_ns": 0.7699,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "vec_a_in[6]",
+      "endpoint": "s1_a0[6]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2621,
+      "status": "MET",
+      "arrival_ns": 1.0642,
+      "required_ns": 0.8022,
+      "logic_stages": 10
+    },
+    {
+      "startpoint": "s2_pos_mask[1]$_DFF_PN0_",
+      "endpoint": "s3_pos_mask[1]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2628,
+      "status": "MET",
+      "arrival_ns": 1.0427,
+      "required_ns": 0.7799,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_shift[0]$_DFF_PN0_",
+      "endpoint": "s2_shift[0]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2631,
+      "status": "MET",
+      "arrival_ns": 1.0418,
+      "required_ns": 0.7787,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_shift[3]$_DFF_PN0_",
+      "endpoint": "s2_shift[3]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2632,
+      "status": "MET",
+      "arrival_ns": 1.0333,
+      "required_ns": 0.7701,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[13]$_DFF_PN0_",
+      "endpoint": "s2_bias[13]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2635,
+      "status": "MET",
+      "arrival_ns": 1.043,
+      "required_ns": 0.7795,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[30]$_DFF_PN0_",
+      "endpoint": "s2_bias[30]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2635,
+      "status": "MET",
+      "arrival_ns": 1.0336,
+      "required_ns": 0.7701,
+      "logic_stages": 16
+    },
+    {
+      "startpoint": "s1_bias[17]$_DFF_PN0_",
+      "endpoint": "s2_bias[17]$_DFF_PN0_",
+      "path_group": "clk",
+      "path_type": "min",
+      "slack_ns": 0.2639,
+      "status": "MET",
+      "arrival_ns": 1.0449,
+      "required_ns": 0.781,
+      "logic_stages": 16
+    },
     {
       "startpoint": "rst_n",
       "endpoint": "weight_bank[0][44]$_DFFE_PN0P_",
@@ -1550,5 +1990,11 @@
     "/__w/pd-project/pd-project/out/stage2_simd_mac/iter00_baseline/sta_reports/sta_summary.rpt",
     "/__w/pd-project/pd-project/out/stage2_simd_mac/iter00_baseline/sta_reports/power.rpt",
     "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter00_baseline/6_finish.rpt"
-  ]
+  ],
+  "antenna": {
+    "initial_antenna_violations": 8,
+    "final_antenna_violations": 0,
+    "antenna_jumpers_inserted": 5,
+    "antenna_diodes_inserted": 4
+  }
 }
