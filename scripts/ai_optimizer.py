@@ -430,12 +430,20 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--clock-period", type=float, default=6.5)
     ap.add_argument("--iterations", type=int, default=6, help="Total optimization trials including baseline and seeds")
+    ap.add_argument("--base-util", type=int, default=None, help="Override baseline CORE_UTILIZATION")
+    ap.add_argument("--base-density", type=float, default=None, help="Override baseline PLACE_DENSITY")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(args.seed)
     history: List[Dict[str, Any]] = []
+
+    base_params = dict(BASELINE_PARAMS)
+    if args.base_util is not None:
+        base_params["CORE_UTILIZATION"] = int(args.base_util)
+    if args.base_density is not None:
+        base_params["PLACE_DENSITY"] = float(args.base_density)
 
     # 1. Baseline run
     base = run_orfs_flow(
@@ -444,7 +452,7 @@ def main() -> None:
         platform=args.platform,
         config_mk=args.config_mk,
         run_id="iter00_baseline",
-        params=BASELINE_PARAMS,
+        params=base_params,
         clock_period_ns=args.clock_period,
         work_root=args.out_dir,
         sta_tcl=args.sta_tcl,
@@ -528,6 +536,9 @@ def main() -> None:
         if dst_sta.exists():
             shutil.rmtree(dst_sta)
         shutil.copytree(best_sta, dst_sta)
+    best_grt = args.out_dir / best["run_id"] / "orfs_logs" / "5_1_grt.log"
+    if best_grt.is_file():
+        shutil.copy2(best_grt, args.out_dir / "best_5_1_grt.log")
 
     print(f"\n[ai_optimizer] DONE! Baseline={base['run_id']} (score={base.get('score')}) | Best={best['run_id']} (score={best.get('score')})", flush=True)
     print(f"[ai_optimizer] Pareto frontier: {pareto}", flush=True)

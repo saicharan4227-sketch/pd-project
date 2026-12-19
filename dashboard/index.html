@@ -48,6 +48,7 @@
         <button class="tab" data-tab="congestion">Congestion &amp; Routing</button>
         <button class="tab" data-tab="layouts">GDSII Layouts &amp; Charts</button>
         <button class="tab" data-tab="stage1">Stage 1: pipelined_alu8</button>
+        <button class="tab tab-highlight" data-tab="newrun">New Design &amp; Run Optimization</button>
       </nav>
 
       <section id="tab-overview" class="tab-panel active">
@@ -162,6 +163,88 @@
           </div>
         </div>
       </section>
+      <section id="tab-newrun" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h3>Configure New RTL-to-GDSII Cloud Run</h3>
+            <p class="muted-note">
+              Executes the <strong>real</strong> OpenROAD / OpenSTA / Yosys / KLayout flow in GitHub Actions
+              (<code>custom_design_opt.yml</code>) on <code>saicharan4227-sketch/pd-project</code>. Zero local installation, zero simulated progress.
+            </p>
+            <form id="custom-run-form" class="form-grid">
+              <div class="form-field full">
+                <label for="cr-rtl-files">Upload Verilog / SystemVerilog RTL (<code>.v</code>, <code>.sv</code>)</label>
+                <input id="cr-rtl-files" type="file" accept=".v,.sv" multiple required />
+                <span id="cr-rtl-list" class="field-hint">No RTL selected</span>
+              </div>
+              <div class="form-field full">
+                <label for="cr-sdc-file">Upload SDC Timing Constraints (<code>.sdc</code>, optional)</label>
+                <input id="cr-sdc-file" type="file" accept=".sdc" />
+                <span id="cr-sdc-list" class="field-hint">Optional — auto-generated on <code>clk</code> if omitted</span>
+              </div>
+              <div class="form-field">
+                <label for="cr-top-module">Top Module Name</label>
+                <input id="cr-top-module" type="text" placeholder="e.g. pipelined_fir4" required />
+              </div>
+              <div class="form-field">
+                <label for="cr-platform">Technology Platform (PDK)</label>
+                <select id="cr-platform">
+                  <option value="sky130hd" selected>SKY130HD (SkyWater 130nm — Default)</option>
+                  <option value="nangate45">NanGate45 (45nm Open Cell)</option>
+                  <option value="asap7">ASAP7 (7nm Predictive)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="cr-freq-mhz">Target Clock Frequency (MHz) <span id="cr-period-preview" class="field-hint"></span></label>
+                <input id="cr-freq-mhz" type="number" min="1" max="5000" step="0.5" value="125" required />
+              </div>
+              <div class="form-field">
+                <label for="cr-util">Core Utilization (%)</label>
+                <input id="cr-util" type="number" min="20" max="75" step="1" value="45" required />
+              </div>
+              <div class="form-field">
+                <label for="cr-density">Placement Density (0.40 – 0.85)</label>
+                <input id="cr-density" type="number" min="0.40" max="0.85" step="0.01" value="0.62" required />
+              </div>
+              <div class="form-field">
+                <label for="cr-iterations">Optimization Iterations (1 – 10)</label>
+                <input id="cr-iterations" type="number" min="1" max="10" step="1" value="3" required />
+              </div>
+              <div class="form-field full token-box">
+                <label for="cr-token">GitHub Fine-Grained PAT (session only — never saved to disk or code)</label>
+                <div class="inline-row">
+                  <input id="cr-token" type="password" placeholder="github_pat_... (Contents R/W + Actions R/W)" autocomplete="off" />
+                  <button type="button" id="cr-test-conn" class="sec-btn">Test</button>
+                  <button type="button" id="cr-clear-token" class="sec-btn">Clear</button>
+                </div>
+                <span class="field-hint">Stored only in browser <code>sessionStorage</code> until tab closes. Never embedded in frontend source.</span>
+              </div>
+              <div class="form-field full">
+                <button id="cr-run-btn" type="submit" class="primary-btn">Run Optimization on GitHub Actions</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+              <h3 style="margin:0;">Live Cloud Execution Progress &amp; Logs</h3>
+              <span id="cr-run-status" class="badge pending">Idle</span>
+            </div>
+            <div id="cr-run-link" class="muted-note"></div>
+            <ul id="cr-steps-list" class="diag-list" style="margin-bottom:0.85rem;"></ul>
+            <div id="cr-log" class="log-console"></div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:1.1rem 0;" />
+            <h3>Load Completed Custom Run (No Token Required)</h3>
+            <div class="inline-row">
+              <select id="cr-saved-runs"><option value="">Loading custom runs...</option></select>
+              <button type="button" id="cr-load-saved-btn" class="sec-btn">Load Results</button>
+              <button type="button" id="cr-refresh-runs-btn" class="sec-btn">Refresh</button>
+            </div>
+          </div>
+        </div>
+        <div id="cr-results-panel" class="hidden"></div>
+      </section>
     </div>
   </main>
 
@@ -173,5 +256,6 @@
   <!-- Populated by build_dashboard_data.py after actual GitHub Actions EDA run -->
   <script src="data/results.js"></script>
   <script src="app.js"></script>
+  <script src="custom_runner.js"></script>
 </body>
 </html>
