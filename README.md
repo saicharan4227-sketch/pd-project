@@ -27,7 +27,8 @@ An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and Bayesian
 | **Standard-Cell Area (µm²)** | `6,217.21` | `98,339.32` | **`98,309.29`** | **`−0.03%`** |
 | **Die Area (µm²)** | `15,264.60` | `181,003.45` | `270,254.42` | `+49.3%` *(34% util.)* |
 | **Logic Cells / FFs** | `719` / `41` | `8,767` / `727` | `11,675` / `727` | `ABC_AREA=1` |
-| **CUGR Overflow / Peak Usage** | `0` / `40.96%` (`met2`) | `0` / `37.58%` (`met1`) | `0` overflow | Clean |
+| **CUGR Overflow / Peak Usage** | `0` / `40.96%` (`met2`) | `0` / `37.58%` (`met1`) | **`0` / `33.97%` (`met2`)** | **`−3.61 pp` peak** |
+| **Antenna Final (Repaired)** | `0` *(clean)* | `0` *(8 → 0: 5j/4d)* | `0` *(9 → 0: 5j/11d)* | Clean |
 | **DRT DRC / DRV Violations** | `0` / `0` | `0` / `0` | **`0` / `0`** | Clean |
 | **GDSII Deliverable** | [`6_final.gds`](verified_outputs/stage1_alu8/6_final.gds) (`1.38 MB`) | — | [`best_6_final.gds`](verified_outputs/stage2_simd_mac/best_6_final.gds) (`12.86 MB`) | Verified |
 

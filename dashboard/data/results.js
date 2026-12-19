@@ -1,6 +1,6 @@
 window.VLSI_RESULTS = {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T15:09:33.600725+00:00",
+  "generated_at_utc": "2026-12-19T15:53:20.694405+00:00",
   "data_status": "verified_cloud_eda",
   "disclaimer": "All timing, area, congestion, and DRC metrics come from actual OpenROAD/OpenSTA/Yosys runs on SkyWater sky130hd in GitHub Actions. Power numbers are pre-silicon Liberty/default-activity ESTIMATES, not measured silicon power. Not manufactured/taped-out silicon.",
   "stage1_alu8": {
@@ -5775,10 +5775,71 @@ window.VLSI_RESULTS = {
             "core_area_um2": 255313.62
           },
           "congestion": {
-            "total_overflow": null,
+            "total_overflow": 0,
             "global_wirelength_um": 498890.0,
-            "max_layer_usage_pct": null,
-            "layers": []
+            "max_layer_usage_pct": 33.97,
+            "layers": [
+              {
+                "layer": "li1",
+                "dir": "V",
+                "resource": 0,
+                "demand": 0,
+                "usage_pct": 0.0,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met1",
+                "dir": "H",
+                "resource": 72204,
+                "demand": 23460,
+                "usage_pct": 32.49,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met2",
+                "dir": "V",
+                "resource": 70998,
+                "demand": 24117,
+                "usage_pct": 33.97,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met3",
+                "dir": "H",
+                "resource": 47907,
+                "demand": 3554,
+                "usage_pct": 7.42,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met4",
+                "dir": "V",
+                "resource": 30910,
+                "demand": 2220,
+                "usage_pct": 7.18,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              },
+              {
+                "layer": "met5",
+                "dir": "H",
+                "resource": 5535,
+                "demand": 70,
+                "usage_pct": 1.26,
+                "overflow_h": 0,
+                "overflow_v": 0,
+                "overflow_total": 0
+              }
+            ]
           },
           "routing": {
             "drt_violations": 0,
@@ -7664,7 +7725,13 @@ window.VLSI_RESULTS = {
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/sta_reports/sta_summary.rpt",
             "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/sta_reports/power.rpt",
             "/OpenROAD-flow-scripts/flow/reports/sky130hd/simd_mac_engine/iter04_gaussian/6_finish.rpt"
-          ]
+          ],
+          "antenna": {
+            "initial_antenna_violations": 9,
+            "final_antenna_violations": 0,
+            "antenna_jumpers_inserted": 5,
+            "antenna_diodes_inserted": 11
+          }
         },
         "score": 7.8729,
         "gds_path": "/__w/pd-project/pd-project/out/stage2_simd_mac/iter04_gaussian/6_final.gds",

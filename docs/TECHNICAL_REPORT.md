@@ -121,16 +121,17 @@ In **`iter04_gaussian`**, **all 80 worst reported endpoints passed (`0` violatio
 ### 4.2 CUGR Global Routing Layer Usage (`[INFO GRT-0130]`)
 Both designs achieved **`0.00` total global routing overflow**, well below the 75% congestion threshold:
 
-| Layer | Dir | Stage 1 (`pipelined_alu8`) Usage (%) | Stage 2 Baseline (`simd_mac_engine`) Usage (%) |
-| :--- | :---: | :---: | :---: |
-| `li1` | V | `0.00%` | `0.00%` |
-| `met1` | H | `36.90%` | **`37.58%`** *(peak)* |
-| `met2` | V | **`40.96%`** *(peak)* | `36.61%` |
-| `met3` | H | `7.75%` | `10.03%` |
-| `met4` | V | `7.29%` | `9.52%` |
-| `met5` | H | `0.00%` | `3.07%` |
+| Layer | Dir | Stage 1 (`pipelined_alu8`) Usage (%) | Stage 2 Baseline (`iter00_baseline`) Usage (%) | Stage 2 AI-Optimized (`iter04_gaussian`) Usage (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| `li1` | V | `0.00%` | `0.00%` | `0.00%` |
+| `met1` | H | `36.90%` | **`37.58%`** *(peak)* | `32.49%` *(−5.09 pp)* |
+| `met2` | V | **`40.96%`** *(peak)* | `36.61%` | **`33.97%`** *(peak, −2.64 pp)* |
+| `met3` | H | `7.75%` | `10.03%` | `7.42%` *(−2.61 pp)* |
+| `met4` | V | `7.29%` | `9.52%` | `7.18%` *(−2.34 pp)* |
+| `met5` | H | `0.00%` | `3.07%` | `1.26%` *(−1.81 pp)* |
+| **Total** | — | `26.98%` | `26.70%` | **`23.48%` (−3.22 pp)** |
 
-During Stage 2 baseline global routing, OpenROAD detected **8 antenna violations** and automatically repaired all of them using **5 metal-layer jumpers + 4 antenna diodes** (`0` net violations, `0` pin violations).
+During Stage 2 baseline global routing, OpenROAD detected **8 antenna violations** and automatically repaired all of them using **5 metal-layer jumpers + 4 antenna diodes** (`0` net/pin violations). On `iter04_gaussian`, **9 initial antenna violations** were automatically repaired using **5 jumpers + 11 diodes** (`0` final violations). Re-running `iter04_gaussian` independently (`50503404396`) matched Run #2 **bit-for-bit** (`global_wirelength = 498,890 µm`, `detailed_wirelength = 333,474 µm`, `vias = 73,675`, `DRC = 0`).
 
 ---
 
