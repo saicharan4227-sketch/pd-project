@@ -1,0 +1,241 @@
+name: Custom Design RTL-to-GDSII & AI Optimization
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Unique run folder name under custom_runs/<job_id>/input/"
+        required: true
+        type: string
+      top_module:
+        description: "Top-level Verilog/SystemVerilog module name"
+        required: true
+        type: string
+      platform:
+        description: "Target open-source PDK platform"
+        required: false
+        default: "sky130hd"
+        type: choice
+        options:
+          - sky130hd
+          - nangate45
+          - asap7
+      clock_period_ns:
+        description: "Target clock period in ns"
+        required: false
+        default: "8.0"
+        type: string
+      core_utilization:
+        description: "Baseline core utilization percentage (20-75)"
+        required: false
+        default: "45"
+        type: string
+      place_density:
+        description: "Baseline placement density (0.40-0.85)"
+        required: false
+        default: "0.62"
+        type: string
+      iterations:
+        description: "Total optimization trials (baseline + seeds + GP-EI)"
+        required: false
+        default: "3"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  custom-rtl-to-gds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate inputs & prepare toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            [ -d "$d" ] && export PATH="$d:$PATH" && echo "$d" >> "$GITHUB_PATH"
+          done
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+
+          JOB_ID="${{ inputs.job_id }}"
+          TOP="${{ inputs.top_module }}"
+          PLAT="${{ inputs.platform }}"
+          if ! [[ "$JOB_ID" =~ ^[A-Za-z0-9_-]{2,80}$ ]]; then
+            echo "ERROR: Invalid job_id '$JOB_ID'."; exit 1
+          fi
+          if ! [[ "$TOP" =~ ^[A-Za-z_][A-Za-z0-9_]{0,63}$ ]]; then
+            echo "ERROR: Invalid top_module '$TOP'."; exit 1
+          fi
+          if [ ! -d "custom_runs/$JOB_ID/input" ]; then
+            echo "ERROR: Input directory custom_runs/$JOB_ID/input not found!"; exit 1
+          fi
+          if [ ! -d "$ORFS_FLOW/platforms/$PLAT" ]; then
+            echo "ERROR: Platform '$PLAT' not available in this ORFS container!"; exit 1
+          fi
+
+          apt-get update -qq
+          apt-get install -y -qq xvfb python3-pip libgl1 libegl1 libxrender1 libxkbcommon-x11-0 > /dev/null || true
+          python3 -m pip install --break-system-packages -q numpy matplotlib scikit-learn || \
+            python3 -m pip install -q numpy matplotlib scikit-learn || true
+
+      - name: Stage uploaded RTL, SDC & generate ORFS config.mk
+        shell: bash
+        run: |
+          set -euo pipefail
+          JOB_ID="${{ inputs.job_id }}"
+          TOP="${{ inputs.top_module }}"
+          PLAT="${{ inputs.platform }}"
+          CLK="${{ inputs.clock_period_ns }}"
+          UTIL="${{ inputs.core_utilization }}"
+          DENS="${{ inputs.place_density }}"
+
+          SRC_DST="$ORFS_FLOW/designs/src/$TOP"
+          CFG_DST="$ORFS_FLOW/designs/$PLAT/$TOP"
+          rm -rf "$SRC_DST" "$CFG_DST"
+          mkdir -p "$SRC_DST" "$CFG_DST"
+
+          shopt -s nullglob
+          RTL_FILES=( custom_runs/"$JOB_ID"/input/*.v custom_runs/"$JOB_ID"/input/*.sv )
+          if [ ${#RTL_FILES[@]} -eq 0 ]; then
+            echo "ERROR: No .v or .sv files found in custom_runs/$JOB_ID/input/"; exit 1
+          fi
+          cp "${RTL_FILES[@]}" "$SRC_DST/"
+
+          SDC_FILES=( custom_runs/"$JOB_ID"/input/*.sdc )
+          if [ ${#SDC_FILES[@]} -gt 0 ]; then
+            cp "${SDC_FILES[0]}" "$SRC_DST/constraint.sdc"
+            echo "Using uploaded SDC: ${SDC_FILES[0]}"
+          else
+            cat > "$SRC_DST/constraint.sdc" <<EOF
+          set clk_period ${CLK}
+          if {[info exists ::env(CLOCK_PERIOD)]} {
+              set clk_period \$::env(CLOCK_PERIOD)
+          }
+          set clk_port [get_ports -quiet clk]
+          if {[llength \$clk_port] == 0} {
+              set clk_port [get_ports -quiet clock]
+          }
+          if {[llength \$clk_port] > 0} {
+              create_clock -name clk -period \$clk_period \$clk_port
+              set non_clk [lsearch -inline -all -not -exact [all_inputs] \$clk_port]
+              set_input_delay  [expr \$clk_period * 0.2] -clock clk \$non_clk
+              set_output_delay [expr \$clk_period * 0.2] -clock clk [all_outputs]
+              set_clock_uncertainty -setup 0.25 [get_clocks clk]
+              set_clock_uncertainty -hold  0.10 [get_clocks clk]
+          }
+          EOF
+            echo "Auto-generated default SDC targeting ${CLK} ns."
+          fi
+
+          V_LIST=""
+          for f in "$SRC_DST"/*.v "$SRC_DST"/*.sv; do
+            [ -f "$f" ] && V_LIST="$V_LIST \$(DESIGN_HOME)/src/\$(DESIGN_NAME)/$(basename "$f")"
+          done
+
+          cat > "$CFG_DST/config.mk" <<EOF
+          export DESIGN_NAME            = ${TOP}
+          export PLATFORM               = ${PLAT}
+          export VERILOG_FILES          =${V_LIST}
+          export SDC_FILE               = \$(DESIGN_HOME)/src/\$(DESIGN_NAME)/constraint.sdc
+          export CORE_UTILIZATION       ?= ${UTIL}
+          export CORE_ASPECT_RATIO      ?= 1.0
+          export CORE_MARGIN            ?= 5
+          export PLACE_DENSITY          ?= ${DENS}
+          export TNS_END_PERCENT        ?= 50
+          export SETUP_SLACK_MARGIN     ?= 0.0
+          export HOLD_SLACK_MARGIN      ?= 0.0
+          export CELL_PAD_IN_SITES_GLOBAL_PLACEMENT ?= 0
+          export CTS_CLUSTER_SIZE       ?= 30
+          export ROUTING_LAYER_ADJUSTMENT ?= 0.25
+          export ABC_AREA               ?= 0
+          export CLOCK_PERIOD           ?= ${CLK}
+          EOF
+          cat "$CFG_DST/config.mk"
+
+      - name: Run Cloud RTL-to-GDSII & AI Optimization
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORKDIR="$PWD"
+          JOB_ID="${{ inputs.job_id }}"
+          TOP="${{ inputs.top_module }}"
+          PLAT="${{ inputs.platform }}"
+          CLK="${{ inputs.clock_period_ns }}"
+          UTIL="${{ inputs.core_utilization }}"
+          DENS="${{ inputs.place_density }}"
+          ITERS="${{ inputs.iterations }}"
+
+          OUT_WORK="$WORKDIR/out/$JOB_ID"
+          mkdir -p "$OUT_WORK/charts" "$OUT_WORK/layouts"
+
+          python3 -u "$WORKDIR/scripts/ai_optimizer.py" \
+            --orfs-flow-dir "$ORFS_FLOW" \
+            --design "$TOP" \
+            --platform "$PLAT" \
+            --config-mk "$ORFS_FLOW/designs/$PLAT/$TOP/config.mk" \
+            --sta-tcl "$WORKDIR/flows/tcl/post_route_sta.tcl" \
+            --out-dir "$OUT_WORK" \
+            --clock-period "$CLK" \
+            --iterations "$ITERS" \
+            --base-util "$UTIL" \
+            --base-density "$DENS"
+
+          LYP="$(ls $ORFS_FLOW/platforms/$PLAT/klayout/*.lyp 2>/dev/null | head -n 1 || true)"
+          if [ -f "$OUT_WORK/best_6_final.odb" ]; then
+            ODB_FILE="$OUT_WORK/best_6_final.odb" OUT_DIR="$OUT_WORK/layouts" TAG="best" \
+              xvfb-run -a openroad -gui -exit "$WORKDIR/flows/tcl/render_layout.tcl" || true
+          fi
+          if [ -f "$OUT_WORK/best_6_final.gds" ]; then
+            python3 "$WORKDIR/scripts/render_gds_klayout.py" --gds "$OUT_WORK/best_6_final.gds" --out "$OUT_WORK/layouts/best_gds_klayout.png" ${LYP:+--lyp "$LYP"} || true
+          fi
+
+          python3 "$WORKDIR/scripts/generate_charts.py" \
+            --summary-json "$OUT_WORK/optimization_summary.json" \
+            --out-dir "$OUT_WORK/charts" || true
+
+      - name: Package & Commit Real Results to custom_runs/<job_id>/outputs/
+        shell: bash
+        run: |
+          set -euo pipefail
+          JOB_ID="${{ inputs.job_id }}"
+          OUT_WORK="$PWD/out/$JOB_ID"
+          DEST="custom_runs/$JOB_ID/outputs"
+          rm -rf "$DEST"
+          mkdir -p "$DEST/charts" "$DEST/layouts" "$DEST/sta_reports"
+
+          cp -f "$OUT_WORK/optimization_summary.json" "$DEST/summary.json"
+          cp -f "$OUT_WORK/iter00_baseline/metrics.json" "$DEST/baseline_metrics.json" || true
+          cp -f "$OUT_WORK/best_metrics.json" "$DEST/best_metrics.json" || true
+          cp -f "$OUT_WORK/best_6_final.gds" "$DEST/best_6_final.gds" || true
+          cp -f "$OUT_WORK/best_6_final.v" "$DEST/best_6_final.v" || true
+          cp -f "$OUT_WORK/iter00_baseline/orfs_logs/5_1_grt.log" "$DEST/baseline_5_1_grt.log" || true
+          cp -f "$OUT_WORK/best_5_1_grt.log" "$DEST/best_5_1_grt.log" || true
+          cp -rf "$OUT_WORK/best_sta_reports/." "$DEST/sta_reports/" || true
+          cp -f "$OUT_WORK/charts/"*.png "$DEST/charts/" || true
+          cp -f "$OUT_WORK/layouts/"*.png "$DEST/layouts/" || true
+          chmod -R a+rX "$DEST"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git diff --cached --quiet || git commit -m "Add custom run outputs for $JOB_ID [skip ci]"
+          git push origin HEAD:main
+
+      - name: Upload downloadable artifact bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-run-${{ inputs.job_id }}
+          path: custom_runs/${{ inputs.job_id }}/outputs/
+          retention-days: 30
