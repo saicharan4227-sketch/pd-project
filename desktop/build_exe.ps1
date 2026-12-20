@@ -1,4 +1,4 @@
-# Build & Run VLSI-AI-Timing-Closure.exe on Windows (Zero Third-Party Dependencies)
+# Build & Run VLSI-Timing-Closure-v2.exe on Windows (Zero Third-Party Dependencies)
 # Uses Windows' built-in .NET Framework 4.x C# compiler (csc.exe).
 
 $ErrorActionPreference = "Stop"
@@ -8,8 +8,7 @@ if (-not (Test-Path $csc)) {
 }
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$repoRoot  = Split-Path -Parent $scriptDir
-$outExe    = Join-Path $repoRoot "VLSI-AI-Timing-Closure.exe"
+$outExe    = Join-Path $scriptDir "VLSI-Timing-Closure-v2.exe"
 $iconPath  = Join-Path $scriptDir "app.ico"
 $srcPath   = Join-Path $scriptDir "Launcher.cs"
 
@@ -21,4 +20,4 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Built: $outExe"
-Write-Host "Run it from the repository root so it serves dashboard/, verified_outputs/, and docs/."
+Write-Host "Launcher automatically resolves the repository root from any folder."

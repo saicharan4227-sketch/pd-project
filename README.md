@@ -75,18 +75,18 @@ A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven EC
 - **[Citation (`CITATION.cff`)](CITATION.cff)** | **[Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)**
 - **[Interactive Dashboard (`dashboard/index.html`)](dashboard/index.html)** — primary web view (GitHub Pages workflow in [`.github/workflows/deploy_pages.yml`](.github/workflows/deploy_pages.yml); no `.exe` required)
 
-## Optional Extra: Windows Desktop Launcher (`VLSI-AI-Timing-Closure.exe`)
+## Optional Extra: Windows Desktop Launcher (`VLSI-Timing-Closure-v2.exe`)
 
-A lightweight, **zero-dependency native Windows desktop launcher** (`30 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
+A lightweight, **zero-dependency native Windows desktop launcher** (`v2.0.0 (autonomy-v2)`, `33 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
 
-- **[`desktop/VLSI-AI-Timing-Closure.exe`](desktop/VLSI-AI-Timing-Closure.exe)** — prebuilt native Windows launcher with custom IC icon
-- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, and adds quick buttons for GDSII, reports/docs, and GitHub Actions)
+- **[`desktop/VLSI-Timing-Closure-v2.exe`](desktop/VLSI-Timing-Closure-v2.exe)** — prebuilt v2.0.0 launcher with custom IC icon, version display, automatic repo-root resolution (works from any folder), explicit missing-folder warnings, and a **Run Unit Tests & Claim Gate** button
+- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, targets `verified_outputs\stage2_simd_mac\best_6_final.gds` cleanly)
 - **[`desktop/build_exe.ps1`](desktop/build_exe.ps1)** — one-command rebuild script using Windows' built-in `.NET Framework` compiler
 
 ```powershell
-# Build to repo root (zero third-party installs) & launch in Chrome App Mode
+# Rebuild from source (optional — zero third-party installs) & launch
 powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
-.\VLSI-AI-Timing-Closure.exe
+.\desktop\VLSI-Timing-Closure-v2.exe
 ```
 
 > *Note:* The Windows `.exe` runs the interactive dashboard, visualizations, reports, GDSII file launcher, and cloud job submission UI **locally**. Actual RTL-to-GDSII synthesis/P&R/STA (`Yosys`, `OpenROAD`, `OpenSTA`, `CUGR`) executes in the cloud on **GitHub Actions** when triggered from the **New Design & Run Optimization** tab — keeping your PC free of WSL/Docker/Linux EDA installs.
