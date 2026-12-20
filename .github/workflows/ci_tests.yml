@@ -1,0 +1,51 @@
+name: CI Unit Tests & Schema Claim Gates
+
+on:
+  push:
+    branches: [ main, autonomy-v2 ]
+  pull_request:
+    branches: [ main, autonomy-v2 ]
+
+jobs:
+  verify-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal Python dependencies
+        run: python -m pip install -q numpy pyyaml jsonschema scikit-learn scipy
+
+      - name: Run Layer A / B / C unit & acceptance tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate real metrics artifacts against metrics.schema.json
+        run: |
+          python scripts/verify/validate_schema.py \
+            --schema schemas/metrics.schema.json \
+            verified_outputs/stage1_alu8/metrics.json \
+            verified_outputs/stage2_simd_mac/baseline_metrics.json \
+            verified_outputs/stage2_simd_mac/best_metrics.json
+
+      - name: Confirm deliberately corrupted metrics file fails loudly
+        run: |
+          set +e
+          echo '{"design":"bad","clock_period_ns":-1}' > /tmp/corrupted.json
+          python scripts/verify/validate_schema.py --schema schemas/metrics.schema.json /tmp/corrupted.json
+          RC=$?
+          set -e
+          if [ "$RC" -eq 0 ]; then
+            echo "ERROR: Schema gate unexpectedly accepted corrupted metrics file!"
+            exit 1
+          fi
+          echo "PASS: Schema gate rejected corrupted metrics file with exit code $RC."
+
+      - name: Run claim-gate comparison on real simd_mac_engine artifacts
+        run: |
+          python scripts/verify/compare_runs.py \
+            --baseline verified_outputs/stage2_simd_mac/baseline_metrics.json \
+            --candidate verified_outputs/stage2_simd_mac/best_metrics.json \
+            --strict

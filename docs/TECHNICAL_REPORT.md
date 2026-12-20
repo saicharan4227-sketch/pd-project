@@ -1,6 +1,6 @@
 # Technical Project Report
 
-**Title:** AI-Assisted Timing Closure and PPA Optimization Framework for Advanced VLSI Physical Design
+**Title:** AI-Assisted Timing Closure and PPA Optimization Framework for VLSI Physical Design (SKY130)
 **Repository:** https://github.com/saicharan4227-sketch/pd-project
 **PDK / Corner:** SkyWater 130nm High-Density (`sky130hd`, `sky130_fd_sc_hd__tt_025C_1v80`)
 **EDA Toolchain:** Icarus Verilog, Yosys, OpenROAD `26Q4-3723-ge545fa7c8a` (CUGR + TritonRoute + OpenDB), OpenSTA, KLayout
@@ -60,8 +60,8 @@ Both RTL modules are clean-room MIT-licensed Verilog-2001 designs verified prior
 | Setup Skew (pure / w/ 0.25 ns unc.) | `3.4 ps` / `0.2534 ns` | `49.4 ps` / `0.2994 ns` | **`39.0 ps` / `0.2891 ns`** | **`−21.1%` pure skew** |
 | Effective Period (ns) | `6.2100` | `6.9422` | **`6.4270`** | **`−0.5152 ns`** |
 | Achieved Fmax (MHz) | `161.03` | `144.05` | **`155.59`** | **`+8.0%`** |
-| Est. Internal Power (mW)* | `0.367` | `12.179` | `11.700` | `−3.9%` |
-| Est. Switching Power (mW)* | `0.247` | `9.346` | `10.300` | `+10.2%` |
+| Est. Internal Power (mW)* | `0.367` | `12.179` | `11.684` | `−4.1%` |
+| Est. Switching Power (mW)* | `0.247` | `9.346` | `10.321` | `+10.4%` |
 | Est. Leakage Power (nW)* | `2.80` | `44.55` | `55.00` | `+23.4%` |
 | Est. Total Power (mW)* | `0.614` | `21.525` | `22.005` | `+2.23%` |
 | Standard-Cell Area (µm²) | `6,217.21` | `98,339.32` | **`98,309.29`** | **`−30.03 µm²` (−0.03%)** |

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/saicharan4227-sketch/pd-project/schemas/metrics.schema.json",
+  "title": "VLSI Timing Closure Run Metrics",
+  "type": "object",
+  "required": ["design", "run_id", "clock_period_ns", "timing", "power", "area", "congestion", "routing"],
+  "properties": {
+    "design": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "clock_period_ns": { "type": "number", "exclusiveMinimum": 0 },
+    "params": { "type": "object" },
+    "timing": {
+      "type": "object",
+      "required": ["wns_setup_ns", "tns_setup_ns", "wns_hold_ns", "tns_hold_ns"],
+      "properties": {
+        "wns_setup_ns": { "type": ["number", "null"] },
+        "tns_setup_ns": { "type": ["number", "null"] },
+        "wns_hold_ns": { "type": ["number", "null"] },
+        "tns_hold_ns": { "type": ["number", "null"] },
+        "clock_skew_setup_ns": { "type": ["number", "null"] },
+        "clock_skew_hold_ns": { "type": ["number", "null"] },
+        "effective_period_ns": { "type": ["number", "null"] },
+        "achieved_fmax_mhz": { "type": ["number", "null"] }
+      }
+    },
+    "power": {
+      "type": "object",
+      "required": ["total_power_w", "power_source"],
+      "properties": {
+        "internal_power_w": { "type": ["number", "null"], "minimum": 0 },
+        "switching_power_w": { "type": ["number", "null"], "minimum": 0 },
+        "leakage_power_w": { "type": ["number", "null"], "minimum": 0 },
+        "total_power_w": { "type": ["number", "null"], "minimum": 0 },
+        "power_source": { "type": "string", "minLength": 5 }
+      }
+    },
+    "area": {
+      "type": "object",
+      "required": ["design_area_um2"],
+      "properties": {
+        "design_area_um2": { "type": ["number", "null"], "minimum": 0 },
+        "die_area_um2": { "type": ["number", "null"], "minimum": 0 },
+        "core_area_um2": { "type": ["number", "null"], "minimum": 0 },
+        "utilization_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+      }
+    },
+    "congestion": {
+      "type": "object",
+      "properties": {
+        "total_overflow": { "type": ["integer", "null"], "minimum": 0 },
+        "global_wirelength_um": { "type": ["number", "null"], "minimum": 0 },
+        "max_layer_usage_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 200 },
+        "layers": { "type": "array" }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "required": ["drt_violations"],
+      "properties": {
+        "drt_violations": { "type": ["integer", "null"], "minimum": 0 },
+        "detailed_wirelength_um": { "type": ["number", "null"], "minimum": 0 },
+        "total_vias": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "antenna": {
+      "type": "object",
+      "properties": {
+        "initial_antenna_violations": { "type": ["integer", "null"], "minimum": 0 },
+        "final_antenna_violations": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "feasibility": {
+      "type": "object",
+      "required": ["feasible", "closed", "violations"],
+      "properties": {
+        "feasible": { "type": "boolean" },
+        "closed": { "type": "boolean" },
+        "violations": { "type": "array" }
+      }
+    }
+  }
+}

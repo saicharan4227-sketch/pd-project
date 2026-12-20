@@ -1,16 +1,19 @@
-# AI-Assisted Timing Closure and PPA Optimization Framework for Advanced VLSI Physical Design
+# AI-Assisted Timing Closure and PPA Optimization Framework for VLSI Physical Design (SKY130)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PDK: Sky130HD](https://img.shields.io/badge/PDK-SkyWater%20130nm%20(sky130hd)-cyan.svg)](#)
 [![EDA: OpenROAD / OpenSTA / Yosys](https://img.shields.io/badge/EDA-OpenROAD%20%7C%20OpenSTA%20%7C%20Yosys-green.svg)](#)
 [![CI: Passing](https://img.shields.io/badge/GitHub%20Actions-Run%20%232%20Passed-brightgreen.svg)](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50495884417)
 
-An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and Bayesian PPA (Power, Performance, Area) optimization framework built on **Yosys, OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with **zero local EDA software installed**.
+A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven ECO, and multi-objective flow-parameter search framework built on **Yosys, OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with schema validation, provenance tracking, claim-gate fairness checks, and automated rollback guards.
 
-> **Engineering Integrity Notice**
-> - Every metric, chart, report, and GDSII image in this repository comes directly from **verified GitHub Actions runs** ([Run #2 `50495884417`](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50495884417)).
+*Design references:* This project applies publicly documented ideas from [Synopsys DSO.ai](https://www.synopsys.com/implementation-and-signoff/ml-ai-design/dso-ai.html) (multi-objective flow search), [Cadence Certus](https://www.cadence.com/en_US/home/resources/datasheets/cadence-certus-closure-solution-ds.html) (parallel CI & post-CTS timing-driven ECO), [ORFS-agent (arXiv:2506.08332)](https://arxiv.org/html/2506.08332v2) (budget-matched GP-EI / AutoTuner benchmarking), and [OpenROAD Gate Resizer / ORFS docs](https://openroad.readthedocs.io/en/latest/main/src/rsz/README.html) using open-source tools on SKY130. It does **not** claim parity with commercial EDA tools.
+
+> **Engineering Integrity & Guardrails (`autonomy-v2`)**
+> - Every metric in this README is traced to a raw artifact in `verified_outputs/` (see [`docs/AUDIT.md`](docs/AUDIT.md) and [`docs/RESULTS.md`](docs/RESULTS.md)).
 > - Power numbers reported by OpenSTA are **pre-silicon vectorless estimates** (Liberty `tt_025C_1v80` + default switching activity) — **not** measured silicon power.
-> - Layouts are open-source PDK implementation studies — **not** manufactured or taped-out silicon.
+> - **Known confound flagged by `compare_runs.py`:** On `simd_mac_engine`, `iter04_gaussian` closed timing (`-0.4422 → +0.0730 ns`), **but die area grew +49.3%** (`181,003 → 270,254 µm²`, utilization `58.03% → 38.51%`). Do not attribute the gain solely to Bayesian optimization without the matched-budget multi-seed control matrix ([`autonomy_v2_matrix.yml`](.github/workflows/autonomy_v2_matrix.yml)).
+> - Layouts are open-source 130 nm PDK implementation studies — **not** manufactured or taped-out silicon.
 
 ---
 
@@ -61,26 +64,29 @@ An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and Bayesian
 
 ---
 
-## Documentation & Career Deliverables
+## Documentation, Audit & Reproducibility (`autonomy-v2`)
 
-- **[Technical Project Report](docs/TECHNICAL_REPORT.md)** — complete methodology, real reports, critical paths, congestion, and honest trade-offs
-- **[Engineering Decisions](docs/ENGINEERING_DECISIONS.md)** — rationale for every major PD, EDA, ML, and cloud architecture choice
-- **[Resume Bullet Points](docs/RESUME_BULLETS.md)** — tailored for NVIDIA, Qualcomm, Synopsys, Infineon, AMD, and Power Integrations
-- **[30 Technical Interview Q&As](docs/INTERVIEW_QA_30.md)** — deep STA, P&R, CTS, routing, power, and AI-for-EDA preparation
-- **[Interactive Dashboard](dashboard/index.html)** — open locally via `file://` (works completely offline with populated `dashboard/data/results.js` & `dashboard/assets/`)
+- **[Repository Audit (`docs/AUDIT.md`)](docs/AUDIT.md)** — full script inventory & README claim verification matrix
+- **[Claim-Gated Results (`docs/RESULTS.md`)](docs/RESULTS.md)** — verified comparisons, fairness warnings & matrix status
+- **[Limitations & Unverified Items (`docs/LIMITATIONS.md`)](docs/LIMITATIONS.md)** — explicit scope, confounds & unverified items
+- **[Reproduce Guide (`docs/reproduce.md`)](docs/reproduce.md)** — exact steps to rerun tests, gates & CI workflows from a clean clone
+- **[10-Question Defense Sheet (`docs/INTERVIEW.md`)](docs/INTERVIEW.md)** — concise interview defense of every design decision
+- **[Engineering Decisions](docs/ENGINEERING_DECISIONS.md)** | **[Technical Report](docs/TECHNICAL_REPORT.md)** | **[Resume Bullets](docs/RESUME_BULLETS.md)** | **[30 Interview Q&As](docs/INTERVIEW_QA_30.md)**
+- **[Citation (`CITATION.cff`)](CITATION.cff)** | **[Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)**
+- **[Interactive Dashboard (`dashboard/index.html`)](dashboard/index.html)** — primary web view (GitHub Pages workflow in [`.github/workflows/deploy_pages.yml`](.github/workflows/deploy_pages.yml); no `.exe` required)
 
-## Windows Desktop App (`VLSI-AI-Timing-Closure.exe`)
+## Optional Extra: Windows Desktop Launcher (`VLSI-Timing-Closure-v2.exe`)
 
-A lightweight, **zero-dependency native Windows desktop launcher** (`30 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
+A lightweight, **zero-dependency native Windows desktop launcher** (`v2.0.0 (autonomy-v2)`, `33 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
 
-- **[`desktop/VLSI-AI-Timing-Closure.exe`](desktop/VLSI-AI-Timing-Closure.exe)** — prebuilt native Windows launcher with custom IC icon
-- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, and adds quick buttons for GDSII, reports/docs, and GitHub Actions)
+- **[`desktop/VLSI-Timing-Closure-v2.exe`](desktop/VLSI-Timing-Closure-v2.exe)** — prebuilt v2.0.0 launcher with custom IC icon, version display, automatic repo-root resolution (works from any folder), explicit missing-folder warnings, and a **Run Unit Tests & Claim Gate** button
+- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, targets `verified_outputs\stage2_simd_mac\best_6_final.gds` cleanly)
 - **[`desktop/build_exe.ps1`](desktop/build_exe.ps1)** — one-command rebuild script using Windows' built-in `.NET Framework` compiler
 
 ```powershell
-# Build to repo root (zero third-party installs) & launch in Chrome App Mode
+# Rebuild from source (optional — zero third-party installs) & launch
 powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
-.\VLSI-AI-Timing-Closure.exe
+.\desktop\VLSI-Timing-Closure-v2.exe
 ```
 
 > *Note:* The Windows `.exe` runs the interactive dashboard, visualizations, reports, GDSII file launcher, and cloud job submission UI **locally**. Actual RTL-to-GDSII synthesis/P&R/STA (`Yosys`, `OpenROAD`, `OpenSTA`, `CUGR`) executes in the cloud on **GitHub Actions** when triggered from the **New Design & Run Optimization** tab — keeping your PC free of WSL/Docker/Linux EDA installs.
@@ -97,18 +103,28 @@ Open `dashboard/index.html` directly (or launch `VLSI-AI-Timing-Closure.exe`) to
 7. **New Design & Run Optimization** — upload any `.v`/`.sv` (+ optional `.sdc`), pick `sky130hd` / `nangate45` / `asap7`, trigger the real [`.github/workflows/custom_design_opt.yml`](.github/workflows/custom_design_opt.yml) backend using a session-only GitHub PAT (never embedded in code), monitor live steps, and download generated GDSII/netlists/reports.
    - **Verified End-to-End Test:** [`sample_pipelined_fir4`](custom_runs/sample_pipelined_fir4/outputs/) ([Run `50507362607`](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50507362607), `success` in `5m 56s`, `0` DRC, `0` CUGR overflow, Pareto frontier `['iter00_baseline', 'iter02_doe_seed']`).
 
+## Three-Layer Architecture (`autonomy-v2`)
+
+- **Layer A — Flow-Parameter Optimizer (`scripts/optimizer/`):** YAML search space (`search_space.yaml`), 6 strategies behind one interface (`default`, `random`, `sobol`, `gp_ei`, `tpe`, `successive_halving`), hard feasibility constraints (`DRC=0`, antenna clean, `hold WNS >= 0`), and feasible-only Pareto front (`pareto.py`).
+- **Layer B — Diagnosis-Driven ECO Engine (`scripts/eco/`):** OpenSTA path extraction & rule-based classifier (`classifier.py`), `repair_timing` action planner with `set_dont_use`/`set_dont_touch` rules, rollback on timing/legality/area/equivalence failure (`planner.py`), and post-CTS Tcl wrapper (`flows/tcl/eco_extract_and_apply.tcl`).
+- **Layer C — Claim Gate (`scripts/verify/` & `schemas/`):** Draft-07 JSON schema validators (`metrics.schema.json`, `provenance.schema.json`), provenance capture (`provenance.py`), and `compare_runs.py` fairness/noise/confound checker enforced in [`.github/workflows/ci_tests.yml`](.github/workflows/ci_tests.yml).
+
 ## Repository Structure
 
 ```text
-├── desktop/             # Native Windows EXE launcher, C# source, IC icon & rebuild script
+├── schemas/             # JSON Schemas (metrics.schema.json, provenance.schema.json)
+├── scripts/
+│   ├── optimizer/       # Layer A: YAML search space, 6 strategies, feasibility & Pareto
+│   ├── eco/             # Layer B: path classifier, ECO planner & rollback loop
+│   └── verify/          # Layer C: schema validator, provenance & compare_runs claim gate
+├── tests/               # Unit & acceptance tests (10/10 passing via unittest)
 ├── rtl/                 # Clean-room MIT Verilog-2001 RTL, self-checking testbenches & SDCs
-├── flows/               # ORFS sky130hd config.mk + OpenROAD/OpenSTA/ECO Tcl scripts
-├── scripts/             # AI optimizer (GP-EI), report parser, charts, KLayout renderer, cloud runner
-├── dashboard/           # Standalone interactive 7-tab HTML/CSS/JS dashboard (+ real data & assets)
-├── custom_runs/         # User-uploaded RTL runs & verified outputs (e.g. sample_pipelined_fir4)
-├── verified_outputs/    # Real GDSII files, STA/GRT/sim logs, layout PNGs & comparison charts
-├── docs/                # Technical report, engineering decisions, resume bullets, 30 interview Q&As
-└── .github/workflows/   # Cloud RTL-to-GDSII, custom design & CUGR extraction CI workflows
+├── flows/               # ORFS config.mk + OpenROAD/OpenSTA/ECO Tcl scripts
+├── dashboard/           # Primary interactive 7-tab web dashboard (GitHub Pages ready)
+├── desktop/             # Optional Windows EXE launcher (v2.0.0), C# source & build script
+├── verified_outputs/    # Raw GDSII files, STA/GRT logs, layout PNGs & comparison charts
+├── docs/                # AUDIT, RESULTS, LIMITATIONS, reproduce, INTERVIEW & legacy reports
+└── .github/workflows/   # ci_tests, autonomy_v2_matrix, deploy_pages & custom_design_opt
 ```
 
 ## License

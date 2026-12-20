@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
-// Native Windows Desktop Launcher for:
-// "AI-Assisted Timing Closure & PPA Optimization Framework for VLSI Physical Design"
-// Embeds a zero-admin loopback HTTP server and launches the interactive dashboard
-// in Chrome App Mode (or default browser fallback).
+// Native Windows Desktop Launcher v2.0.0 (autonomy-v2)
+// "AI-Assisted Timing Closure & PPA Optimization Framework for VLSI Physical Design (SKY130)"
+// Optional local companion — primary view is the web dashboard (GitHub Pages / browser).
 
 using System;
 using System.Collections.Generic;
@@ -33,6 +32,8 @@ namespace VlsiTimingClosureApp
                 { ".css",  "text/css; charset=utf-8" },
                 { ".js",   "application/javascript; charset=utf-8" },
                 { ".json", "application/json; charset=utf-8" },
+                { ".yaml", "text/plain; charset=utf-8" },
+                { ".yml",  "text/plain; charset=utf-8" },
                 { ".png",  "image/png" },
                 { ".jpg",  "image/jpeg" },
                 { ".jpeg", "image/jpeg" },
@@ -96,7 +97,6 @@ namespace VlsiTimingClosureApp
                     string requestLine = reader.ReadLine();
                     if (string.IsNullOrEmpty(requestLine)) return;
 
-                    // Drain remaining request headers
                     string line;
                     while (!string.IsNullOrEmpty(line = reader.ReadLine())) { }
 
@@ -107,12 +107,9 @@ namespace VlsiTimingClosureApp
                     string decoded = Uri.UnescapeDataString(rawPath).TrimStart('/');
                     if (string.IsNullOrEmpty(decoded)) decoded = "index.html";
 
-                    // Serve dashboard/ first, then allow verified_outputs/, docs/, rtl/
                     string target = ResolveSafe(_dashboardDir, decoded);
                     if (target == null || !File.Exists(target))
-                    {
                         target = ResolveSafe(_rootDir, decoded);
-                    }
 
                     if (target == null || !File.Exists(target))
                     {
@@ -126,10 +123,7 @@ namespace VlsiTimingClosureApp
                     byte[] payload = File.ReadAllBytes(target);
                     SendSimple(ns, "200 OK", mime, payload);
                 }
-                catch
-                {
-                    // Ignore aborted browser connections
-                }
+                catch { }
             }
         }
 
@@ -166,6 +160,7 @@ namespace VlsiTimingClosureApp
 
     internal sealed class MainForm : Form
     {
+        private const string AppVersion = "v2.0.0 (autonomy-v2)";
         private readonly LocalStaticServer _server;
         private readonly string _appDir;
 
@@ -174,8 +169,8 @@ namespace VlsiTimingClosureApp
             _server = server;
             _appDir = appDir;
 
-            Text = "VLSI AI Timing Closure & PPA Optimizer";
-            Size = new Size(520, 355);
+            Text = "VLSI Timing Closure & PPA Framework — " + AppVersion;
+            Size = new Size(560, 415);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -187,54 +182,58 @@ namespace VlsiTimingClosureApp
 
             var title = new Label
             {
-                Text = "AI-Assisted Timing Closure & PPA Optimizer",
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+                Text = "Timing Closure & PPA Framework — " + AppVersion,
+                Font = new Font("Segoe UI", 12.2f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(88, 166, 255),
-                Location = new Point(22, 18),
-                Size = new Size(465, 28)
+                Location = new Point(22, 16),
+                Size = new Size(505, 28)
             };
             var sub = new Label
             {
-                Text = "Local server running at " + _server.BaseUrl + "index.html\r\n" +
-                       "Cloud EDA Backend: GitHub Actions (OpenROAD / OpenSTA / Yosys / CUGR)",
+                Text = "Root: " + _appDir + "\r\n" +
+                       "Local server: " + _server.BaseUrl + "index.html  |  Cloud EDA: GitHub Actions (SKY130)",
                 ForeColor = Color.FromArgb(139, 148, 158),
-                Location = new Point(22, 48),
-                Size = new Size(465, 38)
+                Location = new Point(22, 46),
+                Size = new Size(505, 38)
             };
             var status = new Label
             {
-                Text = "● Verified Run #2 & sample_pipelined_fir4 ready  |  Zero local EDA install",
+                Text = "● Layers A/B/C + Schema Gates + ECO Rollback  |  Optional local companion",
                 ForeColor = Color.FromArgb(63, 185, 80),
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-                Location = new Point(22, 92),
-                Size = new Size(465, 22)
+                Font = new Font("Segoe UI", 8.6f, FontStyle.Bold),
+                Location = new Point(22, 89),
+                Size = new Size(505, 22)
             };
 
-            var btnDash = MakeButton("Open Interactive Dashboard", 22, 128, 460, 42, Color.FromArgb(35, 134, 54));
+            var btnDash = MakeButton("Open Interactive Dashboard (Browser)", 22, 124, 500, 42, Color.FromArgb(35, 134, 54));
             btnDash.Click += (s, e) => OpenDashboard();
 
-            var btnGds = MakeButton("Open GDSII Layouts", 22, 182, 224, 38, Color.FromArgb(31, 111, 235));
+            var btnGds = MakeButton("Open simd_mac_engine GDSII", 22, 178, 244, 38, Color.FromArgb(31, 111, 235));
             btnGds.Click += (s, e) => OpenGds();
 
-            var btnDocs = MakeButton("Open Reports & Docs", 258, 182, 224, 38, Color.FromArgb(33, 38, 45));
-            btnDocs.Click += (s, e) => OpenFolder(Path.Combine(_appDir, "docs"));
+            var btnTests = MakeButton("Run Unit Tests & Claim Gate", 278, 178, 244, 38, Color.FromArgb(110, 64, 201));
+            btnTests.Click += (s, e) => RunTestsAndClaimGate();
 
-            var btnGh = MakeButton("GitHub Actions Cloud EDA", 22, 232, 224, 38, Color.FromArgb(33, 38, 45));
-            btnGh.Click += (s, e) => OpenUrl("https://github.com/saicharan4227-sketch/pd-project/actions");
+            var btnDocs = MakeButton("Open docs/ (AUDIT, RESULTS)", 22, 228, 244, 38, Color.FromArgb(33, 38, 45));
+            btnDocs.Click += (s, e) => OpenFolderChecked(Path.Combine(_appDir, "docs"), "docs/");
 
-            var btnExit = MakeButton("Stop Server & Exit", 258, 232, 224, 38, Color.FromArgb(120, 38, 38));
+            var btnGh = MakeButton("GitHub autonomy-v2 / Actions", 278, 228, 244, 38, Color.FromArgb(33, 38, 45));
+            btnGh.Click += (s, e) => OpenUrl("https://github.com/saicharan4227-sketch/pd-project/tree/autonomy-v2");
+
+            var btnExit = MakeButton("Stop Server & Exit", 22, 280, 500, 36, Color.FromArgb(120, 38, 38));
             btnExit.Click += (s, e) => Close();
 
             var note = new Label
             {
-                Text = "Note: Closing this window stops the local dashboard server.",
+                Text = "GDSII button targets verified_outputs\\stage2_simd_mac\\best_6_final.gds (12.86 MB).\r\n" +
+                       "Closing this window stops the local dashboard server.",
                 ForeColor = Color.FromArgb(110, 118, 129),
                 Font = new Font("Segoe UI", 8f),
-                Location = new Point(22, 284),
-                Size = new Size(465, 20)
+                Location = new Point(22, 326),
+                Size = new Size(505, 34)
             };
 
-            Controls.AddRange(new Control[] { title, sub, status, btnDash, btnGds, btnDocs, btnGh, btnExit, note });
+            Controls.AddRange(new Control[] { title, sub, status, btnDash, btnGds, btnTests, btnDocs, btnGh, btnExit, note });
             Shown += (s, e) => OpenDashboard();
             FormClosing += (s, e) => _server.Dispose();
         }
@@ -249,7 +248,7 @@ namespace VlsiTimingClosureApp
                 BackColor = bg,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9.3f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
         }
@@ -277,9 +276,59 @@ namespace VlsiTimingClosureApp
             OpenUrl(url);
         }
 
+        private void RunTestsAndClaimGate()
+        {
+            string testsDir = Path.Combine(_appDir, "tests");
+            string cmpScript = Path.Combine(_appDir, @"scripts\verify\compare_runs.py");
+            if (!Directory.Exists(testsDir) || !File.Exists(cmpScript))
+            {
+                MessageBox.Show(
+                    "Missing 'tests/' or 'scripts\\verify\\compare_runs.py' under:\r\n" + _appDir,
+                    "Missing Verification Files",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            string cmd =
+                "-NoExit -Command \"Set-Location '" + _appDir.Replace("'", "''") + "'; " +
+                "Write-Host '=== Running Layer A/B/C Unit Tests ===' -ForegroundColor Cyan; " +
+                "python -m unittest discover -s tests -v; " +
+                "Write-Host '`n=== Running Claim Gate (simd_mac_engine) ===' -ForegroundColor Cyan; " +
+                "python scripts/verify/compare_runs.py --baseline verified_outputs/stage2_simd_mac/baseline_metrics.json --candidate verified_outputs/stage2_simd_mac/best_metrics.json --strict\"";
+            try
+            {
+                Process.Start(new ProcessStartInfo("powershell.exe", cmd) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to launch verification terminal: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void OpenGds()
         {
-            string bestGds = Path.Combine(_appDir, @"verified_outputs\stage2_simd_mac\best_6_final.gds");
+            string outDir = Path.Combine(_appDir, "verified_outputs");
+            if (!Directory.Exists(outDir))
+            {
+                MessageBox.Show(
+                    "Directory 'verified_outputs' was not found under:\r\n" + _appDir +
+                    "\r\n\r\nPlease run the launcher from the repository/app root.",
+                    "Missing verified_outputs",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            string bestGds = Path.Combine(outDir, @"stage2_simd_mac\best_6_final.gds");
+            if (!File.Exists(bestGds))
+            {
+                MessageBox.Show(
+                    "GDSII file for simd_mac_engine was not found:\r\n" + bestGds,
+                    "Missing simd_mac_engine GDSII",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                OpenFolderChecked(outDir, "verified_outputs/");
+                return;
+            }
             string[] klayoutPaths = {
                 @"C:\Program Files\KLayout\klayout_app.exe",
                 @"C:\Program Files (x86)\KLayout\klayout_app.exe",
@@ -288,22 +337,21 @@ namespace VlsiTimingClosureApp
             };
             foreach (string kp in klayoutPaths)
             {
-                if (File.Exists(kp) && File.Exists(bestGds))
+                if (File.Exists(kp))
                 {
                     Process.Start(new ProcessStartInfo(kp, "\"" + bestGds + "\"") { UseShellExecute = false });
                     return;
                 }
             }
-            if (File.Exists(bestGds))
-                Process.Start("explorer.exe", "/select,\"" + bestGds + "\"");
-            else
-                OpenFolder(Path.Combine(_appDir, "verified_outputs"));
+            Process.Start("explorer.exe", "/select,\"" + bestGds + "\"");
         }
 
-        private static void OpenFolder(string path)
+        private void OpenFolderChecked(string path, string label)
         {
             if (Directory.Exists(path))
                 Process.Start("explorer.exe", "\"" + path + "\"");
+            else
+                MessageBox.Show("Folder '" + label + "' was not found under:\r\n" + _appDir, "Missing Directory", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private static void OpenUrl(string url)
@@ -314,20 +362,40 @@ namespace VlsiTimingClosureApp
 
     internal static class Program
     {
+        private static string FindRepoRoot()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            string cwd = Environment.CurrentDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            string parent = Directory.GetParent(baseDir) != null ? Directory.GetParent(baseDir).FullName : baseDir;
+            foreach (string c in new[] { baseDir, parent, cwd })
+            {
+                if (Directory.Exists(Path.Combine(c, "dashboard")))
+                    return c;
+            }
+            return baseDir;
+        }
+
         [STAThread]
         private static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            string appDir = AppDomain.CurrentDomain.BaseDirectory;
-            LocalStaticServer server = new LocalStaticServer(appDir);
-            try
+            string appDir = FindRepoRoot();
+            if (!Directory.Exists(Path.Combine(appDir, "dashboard")))
             {
-                server.Start();
+                MessageBox.Show(
+                    "Could not find 'dashboard/' relative to launcher or working directory.\r\nChecked: " +
+                    AppDomain.CurrentDomain.BaseDirectory + "\r\nand: " + Environment.CurrentDirectory,
+                    "VLSI Timing Closure & PPA Framework — Setup Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
             }
+            LocalStaticServer server = new LocalStaticServer(appDir);
+            try { server.Start(); }
             catch (Exception ex)
             {
-                MessageBox.Show("Failed to start local server: " + ex.Message, "VLSI AI Timing Closure", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Failed to start local server: " + ex.Message, "VLSI Timing Closure & PPA Framework", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             Application.Run(new MainForm(server, appDir));

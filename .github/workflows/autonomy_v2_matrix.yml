@@ -1,0 +1,95 @@
+name: Autonomy-v2 Parallel Benchmark Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Full ORFS runs per strategy cell (same budget for all strategies)"
+        required: false
+        default: "2"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        design_cfg:
+          - { name: "pipelined_alu8", clock: "6.0", source: "repo" }
+          - { name: "gcd",            clock: "1.1", source: "orfs" }
+        strategy: [default, random, gp_ei]
+        seed: [1, 2, 3, 4, 5]
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      PLATFORM: sky130hd
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare toolchain & Python deps
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            [ -d "$d" ] && export PATH="$d:$PATH" && echo "$d" >> "$GITHUB_PATH"
+          done
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+          apt-get update -qq
+          apt-get install -y -qq python3-pip > /dev/null || true
+          python3 -m pip install --break-system-packages -q numpy scipy scikit-learn pyyaml jsonschema || \
+            python3 -m pip install -q numpy scipy scikit-learn pyyaml jsonschema || true
+
+      - name: Run matrix cell (${{ matrix.design_cfg.name }} / ${{ matrix.strategy }} / seed ${{ matrix.seed }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORKDIR="$PWD"
+          DESIGN="${{ matrix.design_cfg.name }}"
+          CLK="${{ matrix.design_cfg.clock }}"
+          SRC="${{ matrix.design_cfg.source }}"
+          STRAT="${{ matrix.strategy }}"
+          SEED="${{ matrix.seed }}"
+          BUDGET="${{ inputs.budget || '2' }}"
+
+          if [ "$SRC" = "repo" ]; then
+            mkdir -p "$ORFS_FLOW/designs/src/$DESIGN" "$ORFS_FLOW/designs/$PLATFORM/$DESIGN"
+            cp "rtl/$DESIGN/$DESIGN.v" "rtl/$DESIGN/constraint.sdc" "$ORFS_FLOW/designs/src/$DESIGN/"
+            cp "flows/orfs_configs/$DESIGN/config.mk" "$ORFS_FLOW/designs/$PLATFORM/$DESIGN/"
+          else
+            if [ ! -f "$ORFS_FLOW/designs/$PLATFORM/$DESIGN/config.mk" ]; then
+              echo "ORFS built-in design '$DESIGN' not present on $PLATFORM — skipping cleanly."
+              mkdir -p "$WORKDIR/out/matrix/${DESIGN}_${STRAT}_s${SEED}"
+              echo '{"status":"unavailable_in_orfs"}' > "$WORKDIR/out/matrix/${DESIGN}_${STRAT}_s${SEED}/unavailable.json"
+              exit 0
+            fi
+          fi
+
+          python3 -u "$WORKDIR/scripts/run_benchmark_experiment.py" \
+            --orfs-flow-dir "$ORFS_FLOW" \
+            --design "$DESIGN" \
+            --platform "$PLATFORM" \
+            --config-mk "$ORFS_FLOW/designs/$PLATFORM/$DESIGN/config.mk" \
+            --sta-tcl "$WORKDIR/flows/tcl/post_route_sta.tcl" \
+            --strategy "$STRAT" \
+            --seed "$SEED" \
+            --budget "$BUDGET" \
+            --clock-period "$CLK" \
+            --out-dir "$WORKDIR/out/matrix/${DESIGN}_${STRAT}_s${SEED}"
+
+      - name: Upload cell metrics & provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-${{ matrix.design_cfg.name }}-${{ matrix.strategy }}-s${{ matrix.seed }}
+          path: out/matrix/${{ matrix.design_cfg.name }}_${{ matrix.strategy }}_s${{ matrix.seed }}/
+          retention-days: 30
