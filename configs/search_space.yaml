@@ -1,0 +1,19 @@
+# Canonical ORFS Flow-Parameter Search Space (autonomy-v3)
+version: "3.0"
+platform_default: "sky130hd"
+
+parameters:
+  - { name: CORE_UTILIZATION, type: int, low: 30, high: 58, default: 50 }
+  - { name: PLACE_DENSITY, type: float, low: 0.48, high: 0.78, default: 0.72 }
+  - { name: TNS_END_PERCENT, type: int, low: 50, high: 100, default: 50 }
+  - { name: CTS_CLUSTER_SIZE, type: int, low: 16, high: 48, default: 30 }
+  - { name: CTS_CLUSTER_DIAMETER, type: int, low: 60, high: 140, default: 100 }
+  - { name: ABC_AREA, type: int, low: 0, high: 1, default: 0 }
+  - { name: CELL_PAD_IN_SITES_GLOBAL_PLACEMENT, type: int, low: 0, high: 3, default: 0 }
+  - { name: ROUTING_LAYER_ADJUSTMENT, type: float, low: 0.15, high: 0.45, default: 0.30 }
+  - { name: SETUP_SLACK_MARGIN, type: float, low: 0.0, high: 0.30, default: 0.0 }
+  - { name: HOLD_SLACK_MARGIN, type: float, low: 0.0, high: 0.25, default: 0.0 }
+
+validity_rules:
+  - "PLACE_DENSITY >= (CORE_UTILIZATION / 100.0) + 0.10"
+  - "PLACE_DENSITY <= 0.85"

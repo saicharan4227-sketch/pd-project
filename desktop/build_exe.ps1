@@ -8,7 +8,7 @@ if (-not (Test-Path $csc)) {
 }
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$outExe    = Join-Path $scriptDir "VLSI-Timing-Closure-v2.exe"
+$outExe    = Join-Path $scriptDir "VLSI-Timing-Closure-v3.exe"
 $iconPath  = Join-Path $scriptDir "app.ico"
 $srcPath   = Join-Path $scriptDir "Launcher.cs"
 

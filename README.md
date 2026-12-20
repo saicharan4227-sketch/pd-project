@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PDK: Sky130HD](https://img.shields.io/badge/PDK-SkyWater%20130nm%20(sky130hd)-cyan.svg)](#)
 [![EDA: OpenROAD / OpenSTA / Yosys](https://img.shields.io/badge/EDA-OpenROAD%20%7C%20OpenSTA%20%7C%20Yosys-green.svg)](#)
-[![CI: Passing](https://img.shields.io/badge/GitHub%20Actions-Run%20%232%20Passed-brightgreen.svg)](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50495884417)
+[![CI: Unit Tests & Claim Gates](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml/badge.svg?branch=autonomy-v3)](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml)
 
 A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven ECO, and multi-objective flow-parameter search framework built on **Yosys, OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with schema validation, provenance tracking, claim-gate fairness checks, and automated rollback guards.
 
@@ -12,7 +12,7 @@ A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven EC
 > **Engineering Integrity & Guardrails (`autonomy-v2`)**
 > - Every metric in this README is traced to a raw artifact in `verified_outputs/` (see [`docs/AUDIT.md`](docs/AUDIT.md) and [`docs/RESULTS.md`](docs/RESULTS.md)).
 > - Power numbers reported by OpenSTA are **pre-silicon vectorless estimates** (Liberty `tt_025C_1v80` + default switching activity) — **not** measured silicon power.
-> - **Known confound flagged by `compare_runs.py`:** On `simd_mac_engine`, `iter04_gaussian` closed timing (`-0.4422 → +0.0730 ns`), **but die area grew +49.3%** (`181,003 → 270,254 µm²`, utilization `58.03% → 38.51%`). Do not attribute the gain solely to Bayesian optimization without the matched-budget multi-seed control matrix ([`autonomy_v2_matrix.yml`](.github/workflows/autonomy_v2_matrix.yml)).
+> - **Known confound flagged by `compare_runs.py`:** On `simd_mac_engine`, `iter04_gaussian` closed timing (`-0.4422 → +0.0730 ns`), **but die area grew +49.3%** (`181,003 → 270,254 µm²`, `CORE_UTILIZATION (input)` `50% → 34%`, `final utilization (post-route, includes buffers/CTS)` `58.03% → 38.51%`). Do not attribute the gain solely to Bayesian optimization without the matched-budget multi-seed control matrix ([`autonomy_v2_matrix.yml`](.github/workflows/autonomy_v2_matrix.yml)) and Phase 2 ablation ([`ablation_v3.yml`](.github/workflows/ablation_v3.yml)).
 > - Layouts are open-source 130 nm PDK implementation studies — **not** manufactured or taped-out silicon.
 
 ---
@@ -52,10 +52,10 @@ A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven EC
 | :---: | :---: |
 | ![Optimization Trajectory](verified_outputs/charts/01_optimization_trajectory.png) | ![PPA Pareto](verified_outputs/charts/03_ppa_pareto.png) |
 
-### CUGR Global Routing Congestion & ML Feature Importance
-| Metal Layer Congestion | ML Feature Importance |
-| :---: | :---: |
-| ![Congestion Layers](verified_outputs/charts/04_congestion_layers.png) | ![Feature Importance](verified_outputs/charts/06_feature_importance.png) |
+### CUGR Global Routing Congestion
+![Congestion Layers](verified_outputs/charts/04_congestion_layers.png)
+
+*(Legacy 5-run feature-importance plot removed from README: `n = 5` evaluations across `9` parameters is statistically insufficient — feature importance is gated to `n >= 20` runs in `autonomy-v3`.)*
 
 ### Real Physical Chip Layouts (OpenROAD & KLayout GDSII)
 | Stage 1: `pipelined_alu8` | Stage 2: `simd_mac_engine` (AI-Optimized) | KLayout Streamed GDSII |
@@ -75,27 +75,26 @@ A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven EC
 - **[Citation (`CITATION.cff`)](CITATION.cff)** | **[Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)**
 - **[Interactive Dashboard (`dashboard/index.html`)](dashboard/index.html)** — primary web view (GitHub Pages workflow in [`.github/workflows/deploy_pages.yml`](.github/workflows/deploy_pages.yml); no `.exe` required)
 
-## Optional Extra: Windows Desktop Launcher (`VLSI-Timing-Closure-v2.exe`)
+## Optional Extra: Windows Desktop Launcher (`VLSI-Timing-Closure-v3.exe`)
 
-A lightweight, **zero-dependency native Windows desktop launcher** (`v2.0.0 (autonomy-v2)`, `33 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
+A lightweight, **zero-dependency native Windows desktop launcher** (`v3.0.0`, built with Windows' built-in `csc.exe`, real .NET `FileVersion`/`ProductVersion = 3.0.0.0`) is included under [`desktop/`](desktop/):
 
-- **[`desktop/VLSI-Timing-Closure-v2.exe`](desktop/VLSI-Timing-Closure-v2.exe)** — prebuilt v2.0.0 launcher with custom IC icon, version display, automatic repo-root resolution (works from any folder), explicit missing-folder warnings, and a **Run Unit Tests & Claim Gate** button
-- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, targets `verified_outputs\stage2_simd_mac\best_6_final.gds` cleanly)
-- **[`desktop/build_exe.ps1`](desktop/build_exe.ps1)** — one-command rebuild script using Windows' built-in `.NET Framework` compiler
+- **[`desktop/VLSI-Timing-Closure-v3.exe`](desktop/VLSI-Timing-Closure-v3.exe)** — prebuilt v3.0.0 launcher (NOT code-signed; SHA-256 published in release notes)
+- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (searches parent dirs for `dashboard/`, `docs/`, and `verified_outputs/`, warns clearly if missing, targets `verified_outputs\stage2_simd_mac\best_6_final.gds` cleanly)
+- **[`desktop/build_exe.ps1`](desktop/build_exe.ps1)** — one-command rebuild script
 
 ```powershell
-# Rebuild from source (optional — zero third-party installs) & launch
 powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
-.\desktop\VLSI-Timing-Closure-v2.exe
+.\desktop\VLSI-Timing-Closure-v3.exe
 ```
 
 > *Note:* The Windows `.exe` runs the interactive dashboard, visualizations, reports, GDSII file launcher, and cloud job submission UI **locally**. Actual RTL-to-GDSII synthesis/P&R/STA (`Yosys`, `OpenROAD`, `OpenSTA`, `CUGR`) executes in the cloud on **GitHub Actions** when triggered from the **New Design & Run Optimization** tab — keeping your PC free of WSL/Docker/Linux EDA installs.
 
 ## Interactive Dashboard & Reusable Custom RTL Flow
 
-Open `dashboard/index.html` directly (or launch `VLSI-AI-Timing-Closure.exe`) to explore all **7 tabs**:
-1. **Overview & PPA** — Baseline vs. AI-Optimized KPIs, comparison table, diagnostics & winning knobs
-2. **AI Optimization Iterations** — all 5 real runs, Pareto frontier & Random Forest feature importance
+Open `dashboard/index.html` directly (or launch `VLSI-Timing-Closure-v3.exe`) to explore all **7 tabs**:
+1. **Overview & PPA** — Baseline vs. candidate KPIs, comparison table, diagnostics & winning knobs
+2. **Optimization Iterations** — all 5 real runs, Pareto frontier & feature importance *(gated: `n >= 20` runs required; suppressed for `n = 5`)*
 3. **Critical Paths (Setup/Hold)** — synchronous `clk` / async `rst_n` filter, `18 → 0` violating endpoints & slack histogram
 4. **Congestion & Routing** — full CUGR `[INFO GRT-0130]` metal-layer usage (Base vs. Opt + Stage 1), wirelength, vias, DRC & antenna repairs
 5. **GDSII Layouts & Charts** — all 7 verified comparison graphs & 6 OpenROAD/KLayout chip renders

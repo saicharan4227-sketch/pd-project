@@ -1,0 +1,137 @@
+name: Phase 2 Factorial Ablation (simd_mac_engine, sky130hd, 6.5 ns)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ablation-cell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cell:
+          - { id: "A0_baseline",    abc: "0", util: "50", dens: "0.72",  tns: "50", sm: "0.0",   hm: "0.0",   pad: "0", cts: "30", adj: "0.30",  fixed_die: "0" }
+          - { id: "A1_abc_only",    abc: "1", util: "50", dens: "0.72",  tns: "50", sm: "0.0",   hm: "0.0",   pad: "0", cts: "30", adj: "0.30",  fixed_die: "0" }
+          - { id: "A2_util_only",   abc: "0", util: "34", dens: "0.598", tns: "50", sm: "0.0",   hm: "0.0",   pad: "0", cts: "30", adj: "0.30",  fixed_die: "0" }
+          - { id: "A3_both",        abc: "1", util: "34", dens: "0.598", tns: "50", sm: "0.0",   hm: "0.0",   pad: "0", cts: "30", adj: "0.30",  fixed_die: "0" }
+          - { id: "A4_iter03_full", abc: "1", util: "35", dens: "0.52",  tns: "85", sm: "0.10",  hm: "0.12",  pad: "2", cts: "32", adj: "0.18",  fixed_die: "0" }
+          - { id: "A5_iter04_full", abc: "1", util: "34", dens: "0.598", tns: "69", sm: "0.098", hm: "0.101", pad: "2", cts: "26", adj: "0.202", fixed_die: "0" }
+          - { id: "A6_fixed_die",   abc: "1", util: "50", dens: "0.598", tns: "50", sm: "0.0",   hm: "0.0",   pad: "0", cts: "30", adj: "0.30",  fixed_die: "1" }
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      PLATFORM: sky130hd
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ablation cell ${{ matrix.cell.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            [ -d "$d" ] && export PATH="$d:$PATH"
+          done
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" || true
+
+          WORKDIR="$PWD"
+          CID="${{ matrix.cell.id }}"
+          mkdir -p "$ORFS_FLOW/designs/src/simd_mac_engine" "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine"
+          cp rtl/simd_mac_engine/simd_mac_engine.v rtl/simd_mac_engine/constraint.sdc "$ORFS_FLOW/designs/src/simd_mac_engine/"
+          cp flows/orfs_configs/simd_mac_engine/config.mk "$ORFS_FLOW/designs/$PLATFORM/simd_mac_engine/"
+
+          mkdir -p "$WORKDIR/out/ablation/$CID/sta_reports"
+          openroad -version > "$WORKDIR/out/ablation/$CID/openroad_version.txt" 2>&1 || true
+          echo "repair_timing -help; exit" | openroad > "$WORKDIR/out/ablation/$CID/repair_timing_help.txt" 2>&1 || true
+
+          export FLOW_VARIANT="$CID"
+          export CLOCK_PERIOD="6.5"
+          export ABC_AREA="${{ matrix.cell.abc }}"
+          export CORE_UTILIZATION="${{ matrix.cell.util }}"
+          export PLACE_DENSITY="${{ matrix.cell.dens }}"
+          export TNS_END_PERCENT="${{ matrix.cell.tns }}"
+          export SETUP_SLACK_MARGIN="${{ matrix.cell.sm }}"
+          export HOLD_SLACK_MARGIN="${{ matrix.cell.hm }}"
+          export CELL_PAD_IN_SITES_GLOBAL_PLACEMENT="${{ matrix.cell.pad }}"
+          export CTS_CLUSTER_SIZE="${{ matrix.cell.cts }}"
+          export ROUTING_LAYER_ADJUSTMENT="${{ matrix.cell.adj }}"
+
+          if [ "${{ matrix.cell.fixed_die }}" = "1" ]; then
+            export DIE_AREA="0 0 425.445 425.445"
+            export CORE_AREA="6 6 419.445 419.445"
+            unset CORE_UTILIZATION || true
+          fi
+
+          cd "$ORFS_FLOW"
+          make DESIGN_CONFIG="designs/$PLATFORM/simd_mac_engine/config.mk" clean_all
+          make DESIGN_CONFIG="designs/$PLATFORM/simd_mac_engine/config.mk" 2>&1 | tee "$WORKDIR/out/ablation/$CID/orfs_build.log"
+
+          RES="$ORFS_FLOW/results/$PLATFORM/simd_mac_engine/$CID"
+          LOG="$ORFS_FLOW/logs/$PLATFORM/simd_mac_engine/$CID"
+          RPT="$ORFS_FLOW/reports/$PLATFORM/simd_mac_engine/$CID"
+          LIB_FILES="$(ls $ORFS_FLOW/platforms/$PLATFORM/lib/*tt*.lib 2>/dev/null | head -n 1 || true)"
+
+          ODB_FILE="$RES/6_final.odb" \
+          SDC_FILE="$RES/6_final.sdc" \
+          SPEF_FILE="$RES/6_final.spef" \
+          LIB_FILES="$LIB_FILES" \
+          OUT_DIR="$WORKDIR/out/ablation/$CID/sta_reports" \
+          openroad -exit "$WORKDIR/flows/tcl/post_route_sta.tcl"
+
+          python3 "$WORKDIR/scripts/parse_reports.py" \
+            --design simd_mac_engine \
+            --run-id "$CID" \
+            --orfs-logs "$LOG" \
+            --orfs-reports "$RPT" \
+            --sta-dir "$WORKDIR/out/ablation/$CID/sta_reports" \
+            --clock-period 6.5 \
+            --out "$WORKDIR/out/ablation/$CID/${CID}.json"
+
+          python3 "$WORKDIR/scripts/verify/validate_schema.py" \
+            --schema "$WORKDIR/schemas/metrics.schema.json" \
+            "$WORKDIR/out/ablation/$CID/${CID}.json"
+
+          cp -f "$LOG/5_1_grt.log" "$WORKDIR/out/ablation/$CID/5_1_grt.log" || true
+          cp -f "$LOG/5_2_route.log" "$WORKDIR/out/ablation/$CID/5_2_route.log" || true
+
+      - name: Upload ablation cell artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ablation-${{ matrix.cell.id }}
+          path: out/ablation/${{ matrix.cell.id }}/
+          retention-days: 30
+
+  ablation-summary:
+    needs: ablation-cell
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ablation-*
+          path: downloaded_ablation
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate docs/ABLATION.md from real artifacts
+        run: |
+          python scripts/analysis/ablation_report.py \
+            --in-dir downloaded_ablation \
+            --out ABLATION_GENERATED.md
+          cat ABLATION_GENERATED.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ablation-report-md
+          path: ABLATION_GENERATED.md
+          retention-days: 30

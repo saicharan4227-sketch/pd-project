@@ -1,0 +1,12 @@
+# Post-CTS Path Classifier Thresholds (autonomy-v3, sky130hd planar 130 nm)
+# Do NOT tune after seeing benchmark outcomes without logging in docs/DECISIONS.md.
+version: "3.0"
+thresholds:
+  high_fanout: 16
+  wire_delay_share: 0.45
+  weak_driver_slew_ns: 0.35
+  deep_logic_stages: 22
+  clock_skew_ns: 0.12
+discrimination_guard:
+  max_identical_label_fraction: 0.80
+  fallback_action: "generic_repair_timing"
