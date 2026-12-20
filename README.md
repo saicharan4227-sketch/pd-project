@@ -69,16 +69,46 @@ An end-to-end, **100% cloud-executed** RTL-to-GDSII physical design and Bayesian
 - **[30 Technical Interview Q&As](docs/INTERVIEW_QA_30.md)** — deep STA, P&R, CTS, routing, power, and AI-for-EDA preparation
 - **[Interactive Dashboard](dashboard/index.html)** — open locally via `file://` (works completely offline with populated `dashboard/data/results.js` & `dashboard/assets/`)
 
+## Windows Desktop App (`VLSI-AI-Timing-Closure.exe`)
+
+A lightweight, **zero-dependency native Windows desktop launcher** (`30 KB`, built with Windows' built-in `csc.exe`) is included under [`desktop/`](desktop/):
+
+- **[`desktop/VLSI-AI-Timing-Closure.exe`](desktop/VLSI-AI-Timing-Closure.exe)** — prebuilt native Windows launcher with custom IC icon
+- **[`desktop/Launcher.cs`](desktop/Launcher.cs)** — auditable C# source code (embeds a zero-admin `127.0.0.1` loopback HTTP server, launches the 7-tab dashboard in Chrome App Mode, and adds quick buttons for GDSII, reports/docs, and GitHub Actions)
+- **[`desktop/build_exe.ps1`](desktop/build_exe.ps1)** — one-command rebuild script using Windows' built-in `.NET Framework` compiler
+
+```powershell
+# Build to repo root (zero third-party installs) & launch in Chrome App Mode
+powershell -ExecutionPolicy Bypass -File desktop\build_exe.ps1
+.\VLSI-AI-Timing-Closure.exe
+```
+
+> *Note:* The Windows `.exe` runs the interactive dashboard, visualizations, reports, GDSII file launcher, and cloud job submission UI **locally**. Actual RTL-to-GDSII synthesis/P&R/STA (`Yosys`, `OpenROAD`, `OpenSTA`, `CUGR`) executes in the cloud on **GitHub Actions** when triggered from the **New Design & Run Optimization** tab — keeping your PC free of WSL/Docker/Linux EDA installs.
+
+## Interactive Dashboard & Reusable Custom RTL Flow
+
+Open `dashboard/index.html` directly (or launch `VLSI-AI-Timing-Closure.exe`) to explore all **7 tabs**:
+1. **Overview & PPA** — Baseline vs. AI-Optimized KPIs, comparison table, diagnostics & winning knobs
+2. **AI Optimization Iterations** — all 5 real runs, Pareto frontier & Random Forest feature importance
+3. **Critical Paths (Setup/Hold)** — synchronous `clk` / async `rst_n` filter, `18 → 0` violating endpoints & slack histogram
+4. **Congestion & Routing** — full CUGR `[INFO GRT-0130]` metal-layer usage (Base vs. Opt + Stage 1), wirelength, vias, DRC & antenna repairs
+5. **GDSII Layouts & Charts** — all 7 verified comparison graphs & 6 OpenROAD/KLayout chip renders
+6. **Stage 1: `pipelined_alu8`** — verified flow bring-up design (`+3.790 ns` WNS, `0` DRC, `1.38 MB` GDSII)
+7. **New Design & Run Optimization** — upload any `.v`/`.sv` (+ optional `.sdc`), pick `sky130hd` / `nangate45` / `asap7`, trigger the real [`.github/workflows/custom_design_opt.yml`](.github/workflows/custom_design_opt.yml) backend using a session-only GitHub PAT (never embedded in code), monitor live steps, and download generated GDSII/netlists/reports.
+   - **Verified End-to-End Test:** [`sample_pipelined_fir4`](custom_runs/sample_pipelined_fir4/outputs/) ([Run `50507362607`](https://github.com/saicharan4227-sketch/pd-project/actions/runs/50507362607), `success` in `5m 56s`, `0` DRC, `0` CUGR overflow, Pareto frontier `['iter00_baseline', 'iter02_doe_seed']`).
+
 ## Repository Structure
 
 ```text
+├── desktop/             # Native Windows EXE launcher, C# source, IC icon & rebuild script
 ├── rtl/                 # Clean-room MIT Verilog-2001 RTL, self-checking testbenches & SDCs
 ├── flows/               # ORFS sky130hd config.mk + OpenROAD/OpenSTA/ECO Tcl scripts
 ├── scripts/             # AI optimizer (GP-EI), report parser, charts, KLayout renderer, cloud runner
-├── dashboard/           # Standalone interactive HTML/CSS/JS dashboard (+ real data & assets)
+├── dashboard/           # Standalone interactive 7-tab HTML/CSS/JS dashboard (+ real data & assets)
+├── custom_runs/         # User-uploaded RTL runs & verified outputs (e.g. sample_pipelined_fir4)
 ├── verified_outputs/    # Real GDSII files, STA/GRT/sim logs, layout PNGs & comparison charts
 ├── docs/                # Technical report, engineering decisions, resume bullets, 30 interview Q&As
-└── .github/workflows/   # Cloud RTL-to-GDSII + AI optimization CI workflow (openroad/orfs:latest)
+└── .github/workflows/   # Cloud RTL-to-GDSII, custom design & CUGR extraction CI workflows
 ```
 
 ## License
