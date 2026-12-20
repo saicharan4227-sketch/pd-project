@@ -2,25 +2,35 @@ name: CI Unit Tests & Schema Claim Gates
 
 on:
   push:
-    branches: [ main, autonomy-v2 ]
+    branches: [ main, autonomy-v2, autonomy-v3 ]
   pull_request:
-    branches: [ main, autonomy-v2 ]
+    branches: [ main, autonomy-v2, autonomy-v3 ]
 
 jobs:
   verify-gates:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install minimal Python dependencies
-        run: python -m pip install -q numpy pyyaml jsonschema scikit-learn scipy
+        run: python -m pip install -q numpy pyyaml jsonschema scikit-learn scipy pytest
 
-      - name: Run Layer A / B / C unit & acceptance tests
+      - name: Run claim_audit.py truth-pass scanner
+        run: python scripts/verify/claim_audit.py
+
+      - name: Run Layer A / B / C / v3 unit & acceptance tests
         run: python -m unittest discover -s tests -v
+
+      - name: Check ptc CLI doctor
+        run: python -m ptc.cli doctor
 
       - name: Validate real metrics artifacts against metrics.schema.json
         run: |
