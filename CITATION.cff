@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "AI-Assisted Timing Closure and PPA Optimization Framework for VLSI Physical Design (SKY130)"
+message: "If you use this software or benchmark results, please cite it using the metadata below."
+type: software
+authors:
+  - name: "Saicharan"
+    alias: "saicharan4227-sketch"
+repository-code: "https://github.com/saicharan4227-sketch/pd-project"
+license: MIT
+keywords:
+  - vlsi
+  - physical-design
+  - timing-closure
+  - openroad
+  - opensta
+  - sky130
+  - bayesian-optimization
+  - eda

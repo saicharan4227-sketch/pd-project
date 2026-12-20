@@ -8,11 +8,11 @@
   const isNum = (v) => v !== null && v !== undefined && v !== "" && !Number.isNaN(Number(v));
 
   const fmt = (v, digits = 3, unit = "") => {
-    if (!isNum(v)) return "N/A";
+    if (!isNum(v)) return "n/a";
     return `${Number(v).toFixed(digits)}${unit}`;
   };
 
-  const fmtInt = (v) => (isNum(v) ? Number(v).toLocaleString() : "N/A");
+  const fmtInt = (v) => (isNum(v) ? Number(v).toLocaleString() : "n/a");
 
   const esc = (s) =>
     String(s ?? "")

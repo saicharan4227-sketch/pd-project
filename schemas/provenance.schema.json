@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/saicharan4227-sketch/pd-project/schemas/provenance.schema.json",
+  "title": "VLSI Run Provenance Record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at_utc",
+    "git_commit_sha",
+    "orfs_commit",
+    "openroad_version",
+    "platform",
+    "design",
+    "clock_period_ns",
+    "random_seed",
+    "strategy",
+    "config"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "generated_at_utc": { "type": "string", "minLength": 10 },
+    "git_commit_sha": { "type": "string", "minLength": 7 },
+    "orfs_commit": { "type": "string", "minLength": 1 },
+    "openroad_version": { "type": "string", "minLength": 1 },
+    "platform": { "type": "string", "minLength": 1 },
+    "design": { "type": "string", "minLength": 1 },
+    "clock_period_ns": { "type": "number", "exclusiveMinimum": 0 },
+    "random_seed": { "type": "integer", "minimum": 0 },
+    "strategy": { "type": "string", "minLength": 1 },
+    "config": { "type": "object" }
+  }
+}

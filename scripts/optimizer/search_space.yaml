@@ -1,0 +1,82 @@
+# Single source of truth for ORFS flow-parameter search space (autonomy-v2)
+# Verified against ORFS sky130hd FlowVariables documentation.
+# Note: clock_period_target is kept fixed by default during apples-to-apples
+# optimization comparisons unless explicitly enabled via fairness flags.
+
+version: "2.0"
+platform_default: "sky130hd"
+
+parameters:
+  - name: CORE_UTILIZATION
+    type: int
+    low: 30
+    high: 58
+    default: 50
+    description: "Initial core utilization percentage for floorplanning"
+
+  - name: PLACE_DENSITY
+    type: float
+    low: 0.48
+    high: 0.78
+    default: 0.72
+    description: "Global placement target density"
+
+  - name: TNS_END_PERCENT
+    type: int
+    low: 50
+    high: 100
+    default: 50
+    description: "Percentage of violating endpoints repaired by resizer"
+
+  - name: CTS_CLUSTER_SIZE
+    type: int
+    low: 16
+    high: 48
+    default: 30
+    description: "TritonCTS sink cluster size"
+
+  - name: CTS_CLUSTER_DIAMETER
+    type: int
+    low: 60
+    high: 140
+    default: 100
+    description: "TritonCTS maximum cluster diameter (um)"
+
+  - name: ABC_AREA
+    type: int
+    low: 0
+    high: 1
+    default: 0
+    description: "Synthesis strategy: 0=speed/delay, 1=area-oriented ABC"
+
+  - name: CELL_PAD_IN_SITES_GLOBAL_PLACEMENT
+    type: int
+    low: 0
+    high: 3
+    default: 0
+    description: "Horizontal cell padding in sites during global placement"
+
+  - name: ROUTING_LAYER_ADJUSTMENT
+    type: float
+    low: 0.15
+    high: 0.45
+    default: 0.30
+    description: "Pin/routing track headroom adjustment"
+
+  - name: SETUP_SLACK_MARGIN
+    type: float
+    low: 0.0
+    high: 0.30
+    default: 0.0
+    description: "Extra setup margin passed to repair_timing (ns)"
+
+  - name: HOLD_SLACK_MARGIN
+    type: float
+    low: 0.0
+    high: 0.25
+    default: 0.0
+    description: "Extra hold margin passed to repair_timing (ns)"
+
+validity_rules:
+  - "PLACE_DENSITY >= (CORE_UTILIZATION / 100.0) + 0.10"
+  - "PLACE_DENSITY <= 0.85"
