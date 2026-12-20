@@ -125,6 +125,36 @@ def summarize_diagnosis(paths: List[Dict[str, Any]]) -> Dict[str, int]:
     return dict(sorted(counts.items(), key=lambda kv: kv[1], reverse=True))
 
 
+def check_discrimination(paths: List[Dict[str, Any]], max_identical_fraction: float = 0.80) -> Dict[str, Any]:
+    """
+    Phase 4 guard: if >80% of analyzed paths share the exact same label set,
+    the classifier is NOT discriminating root causes — emit a warning and
+    recommend falling back to the generic `repair_timing` action set.
+    """
+    if not paths:
+        return {"discriminative": False, "dominant_fraction": 0.0, "dominant_labels": [], "warning": "no paths analyzed"}
+    sig_counts: Dict[tuple, int] = {}
+    for p in paths:
+        sig = tuple(sorted(p.get("labels", classify_path(p))))
+        sig_counts[sig] = sig_counts.get(sig, 0) + 1
+    dom_sig, dom_cnt = max(sig_counts.items(), key=lambda kv: kv[1])
+    frac = dom_cnt / len(paths)
+    disc = frac <= max_identical_fraction
+    warn = None
+    if not disc:
+        warn = (
+            f"Classifier non-discriminative: {dom_cnt}/{len(paths)} ({frac*100:.1f}%) paths "
+            f"received identical labels {list(dom_sig)} (> {max_identical_fraction*100:.0f}% threshold). "
+            "Falling back to generic action set."
+        )
+    return {
+        "discriminative": disc,
+        "dominant_fraction": round(frac, 4),
+        "dominant_labels": list(dom_sig),
+        "warning": warn,
+    }
+
+
 def evaluate_classifier_metrics(
     samples: List[Dict[str, Any]],
     th: Thresholds = DEFAULT_THRESHOLDS,

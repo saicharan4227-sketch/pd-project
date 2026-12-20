@@ -11,8 +11,16 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle("VLSI Timing Closure & PPA Framework Launcher")]
+[assembly: AssemblyDescription("Optional local desktop companion for pd-project (autonomy-v3). Not code-signed.")]
+[assembly: AssemblyProduct("VLSI Timing Closure & PPA Framework (SKY130)")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyInformationalVersion("3.0.0-autonomy-v3")]
 
 namespace VlsiTimingClosureApp
 {
@@ -160,7 +168,7 @@ namespace VlsiTimingClosureApp
 
     internal sealed class MainForm : Form
     {
-        private const string AppVersion = "v2.0.0 (autonomy-v2)";
+        private const string AppVersion = "v3.0.0 (autonomy-v3)";
         private readonly LocalStaticServer _server;
         private readonly string _appDir;
 

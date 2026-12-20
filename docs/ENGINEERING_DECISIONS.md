@@ -1,6 +1,6 @@
 # Major Engineering Decisions & Architectural Trade-offs
 
-This document explains every major engineering choice in the **AI-Assisted Timing Closure and PPA Optimization Framework for Advanced VLSI Physical Design**, framed as a senior PD/EDA engineer would justify it in design reviews and interviews.
+This document explains every major engineering choice in the **AI-Assisted Timing Closure and PPA Optimization Framework for VLSI Physical Design (SKY130)**, framed as a senior PD/EDA engineer would justify it in design reviews and interviews.
 
 ---
 
@@ -26,7 +26,7 @@ This document explains every major engineering choice in the **AI-Assisted Timin
 ## 5. Multi-Objective AI Optimization: Gaussian Process + Expected Improvement
 - **Decision:** Use a Matérn-2.5 Gaussian Process Regressor (with `RandomForestRegressor` fallback) trained on real OpenROAD/OpenSTA run metrics to maximize Expected Improvement (EI) over a composite PPA score, plus strict Pareto frontier extraction.
 - **Why:** Each full RTL-to-GDSII run takes minutes (expensive black-box function evaluation). Grid search scales exponentially ($O(k^d)$) across 9 knobs; Bayesian Optimization is sample-efficient, models non-linear interactions (e.g., `CORE_UTILIZATION` × `PLACE_DENSITY` × `ROUTING_LAYER_ADJUSTMENT`), balances exploration vs. exploitation via posterior uncertainty ($\sigma$), and requires only a handful of runs.
-- **Why Random Forest Importance?** On small tabular EDA datasets, tree-based feature importance offers interpretable knob sensitivity rankings (e.g., whether `TNS_END_PERCENT` or `PLACE_DENSITY` drove the largest PPA delta).
+- **Why Random Forest Importance Is Gated (`n >= 20`):** On small datasets (`n = 5, p = 9`), tree-based feature importance overfits noise and is statistically invalid. In `autonomy-v3`, permutation feature importance with confidence intervals is suppressed whenever `n < 20` evaluations.
 
 ## 6. Composite Reward Function & Physical Feasibility Guardrails
 - **Decision:** Weight setup WNS/TNS and hold WNS highest, apply heavy penalties to DRT DRC violations and GRT overflows, and reward relative power/area reductions versus baseline. Also enforce `PLACE_DENSITY ≥ CORE_UTILIZATION/100 + 0.10` during candidate decoding.

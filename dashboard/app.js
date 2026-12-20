@@ -286,7 +286,7 @@
       ["Standard-Cell Area (µm²)", fmt(bm.area?.design_area_um2, 2), fmt(om.area?.design_area_um2, 2)],
       ["Die Area (µm²)", fmt(bm.area?.die_area_um2, 2), fmt(om.area?.die_area_um2, 2)],
       ["Core Area (µm²)", fmt(bm.area?.core_area_um2, 2), fmt(om.area?.core_area_um2, 2)],
-      ["Utilization (%)", fmt(bm.area?.utilization_pct, 2), fmt(om.area?.utilization_pct, 2)],
+      ["Final utilization (post-route, includes buffers/CTS) (%)", fmt(bm.area?.utilization_pct, 2), fmt(om.area?.utilization_pct, 2)],
       ["Logic Cells / Flip-Flops", `${fmtInt(bm.synthesis?.cell_count)} / ${fmtInt(bm.synthesis?.flip_flop_count)}`, `${fmtInt(om.synthesis?.cell_count)} / ${fmtInt(om.synthesis?.flip_flop_count)}`],
       ["Detailed Wirelength (µm)", fmtInt(bm.routing?.detailed_wirelength_um), fmtInt(om.routing?.detailed_wirelength_um)],
       ["Total Vias", fmtInt(bm.routing?.total_vias), fmtInt(om.routing?.total_vias)],
@@ -333,21 +333,26 @@
           .join("")}
       </tbody>`;
 
-    // Feature importance
+    // Feature importance gated strictly to n >= 20 evaluations
     const fi = simd.feature_importance || [];
-    const maxImp = Math.max(...fi.map((f) => f.importance), 0.01);
-    document.getElementById("feature-importance-bars").innerHTML = fi.length
-      ? fi
-          .map(
-            (f) => `
+    const fiBox = document.getElementById("feature-importance-bars");
+    if (history.length < 20) {
+      fiBox.innerHTML = `<p class='na-cell'>Insufficient data (n=${history.length} &lt; 20 runs) — feature importance suppressed to avoid fitting noise on fewer runs than parameters.</p>`;
+    } else if (fi.length) {
+      const maxImp = Math.max(...fi.map((f) => f.importance), 0.01);
+      fiBox.innerHTML = fi
+        .map(
+          (f) => `
           <div class="bar-row">
             <span>${esc(f.knob)}</span>
             <div class="bar-track"><div class="bar-fill" style="width:${(f.importance / maxImp) * 100}%"></div></div>
             <span>${(f.importance * 100).toFixed(1)}%</span>
           </div>`
-          )
-          .join("")
-      : "<p class='na-cell'>Insufficient trials for feature importance.</p>";
+        )
+        .join("");
+    } else {
+      fiBox.innerHTML = "<p class='na-cell'>Insufficient data — feature importance unavailable.</p>";
+    }
 
     // Timing Tab (Tab 3)
     renderTimingTab(bm, om, data.stage1_alu8);
