@@ -16,8 +16,8 @@ jobs:
   benchmark-matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         design_cfg:
           - { name: "pipelined_alu8", clock: "6.0", source: "repo" }
