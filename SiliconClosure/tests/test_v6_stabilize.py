@@ -20,17 +20,29 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QColor, QImage, QKeyEvent
-from PySide6.QtWidgets import QApplication
-
-from SiliconClosure.desktop.layout_viewer import LayoutViewerWidget
 from SiliconClosure.settings.manager import SettingsManager
 from SiliconClosure.visualization.def_parser import LayoutCell, LayoutData, LayoutPin
+
+try:
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QColor, QImage, QKeyEvent
+    from PySide6.QtWidgets import QApplication
+
+    from SiliconClosure.desktop.layout_viewer import LayoutViewerWidget
+
+    HAS_PYSIDE6 = True
+except ImportError:  # pragma: no cover - headless CI without Qt wheels
+    HAS_PYSIDE6 = False
+
+_requires_pyside6 = pytest.mark.skipif(
+    not HAS_PYSIDE6, reason="PySide6 is not installed in this headless environment"
+)
 
 
 @pytest.fixture(scope="module")
 def qapp():
+    if not HAS_PYSIDE6:
+        pytest.skip("PySide6 is not installed")
     app = QApplication.instance() or QApplication(sys.argv)
     return app
 
@@ -52,6 +64,7 @@ def _make_sample_layout() -> LayoutData:
     )
 
 
+@_requires_pyside6
 def test_ruler_known_distances_and_persistent_label(qapp) -> None:
     lv = LayoutViewerWidget()
     lv.resize(800, 600)
@@ -93,6 +106,7 @@ def test_ruler_known_distances_and_persistent_label(qapp) -> None:
     assert len(lv.canvas._ruler_items) == 0
 
 
+@_requires_pyside6
 def test_gdsii_interactive_viewer_fit_zoom_bbox_and_clear(qapp, tmp_path: Path) -> None:
     png = tmp_path / "dummy_gds.png"
     img = QImage(560, 560, QImage.Format.Format_RGB32)
@@ -130,6 +144,7 @@ def test_gdsii_interactive_viewer_fit_zoom_bbox_and_clear(qapp, tmp_path: Path) 
     assert lv._gds_meta is None
 
 
+@_requires_pyside6
 def test_crossprobe_escaped_bus_clock_and_unmapped(qapp) -> None:
     lv = LayoutViewerWidget()
     lv.resize(800, 600)
