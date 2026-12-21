@@ -30,14 +30,17 @@ class StudioSettings:
     operating_mode: str = "beginner"  # "beginner" | "advanced"
 
     # Compute & Docker (8 GB RAM laptop-friendly defaults)
+    preferred_backend: str = "auto"  # "auto" | "native" | "wsl2" | "docker"
     cpu_threads: int = 2
     memory_limit_gb: float = 2.0
     sequential_jobs: bool = True
-    docker_image: str = "siliconclosure-studio:1.1.0"
+    docker_image: str = "siliconclosure-studio:2.1.0"
     openroad_path: str = ""
     yosys_path: str = ""
     klayout_path: str = ""
     iverilog_path: str = ""
+    magic_path: str = ""
+    netgen_path: str = ""
     gtkwave_path: str = ""
 
     # PDK & Implementation Defaults
@@ -53,9 +56,11 @@ class StudioSettings:
     opt_objective: str = "balanced_ppa"
     opt_max_iterations: int = 4
     max_die_area_growth_pct: float = 2.0
+    max_stdcell_area_growth_pct: float = 2.0
+    max_power_growth_pct: float = 5.0
     require_spef: bool = True
     require_zero_drc: bool = True
-    require_zero_unconstrained: bool = False
+    require_zero_unconstrained: bool = True
 
     # Storage & Logging
     project_storage_dir: str = field(default_factory=lambda: str(default_workspace_root()))
@@ -90,8 +95,14 @@ class StudioSettings:
             errs.append(f"Invalid opt_objective '{self.opt_objective}'.")
         if not (1 <= self.opt_max_iterations <= 20):
             errs.append("opt_max_iterations must be in [1, 20].")
+        if self.preferred_backend not in ("auto", "native", "wsl2", "docker"):
+            errs.append(f"Invalid preferred_backend '{self.preferred_backend}'.")
         if self.max_die_area_growth_pct < 0:
             errs.append("max_die_area_growth_pct must be >= 0.")
+        if self.max_stdcell_area_growth_pct < 0:
+            errs.append("max_stdcell_area_growth_pct must be >= 0.")
+        if self.max_power_growth_pct < 0:
+            errs.append("max_power_growth_pct must be >= 0.")
         if self.log_retention_days < 1:
             errs.append("log_retention_days must be >= 1.")
         return errs
@@ -125,7 +136,12 @@ class SettingsManager:
             valid_keys = set(StudioSettings.__dataclass_fields__.keys())
             filtered = {k: v for k, v in raw.items() if k in valid_keys}
             s = StudioSettings(**filtered)
-            return s if not s.validate() else StudioSettings()
+            if s.validate():
+                return StudioSettings()
+            # Auto-upgrade legacy pinned default image so new verification tools activate
+            if s.docker_image in ("siliconclosure-studio:1.1.0", "siliconclosure-studio:2.0.0"):
+                s.docker_image = "siliconclosure-studio:2.1.0"
+            return s
         except Exception:
             return StudioSettings()
 

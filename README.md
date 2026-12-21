@@ -1,11 +1,11 @@
-# SiliconClosure Studio v5.0 — AI-Assisted Timing Closure & PPA Optimization Framework (SKY130)
+# SiliconClosure Studio v6.0 — AI-Assisted Timing Closure & PPA Optimization Framework (SKY130)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PDK: Sky130HD](https://img.shields.io/badge/PDK-SkyWater%20130nm%20(sky130hd)-cyan.svg)](#)
 [![EDA: OpenROAD / OpenSTA / Yosys](https://img.shields.io/badge/EDA-OpenROAD%20%7C%20OpenSTA%20%7C%20Yosys-green.svg)](#)
-[![CI: Unit Tests & Claim Gates](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml/badge.svg?branch=siliconclosure-v5)](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml)
+[![CI: Unit Tests & Claim Gates](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml/badge.svg?branch=siliconclosure-v6)](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml)
 
-**SiliconClosure Studio v5.0 Engineering Edition** is a reproducible Windows desktop workstation and cloud/Docker RTL-to-GDSII physical design, OpenSTA timing closure, diagnosis-driven ECO, and multi-objective PPA optimization framework built on **Yosys (`0.68+post`), OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with real DEF wire/via/PDN rendering, dedicated Bayesian optimization workspace, persistent validated settings, schema validation, provenance tracking, and honest verification statuses.
+**SiliconClosure Studio v6.0 Engineering Edition** is a reproducible Windows desktop workstation and Docker/cloud RTL-to-GDSII physical design, OpenSTA timing closure, diagnosis-driven ECO, and multi-objective PPA optimization framework built on **Yosys (`0.68+post`), OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout (`sky130hd.lyp`), Icarus Verilog (`12.0`), Z3 (`4.13.3`), Magic (`8.3.105`), and SkyWater 130nm (`sky130hd`)** — audited in [`PROJECT_AUDIT_V6.md`](PROJECT_AUDIT_V6.md) with **46/46 passing automated tests**, exact raw-report traceability, and verified `Render GDS` + optimizer constraint fixes.
 
 ### SiliconClosure Studio v5.0 Live Screenshots (`up_counter8`, `sky130hd`)
 | Real Routed Vector DEF Viewer (`309` wires, `342` vias) | Timing & Paths + Slack Histogram | Congestion & CUGR Layer Chart |

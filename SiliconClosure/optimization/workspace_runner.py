@@ -27,7 +27,7 @@ from SiliconClosure.optimization.engine import (
     rbf_surrogate_predict,
 )
 from SiliconClosure.runtime.manager import RuntimeManager
-from SiliconClosure.timing.feasibility import EvaluationPolicy
+from SiliconClosure.timing.feasibility import EvaluationPolicy, evaluate_candidate
 
 
 def _encode_cfg(cfg: Dict[str, Any], bounds: Dict[str, tuple[float, float]]) -> np.ndarray:
@@ -93,7 +93,10 @@ def run_real_optimization(
     iterations: int = 3,
     objective: str = "balanced_ppa",
     max_area_growth_pct: float = 2.0,
+    max_stdcell_area_growth_pct: float = 2.0,
+    max_power_growth_pct: Optional[float] = 5.0,
     fixed_footprint: bool = False,
+    seed: int = 42,
     pause_event: Optional[threading.Event] = None,
     cancel_flag: Optional[threading.Event] = None,
     on_line: Optional[Callable[[str], None]] = None,
@@ -108,17 +111,24 @@ def run_real_optimization(
     if not fixed_footprint and not (base_params.get("DIE_AREA") and base_params.get("CORE_AREA")):
         bounds["CORE_UTILIZATION"] = (30.0, 58.0)
 
-    rng = np.random.default_rng(42)
+    rng = np.random.default_rng(seed)
     policy = EvaluationPolicy(
         max_die_area_growth_pct=max_area_growth_pct,
+        max_stdcell_area_growth_pct=max_stdcell_area_growth_pct,
+        max_power_growth_pct=max_power_growth_pct,
         fixed_footprint=fixed_footprint,
         require_tns_and_endpoints=True,
     )
 
     runs: List[Dict[str, Any]] = []
+    seen_cfgs: set[str] = set()
     X_obs: List[np.ndarray] = []
     y_obs: List[float] = []
     base_metrics: Optional[Dict[str, Any]] = None
+
+    def _cfg_sig(c: Dict[str, Any]) -> str:
+        keys = sorted(set(bounds.keys()) | {"DIE_AREA", "CORE_AREA", "CORE_UTILIZATION", "PLACE_DENSITY", "ABC_AREA"})
+        return json.dumps({k: c.get(k) for k in keys if k in c}, sort_keys=True)
 
     for idx in range(max(1, iterations)):
         if cancel_flag and cancel_flag.is_set():
@@ -140,16 +150,43 @@ def run_real_optimization(
             cfg["PLACE_DENSITY"] = round(max(0.45, float(base_params.get("PLACE_DENSITY", 0.65)) - 0.08), 3)
             strat = "rule_seed"
         else:
-            C = rng.random((256, len(bounds)))
+            C = rng.random((512, len(bounds)))
             if len(X_obs) >= 2:
                 mu, sig = rbf_surrogate_predict(np.vstack(X_obs), np.array(y_obs), C)
                 ei = expected_improvement(mu, sig, float(np.max(y_obs)))
-                best_vec = C[int(np.argmax(ei))]
+                order = np.argsort(-ei)
                 strat = "bayesian_rbf_ei"
             else:
-                best_vec = C[0]
+                order = np.arange(len(C))
                 strat = "random_explore"
-            cfg = _decode_cfg(best_vec, bounds, base_params)
+            # Duplicate candidate suppression: pick highest-EI unseen config!
+            cfg = _decode_cfg(C[int(order[0])], bounds, base_params)
+            for cand_i in order:
+                trial_cfg = _decode_cfg(C[int(cand_i)], bounds, base_params)
+                if _cfg_sig(trial_cfg) not in seen_cfgs:
+                    cfg = trial_cfg
+                    break
+
+        sig_key = _cfg_sig(cfg)
+        if idx > 0 and sig_key in seen_cfgs:
+            emit(f"[OPT] Skipping duplicate candidate config at trial {idx+1}: {sig_key}")
+            dup_res = {
+                "run_id": f"dup_trial_{idx:02d}",
+                "stage": "finish",
+                "status": "skipped_duplicate",
+                "exit_code": 0,
+                "trial_index": idx,
+                "strategy": strat,
+                "params": cfg,
+                "metrics": {},
+                "reward": None,
+                "rejection_reasons": ["duplicate_candidate_configuration"],
+            }
+            runs.append(dup_res)
+            if on_iteration:
+                on_iteration(dup_res)
+            continue
+        seen_cfgs.add(sig_key)
 
         emit(f"[OPT] === Trial {idx+1}/{iterations} ({strat}) cfg={json.dumps(cfg)} ===")
         res = execute_rtl_to_gds(
@@ -176,12 +213,20 @@ def run_real_optimization(
             m = res["metrics"]
             if idx == 0:
                 base_metrics = m
+                ev = evaluate_candidate(m, baseline=None, policy=policy)
+            else:
+                ev = evaluate_candidate(m, baseline=base_metrics, policy=policy)
+            res["metrics"]["feasibility"] = ev
+            res["rejection_reasons"] = list(ev.get("violations") or [])
             score = _scalar_reward(m, objective)
+            if ev.get("violations"):
+                score -= 250.0 * len(ev["violations"])
             res["reward"] = round(score, 4)
             X_obs.append(_encode_cfg(cfg, bounds))
             y_obs.append(score)
         else:
             res["reward"] = None
+            res["rejection_reasons"] = [res.get("error") or res.get("status") or "execution_failed"]
 
         runs.append(res)
         if on_iteration:
@@ -195,18 +240,29 @@ def run_real_optimization(
     )
     improved = False
     best_closed_id = sel.get("best_closed_run_id")
+    details_by_id = {d["run_id"]: d for d in sel.get("details", [])}
     if base_metrics and best_closed_id and best_closed_id != runs[0].get("run_id"):
-        best_run = next((r for r in runs if r.get("run_id") == best_closed_id), None)
-        if best_run and best_run.get("status") == "ok":
-            bw = (base_metrics.get("timing") or {}).get("wns_setup_ns")
-            cw = (best_run["metrics"].get("timing") or {}).get("wns_setup_ns")
-            improved = (bw is not None and cw is not None and (cw - bw) > 0.005)
+        base_d = details_by_id.get(runs[0].get("run_id"))
+        best_d = details_by_id.get(best_closed_id)
+        if (
+            base_d and best_d
+            and best_d["status"] == "ok"
+            and best_d["eval"]["timing_closed"]
+            and not best_d["eval"]["violations"]
+            and not best_d["eval"]["warnings"]
+            and best_d["objective_score"] < base_d["objective_score"] - 1e-4
+        ):
+            improved = True
 
     return {
         "design": design,
         "platform": platform,
         "clock_period_ns": clock_period_ns,
         "objective": objective,
+        "seed": seed,
+        "max_die_area_growth_pct": max_area_growth_pct,
+        "max_stdcell_area_growth_pct": max_stdcell_area_growth_pct,
+        "max_power_growth_pct": max_power_growth_pct,
         "baseline_run_id": runs[0].get("run_id") if runs else None,
         "best_closed_run_id": best_closed_id,
         "improved_over_baseline": improved,

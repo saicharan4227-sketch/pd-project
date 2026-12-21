@@ -34,7 +34,7 @@ from SiliconClosure.design_import.validator import validate_design_inputs
 class NewProjectWizard(QWizard):
     def __init__(self, available_platforms: Optional[List[str]] = None, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("SiliconClosure Studio v4.0 — New Project Wizard")
+        self.setWindowTitle("SiliconClosure Studio v6.0 — New Project Wizard")
         self.resize(680, 480)
         self.platforms = available_platforms or ["sky130hd", "sky130hs", "nangate45", "asap7", "gf180", "ihp-sg13g2"]
         self.result_config: Dict[str, Any] = {}
@@ -171,6 +171,7 @@ class NewProjectWizard(QWizard):
         self.chk_drc = QCheckBox("Require 0 OpenROAD DRT DRC violations")
         self.chk_drc.setChecked(True)
         self.chk_uncon = QCheckBox("Require 0 unconstrained endpoints")
+        self.chk_uncon.setChecked(True)
         l9.addWidget(self.chk_spef)
         l9.addWidget(self.chk_drc)
         l9.addWidget(self.chk_uncon)

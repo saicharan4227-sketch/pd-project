@@ -1,0 +1,31 @@
+{
+  "release": "6.0.0 Engineering Edition (Stabilized)",
+  "date": "2026-12-21",
+  "docker_image": "siliconclosure-studio:2.1.0",
+  "automated_tests": {
+    "unittest_passed": 15,
+    "unittest_total": 15,
+    "pytest_passed": 35,
+    "pytest_total": 35,
+    "total_passed": 50,
+    "total_failed": 0,
+    "claim_audit": "PASS"
+  },
+  "live_verification_up_counter8": {
+    "yosys_structural": "PASS",
+    "setup_timing": "PASS",
+    "hold_timing": "PASS",
+    "unconstrained_endpoints": "PASS",
+    "electrical_drv": "PASS",
+    "openroad_drt_drc": "PASS",
+    "antenna_check": "PASS",
+    "klayout_gds_integrity": "PASS",
+    "yosys_rtl_synth_equivalence": "PASS (8/8 proven, 0 unproven, Liberty SAT)",
+    "icarus_verilog_sim": "PASS (260 cycles + reset + wraparound + sim.vcd)",
+    "magic_physical_drc": "ERROR (Ubuntu magic 8.3.105 incompatible with open_pdks sky130A.tech format 35, rc=139)",
+    "netgen_lvs_smoke_pos": "PASS (Circuits match uniquely)",
+    "netgen_lvs_smoke_neg": "FAIL (Netlists do not match)",
+    "commercial_foundry_signoff": "UNSUPPORTED"
+  },
+  "traceability_matrix_exact_match": "7/7"
+}

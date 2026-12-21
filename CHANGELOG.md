@@ -1,5 +1,20 @@
 # Changelog (`CHANGELOG.md`)
 
+## Version 6.0.0 Engineering Edition (`siliconclosure-v6`) — 2026-12-21
+
+### Fixed
+- **Confirmed KLayout `Render GDS` `errno=2` Failure (`V6-01`)**: `main_window.py` passed `out_png = gds.parent / "klayout_render.png"` to `render_gds_preview_png()`, causing duplicate Windows bind mounts (`-v <same_dir>:/gds -v <same_dir>:/out`) on Docker Desktop/WSL2 that made `/gds/6_final.gds` fail with `ENOENT`. Fixed by deduplicating identical resolved host mounts in `RuntimeManager.run_container_bash()`, passing paths via environment variables (spaces/Unicode safe), verifying existence & size inside the container before `load_layout`, and loading PDK `.lyp` layer properties (`sky130hd.lyp`).
+- **Confirmed Optimizer Area-Bloat Bug (`V6-02` & `V6-03`)**: Fixed `improved=True` being set when setup WNS gained `+35.4 ps` while standard-cell area grew `+7.32%` (`359.09 → 385.37 µm²`) at fixed die area. Added independent `max_stdcell_area_growth_pct` (`2.0%`) and `max_power_growth_pct` (`5.0%`), dimensionless baseline-normalized relative scoring in `constrained_pareto_select()`, candidate config deduplication (`skipped_duplicate`), and explicit `Rejection Reason` column in `tbl_opt`.
+- **`STA REPORT ERROR: NONE` Diagnostic Bug (`V6-04`)**: Filtered `NONE` from `=== REPORT_ERRORS ===` parsing in `scripts/parse_reports.py` and GUI display.
+- **CUGR Congestion Precision & Honesty (`V6-05`)**: Preserved float precision + `wire_demand`/`via_demand`, changed unreported H/V overflow columns from fake `0` to `None` (`N/A`), and relabeled `max_layer_usage_pct` as **Max Avg Layer Usage** (distinct from localized GCell congestion).
+- **Fmax Provenance (`V6-06`)**: Tagged `fmax_is_estimated=True` and `fmax_basis` (`not clock-sweep validated`), relabeling `Est. Fmax*` across GUI & all 6 exports.
+- **Settings & Verification Defaults (`V6-07`–`V6-12`)**: Defaulted `require_zero_unconstrained=True`; added `Browse...`, `Test Connection`, `Magic`/`Netgen` paths, `preferred_backend`, and `max_stdcell_area_growth_pct` in `SettingsDialog`; fixed native KLayout launch quoting (`subprocess.Popen`); wired active `Settings` policy into `_load_metrics_dict`; added pre-migration SQLite `.db.bak_pre_migration` backup; standardized status enums (`PASS`/`FAIL`/`NOT RUN`/`UNAVAILABLE`/`UNSUPPORTED`/`ERROR`); removed silent returns on missing active run; added Docker OOM (`exit 137`) diagnostic message.
+
+### Added
+- **Docker Verification Runtime `siliconclosure-studio:2.0.0`** (`04_EDA_Runtime/Dockerfile.v6`, `+11.8 MB` download / `+34 MB` disk): installs real **`iverilog 12.0-3`**, **`z3 4.13.3`**, and **`magic 8.3.105`** while deliberately excluding Ubuntu's `netgen` finite-element mesh generator so VLSI LVS is never misreported.
+- **Real Icarus Verilog Simulation Runner** (`run_iverilog_simulation()`): verified live against `rtl/samples/pipelined_fir4.v` + `pipelined_fir4_tb.v` (`PASS`, `rc=0`).
+- **v6.0 Engineering Audit & Regression Suite**: `PROJECT_AUDIT_V6.md`, `SiliconClosure/tests/test_v6_release.py` (now **15/15 `unittest` + 31/31 `pytest` = 46/46 PASS**), and raw-report traceability matrix (`verified_outputs/v6_validation/traceability_matrix_up_counter8.json`, 7/7 exact match).
+
 ## Version 5.0.0 Engineering Edition (`siliconclosure-v5`) — 2026-12-21
 
 ### Added

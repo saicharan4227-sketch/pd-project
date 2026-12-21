@@ -211,15 +211,20 @@ def parse_grt_congestion(log_text: str) -> Dict[str, Any]:
         )
         for m in cugr_re.finditer(section):
             res = float(m.group(3))
+            wire_dmd = float(m.group(4))
+            via_dmd = float(m.group(5))
             tot_dmd = float(m.group(6))
             layers.append({
                 "layer": m.group(1),
                 "dir": m.group(2),
-                "resource": int(round(res)),
-                "demand": int(round(tot_dmd)),
+                "resource": round(res, 2),
+                "wire_demand": round(wire_dmd, 2),
+                "via_demand": round(via_dmd, 2),
+                "demand": round(tot_dmd, 2),
                 "usage_pct": float(m.group(7)),
-                "overflow_h": 0,
-                "overflow_v": 0,
+                # CUGR does not emit separate H/V overflow columns — report None (N/A), never fake 0!
+                "overflow_h": None,
+                "overflow_v": None,
                 "overflow_total": max(0, int(round(tot_dmd - res))) if res > 0 else 0,
             })
         m_tot_cong = re.search(rf"Total congestion:\s*({FLOAT_RE})", log_text, flags=re.IGNORECASE)
@@ -615,13 +620,23 @@ def parse_run(
                 if a_parsed.get("design_area_um2") is not None:
                     metrics["area"].update(a_parsed)
 
-    # 4. Derived Fmax
+    # 4. Derived Fmax (explicitly labeled as single-corner linear estimate, NOT clock-sweep validated!)
     wns = metrics["timing"].get("wns_setup_ns")
     if clock_period_ns is not None and wns is not None:
         eff_period = clock_period_ns - wns
         if eff_period > 0:
             metrics["timing"]["effective_period_ns"] = round(eff_period, 4)
             metrics["timing"]["achieved_fmax_mhz"] = round(1000.0 / eff_period, 2)
+            metrics["timing"]["fmax_is_estimated"] = True
+            metrics["timing"]["fmax_basis"] = "est_from_wns_all_paths (not clock-sweep validated)"
+    cps = metrics.get("critical_paths_setup") or []
+    reg2reg = [p for p in cps if p.get("slack_ns") is not None and "/" in str(p.get("startpoint", "")) or "_reg" in str(p.get("startpoint", "")).lower() or "SDFF" in str(p.get("startpoint", "")) or "df" in str(p.get("startpoint", "")).lower()]
+    if reg2reg and clock_period_ns is not None:
+        # Exclude paths ending at plain top-level output ports (no '/')
+        r2r_only = [p for p in reg2reg if "/" in str(p.get("endpoint", "")) or "SDFF" in str(p.get("endpoint", "")) or "_reg" in str(p.get("endpoint", "")).lower()]
+        if r2r_only:
+            r2r_wns = min(float(p["slack_ns"]) for p in r2r_only)
+            metrics["timing"]["reg2reg_wns_ns"] = round(r2r_wns, 4)
 
     # 5. Automated Engineering Diagnostics
     wns_s = metrics["timing"].get("wns_setup_ns")
@@ -648,8 +663,7 @@ def parse_run(
         )
     if max_use is not None and max_use > 75.0:
         metrics["diagnostics"].append(
-            f"High metal layer congestion observed ({max_use:.1f}% peak usage). "
-            "Consider tuning ROUTING_LAYER_ADJUSTMENT or spreading dense multiplier logic."
+            f"High average metal layer usage observed ({max_use:.1f}% max avg layer usage; check localized GCell map)."
         )
     if drc is not None and drc > 0:
         metrics["diagnostics"].append(
@@ -682,7 +696,7 @@ def parse_run(
             if m_rep_err:
                 for el in m_rep_err.group(1).splitlines():
                     el = el.strip()
-                    if el and not el.startswith("==="):
+                    if el and not el.startswith("===") and el.upper() != "NONE":
                         metrics["diagnostics"].append(f"STA REPORT ERROR: {el}")
 
     # Note: only emit INCOMPLETE CHECKS for final-stage runs! Intermediate stages

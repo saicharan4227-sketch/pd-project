@@ -130,9 +130,12 @@ class ProjectStore:
     def _init_db(self) -> None:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
-            # Safe schema migration for existing v4.0 databases (preserves user projects!)
+            # Safe schema migration with automatic backup before ALTER TABLE
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(runs)").fetchall()}
             if "stage" not in cols:
+                bak = self.db_path.with_suffix(".db.bak_pre_migration")
+                if self.db_path.is_file() and not bak.is_file():
+                    shutil.copy2(self.db_path, bak)
                 conn.execute("ALTER TABLE runs ADD COLUMN stage TEXT NOT NULL DEFAULT 'finish'")
 
     def create_project(

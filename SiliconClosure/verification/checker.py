@@ -62,18 +62,18 @@ def summarize_verification(metrics: Dict[str, Any], *, runtime_health: Optional[
         },
         {
             "check": "Logical Equivalence",
-            "status": v.get("equivalence_status") or ("PASS" if v.get("equivalence_ok") is True else ("FAIL" if v.get("equivalence_ok") is False else "NOT_RUN")),
+            "status": v.get("equivalence_status") or ("PASS" if v.get("equivalence_ok") is True else ("FAIL" if v.get("equivalence_ok") is False else "NOT RUN")),
             "value": v.get("equivalence_tool"),
         },
         {
             "check": "LVS (Magic / Netgen)",
-            "status": v.get("lvs_status") or "UNAVAILABLE (Magic/Netgen not bundled)",
-            "value": None,
+            "status": v.get("lvs_status") or "UNAVAILABLE",
+            "value": "VLSI netgen-lvs not bundled" if not v.get("lvs_status") else None,
         },
         {
             "check": "Foundry Signoff Qualification",
-            "status": "UNAVAILABLE (open-source pre-silicon flow)",
-            "value": None,
+            "status": "UNSUPPORTED",
+            "value": "Open-source pre-silicon flow (not foundry-certified)",
         },
     ]
 

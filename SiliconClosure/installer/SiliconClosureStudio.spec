@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller specification for SiliconClosure Studio v5.0 Engineering Edition
+# PyInstaller specification for SiliconClosure Studio v6.0 Engineering Edition
 from pathlib import Path
 
 repo_root = Path(SPECPATH).resolve().parents[1]
@@ -66,7 +66,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="SiliconClosure-Studio-5.0",
+    name="SiliconClosure-Studio-6.0",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -82,5 +82,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="SiliconClosure-Studio-5.0",
+    name="SiliconClosure-Studio-6.0",
 )

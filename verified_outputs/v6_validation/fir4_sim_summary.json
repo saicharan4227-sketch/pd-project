@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "/sim/pipelined_fir4_tb.v:188: $finish called at 666000 (1ps)",
+  "vcd": null
+}

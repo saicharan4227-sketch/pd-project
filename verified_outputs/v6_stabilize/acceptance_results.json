@@ -1,0 +1,154 @@
+{
+  "health": {
+    "backend": "docker",
+    "available": true,
+    "docker_image": "siliconclosure-studio:2.1.0",
+    "wsl_distro": null,
+    "openroad_version": "26Q4-3723-ge545fa7c8a",
+    "yosys_version": "Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+    "klayout_py_available": true,
+    "kepler_formal_available": true,
+    "iverilog_available": true,
+    "verilator_available": false,
+    "gtkwave_available": false,
+    "magic_available": true,
+    "netgen_available": true,
+    "sky130_verilog_models_available": false,
+    "platforms": [
+      "asap7",
+      "gf180",
+      "gt2n",
+      "ihp-sg13g2",
+      "nangate45",
+      "sky130hd",
+      "sky130hs"
+    ],
+    "docker_mem_gb": 1.92,
+    "diagnostics": [
+      "Docker runtime ready using image 'siliconclosure-studio:2.1.0' (Docker VM RAM: 1.92 GB).",
+      "Docker VM memory is 1.92 GB \u2014 recommended for Level 1\u20132 designs; increase Docker Desktop memory to >= 6 GB for larger RISC-V designs."
+    ]
+  },
+  "gds_render": {
+    "ok": true,
+    "path": "C:\\Users\\saich\\SiliconClosureProjects\\up_counter8_82d150d8\\runs\\full_20261221_100216_99d0\\outputs\\klayout_render_v6_1.png",
+    "meta": {
+      "top_cell": "up_counter8",
+      "bbox_um": [
+        0.0,
+        0.0,
+        56.0,
+        56.0
+      ],
+      "dbu": 1000.0,
+      "cells": 28,
+      "layers": 38,
+      "img_w": 1200,
+      "img_h": 1200,
+      "platform": "sky130hd"
+    }
+  },
+  "sim_up_counter8": {
+    "status": "PASS",
+    "exit_code": 0,
+    "detail": "/sim/up_counter8_tb.v:53: $finish called at 2626000 (1ps)",
+    "vcd": "c:\\Users\\saich\\vlsi-ai-timing-closure\\verified_outputs\\v6_stabilize\\sim_up_counter8\\sim.vcd"
+  },
+  "sim_up_counter8_negative": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "detail": "       Time: 2626000  Scope: up_counter8_tb",
+    "vcd": "c:\\Users\\saich\\vlsi-ai-timing-closure\\verified_outputs\\v6_stabilize\\sim_up_counter8_bad\\sim.vcd"
+  },
+  "integrated_verify_up_counter8": {
+    "top_module": "up_counter8",
+    "platform": "sky130hd",
+    "stage": "finish",
+    "overall_passed": true,
+    "pass_count": 9,
+    "fail_count": 0,
+    "checks": [
+      {
+        "check": "Yosys Structural Check",
+        "status": "PASS",
+        "detail": "0 problem(s)"
+      },
+      {
+        "check": "Setup Timing (WNS>=0, TNS=0)",
+        "status": "PASS",
+        "detail": "value=8.106761713602642"
+      },
+      {
+        "check": "Hold Timing (WNS>=0, TNS=0)",
+        "status": "PASS",
+        "detail": "value=0.3691462795481703"
+      },
+      {
+        "check": "Unconstrained Endpoints",
+        "status": "PASS",
+        "detail": "value=0"
+      },
+      {
+        "check": "Electrical DRV (slew/cap/fanout)",
+        "status": "PASS",
+        "detail": "value=0"
+      },
+      {
+        "check": "OpenROAD DRT DRC",
+        "status": "PASS",
+        "detail": "value=0"
+      },
+      {
+        "check": "Antenna Check",
+        "status": "PASS",
+        "detail": "value=0"
+      },
+      {
+        "check": "KLayout GDSII Integrity",
+        "status": "PASS",
+        "detail": "top=up_counter8 bbox=0.00,0.00,56.00,56.00 cells=28 layers=38"
+      },
+      {
+        "check": "Yosys RTL\u2194Synth Equivalence",
+        "status": "PASS",
+        "detail": "equiv_status -assert (Of those cells 8 are proven and 0 are unproven., Liberty SAT)"
+      },
+      {
+        "check": "Icarus Verilog Simulation",
+        "status": "NOT RUN",
+        "detail": "iverilog ready (supply a *_tb.v testbench to simulate)"
+      },
+      {
+        "check": "Magic Physical DRC",
+        "status": "NOT RUN",
+        "detail": "magic ready (requires sky130A.tech PDK rule deck)"
+      },
+      {
+        "check": "Netgen / KLayout LVS",
+        "status": "NOT RUN",
+        "detail": "VLSI netgen-lvs detected"
+      },
+      {
+        "check": "Commercial Foundry Signoff",
+        "status": "UNSUPPORTED",
+        "detail": "Open-source pre-silicon flow (not foundry-certified Calibre/PrimeTime/Tempus)"
+      }
+    ]
+  },
+  "magic_drc_up_counter8": {
+    "status": "ERROR",
+    "detail": "Magic did not write report (rc=139): .\nSection \"drc\" was missing from /opt/pdk_decks/sky130A.tech.\nSection \"extract\" was missing from /opt/pdk_decks/sky130A.tech.\nError loading technology \"/opt/pdk_decks/sky130A.tech\"",
+    "drc_count": null,
+    "report": null
+  },
+  "netgen_lvs_positive": {
+    "status": "PASS",
+    "detail": "Netgen LVS: Circuits match uniquely",
+    "report": "c:\\Users\\saich\\vlsi-ai-timing-closure\\verified_outputs\\v6_stabilize\\netgen_lvs_smoke\\pos\\lvs_report.txt"
+  },
+  "netgen_lvs_negative": {
+    "status": "FAIL",
+    "detail": "Netgen LVS: Netlists do not match",
+    "report": "c:\\Users\\saich\\vlsi-ai-timing-closure\\verified_outputs\\v6_stabilize\\netgen_lvs_smoke\\neg\\lvs_report.txt"
+  }
+}
