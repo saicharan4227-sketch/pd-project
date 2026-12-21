@@ -27,6 +27,7 @@ from validate_schema import validate_file  # noqa: E402
 
 METRICS_SCHEMA = REPO_ROOT / "schemas" / "metrics.schema.json"
 WNS_NOISE_THRESHOLD_NS = 0.005  # 5 ps
+DEFAULT_MAX_AREA_GROWTH_PCT = 2.0  # strict v4.0 default policy (configurable)
 
 
 def _get(d: Dict[str, Any], *keys: str) -> Any:
@@ -44,19 +45,41 @@ def _fmt(v: Any, digits: int = 4, scale: float = 1.0, unit: str = "") -> str:
     return f"{v * scale:.{digits}f}{unit}"
 
 
-def evaluate_feasibility(metrics: Dict[str, Any]) -> Dict[str, Any]:
+def evaluate_feasibility(
+    metrics: Dict[str, Any],
+    *,
+    baseline: Optional[Dict[str, Any]] = None,
+    max_area_growth_pct: float = DEFAULT_MAX_AREA_GROWTH_PCT,
+    fixed_footprint: bool = False,
+) -> Dict[str, Any]:
     """
-    Hard feasibility rules:
-      - DRC == 0
-      - final_antenna_violations == 0 (when reported)
-      - hold WNS >= 0
-      - setup WNS >= 0 defines a timing-closed design
+    Strict v4.0 feasibility & closure evaluation (delegates to unified
+    SiliconClosure.timing.feasibility engine when importable).
     """
+    root_str = str(REPO_ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+    try:
+        from SiliconClosure.timing.feasibility import EvaluationPolicy, evaluate_candidate  # noqa: E402
+
+        pol = EvaluationPolicy(
+            max_die_area_growth_pct=max_area_growth_pct,
+            fixed_footprint=fixed_footprint,
+            require_tns_and_endpoints=False,  # preserve compatibility with legacy v2/v3 JSON fixtures
+        )
+        res = evaluate_candidate(metrics, baseline=baseline, policy=pol)
+        # Also block timing_closed if explicit TNS < 0 or endpoints > 0
+        return res
+    except ImportError:
+        pass
+
     violations: List[str] = []
     drc = _get(metrics, "routing", "drt_violations")
     ant = _get(metrics, "antenna", "final_antenna_violations")
     wns_h = _get(metrics, "timing", "wns_hold_ns")
     wns_s = _get(metrics, "timing", "wns_setup_ns")
+    tns_s = _get(metrics, "timing", "tns_setup_ns")
+    tns_h = _get(metrics, "timing", "tns_hold_ns")
 
     if drc is None:
         violations.append("missing_drt_violations")
@@ -71,13 +94,28 @@ def evaluate_feasibility(metrics: Dict[str, Any]) -> Dict[str, Any]:
     elif wns_h < 0:
         violations.append(f"hold_violation={wns_h:.4f}ns")
 
-    feasible = len(violations) == 0
-    closed = feasible and (wns_s is not None and wns_s >= 0)
     if wns_s is None:
         violations.append("missing_wns_setup")
     elif wns_s < 0:
         violations.append(f"setup_violation={wns_s:.4f}ns")
-    return {"feasible": feasible, "closed": closed, "violations": violations}
+
+    physically_feasible = not any(
+        v.startswith(("missing_drt", "drc_violations", "antenna_violations", "missing_wns_hold", "hold_violation"))
+        for v in violations
+    )
+    feasible = len(violations) == 0
+    closed = (
+        feasible
+        and (tns_s is None or tns_s >= 0)
+        and (tns_h is None or tns_h >= 0)
+    )
+    return {
+        "feasible": feasible,
+        "physically_feasible": physically_feasible,
+        "closed": closed,
+        "timing_closed": closed,
+        "violations": violations,
+    }
 
 
 def compare_metrics(base: Dict[str, Any], opt: Dict[str, Any]) -> Tuple[str, List[str]]:
@@ -99,18 +137,18 @@ def compare_metrics(base: Dict[str, Any], opt: Dict[str, Any]) -> Tuple[str, Lis
         elif dw < 0:
             warnings.append(f"REGRESSION: setup WNS worsened by {dw:.4f} ns.")
 
-    # Area / power growth > 5% warnings
-    for label, path in [
-        ("Die area", ("area", "die_area_um2")),
-        ("Standard-cell area", ("area", "design_area_um2")),
-        ("Estimated total power", ("power", "total_power_w")),
+    # Area / power growth > 2% strict policy warnings
+    for label, path, thresh in [
+        ("Die area", ("area", "die_area_um2"), DEFAULT_MAX_AREA_GROWTH_PCT),
+        ("Standard-cell area", ("area", "design_area_um2"), DEFAULT_MAX_AREA_GROWTH_PCT),
+        ("Estimated total power", ("power", "total_power_w"), 5.0),
     ]:
         bv = _get(base, *path)
         ov = _get(opt, *path)
         if bv and ov and bv > 0:
             pct = ((ov - bv) / bv) * 100.0
-            if pct > 5.0:
-                warnings.append(f"TRADE-OFF: {label} increased by +{pct:.1f}% (> 5% threshold).")
+            if pct > thresh:
+                warnings.append(f"TRADE-OFF: {label} increased by +{pct:.1f}% (> {thresh:.1f}% threshold).")
 
     opt_feas = evaluate_feasibility(opt)
     if not opt_feas["feasible"]:

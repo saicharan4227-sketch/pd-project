@@ -1,44 +1,35 @@
 # SPDX-License-Identifier: MIT
-# Headless OpenROAD GUI image capture script (invoke with: xvfb-run -a openroad -gui -exit render_layout.tcl)
-# Captures high-resolution PNG snapshots of the real implemented chip layout and heatmaps.
-#
-# Expected env vars:
-#   ODB_FILE : path to 6_final.odb (or stage odb)
-#   OUT_DIR  : directory to save PNG images
-#   TAG      : filename prefix (e.g., baseline, optimized, alu8)
+# SiliconClosure Studio v4.0 — Headless OpenROAD GUI snapshot script.
+# Logs every failure explicitly and exits non-zero if the primary full layout fails.
 
 set out_dir $::env(OUT_DIR)
 set tag     $::env(TAG)
 file mkdir $out_dir
 
+if {![info exists ::env(ODB_FILE)] || ![file exists $::env(ODB_FILE)]} {
+    puts stderr "=== \[RENDER\] ERROR: ODB_FILE missing: $::env(ODB_FILE) ==="
+    exit 1
+}
+
 puts "=== \[RENDER\] Loading $::env(ODB_FILE) ==="
 read_db $::env(ODB_FILE)
 
-# Full layout (all layers)
-catch {
+if {[catch {
     save_image -width 1200 [file join $out_dir "${tag}_layout_full.png"]
+} err]} {
+    puts stderr "=== \[RENDER\] ERROR: full layout save_image failed: $err ==="
+    exit 1
 }
 
-# Placement density heatmap (if supported in this OpenROAD build)
-catch {
-    gui::set_heatmap Placement 1
-    save_image -width 1200 [file join $out_dir "${tag}_placement_density.png"]
-    gui::set_heatmap Placement 0
-}
-
-# Routing congestion heatmap (if supported in this OpenROAD build)
-catch {
-    gui::set_heatmap Routing 1
-    save_image -width 1200 [file join $out_dir "${tag}_routing_congestion.png"]
-    gui::set_heatmap Routing 0
-}
-
-# Power density heatmap (if supported)
-catch {
-    gui::set_heatmap Power 1
-    save_image -width 1200 [file join $out_dir "${tag}_power_density.png"]
-    gui::set_heatmap Power 0
+foreach {hm suffix} {Placement placement_density Routing routing_congestion Power power_density} {
+    if {[catch {
+        gui::set_heatmap $hm 1
+        save_image -width 1200 [file join $out_dir "${tag}_${suffix}.png"]
+        gui::set_heatmap $hm 0
+    } err]} {
+        puts "=== \[RENDER\] WARN: heatmap '$hm' unavailable in this OpenROAD build: $err ==="
+    }
 }
 
 puts "=== \[RENDER\] Saved layout snapshots to $out_dir ==="
-exit
+exit 0

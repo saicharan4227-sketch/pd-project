@@ -1,0 +1,46 @@
+{
+  "status": "ok",
+  "exit_code": 2,
+  "elapsed_s": 28.84,
+  "timing": {
+    "setup_violation_count": 16,
+    "hold_violation_count": 0,
+    "wns_setup_ns": -0.810484202691647,
+    "tns_setup_ns": -10.366674034847016,
+    "wns_hold_ns": 0.051074895758381714,
+    "tns_hold_ns": 0.0,
+    "clock_skew_setup_ns": 0.251561,
+    "clock_skew_hold_ns": 0.101555,
+    "drv_violator_lines": 0,
+    "effective_period_ns": 1.3105,
+    "achieved_fmax_mhz": 763.08,
+    "extraction_mode": "POST_ROUTE_SPEF",
+    "actual_clock_period_ns": 0.5,
+    "unconstrained_endpoint_count": 0
+  },
+  "feasibility": {
+    "feasible": false,
+    "physically_feasible": true,
+    "closed": false,
+    "timing_closed": false,
+    "execution_completed": true,
+    "timing_improved": false,
+    "verification_completed": true,
+    "all_configured_checks_passed": false,
+    "signoff_qualification_unavailable": true,
+    "violations": [
+      "setup_violation=-0.8105ns",
+      "setup_tns=-10.3667ns",
+      "setup_violating_endpoints=16"
+    ],
+    "closure_blockers": [
+      "setup_violation=-0.8105ns",
+      "setup_tns=-10.3667ns",
+      "setup_violating_endpoints=16"
+    ],
+    "verification_blockers": [],
+    "warnings": [],
+    "stage_completed": true
+  },
+  "error": null
+}

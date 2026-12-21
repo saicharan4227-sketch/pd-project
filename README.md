@@ -1,11 +1,20 @@
-# AI-Assisted Timing Closure and PPA Optimization Framework for VLSI Physical Design (SKY130)
+# SiliconClosure Studio v5.0 — AI-Assisted Timing Closure & PPA Optimization Framework (SKY130)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PDK: Sky130HD](https://img.shields.io/badge/PDK-SkyWater%20130nm%20(sky130hd)-cyan.svg)](#)
 [![EDA: OpenROAD / OpenSTA / Yosys](https://img.shields.io/badge/EDA-OpenROAD%20%7C%20OpenSTA%20%7C%20Yosys-green.svg)](#)
-[![CI: Unit Tests & Claim Gates](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml/badge.svg?branch=autonomy-v3)](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml)
+[![CI: Unit Tests & Claim Gates](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml/badge.svg?branch=siliconclosure-v5)](https://github.com/saicharan4227-sketch/pd-project/actions/workflows/ci_tests.yml)
 
-A reproducible, cloud-executed RTL-to-GDSII physical design, diagnosis-driven ECO, and multi-objective flow-parameter search framework built on **Yosys, OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with schema validation, provenance tracking, claim-gate fairness checks, and automated rollback guards.
+**SiliconClosure Studio v5.0 Engineering Edition** is a reproducible Windows desktop workstation and cloud/Docker RTL-to-GDSII physical design, OpenSTA timing closure, diagnosis-driven ECO, and multi-objective PPA optimization framework built on **Yosys (`0.68+post`), OpenROAD (`26Q4`), OpenSTA, CUGR, TritonRoute, KLayout, and SkyWater 130nm (`sky130hd`)** — with real DEF wire/via/PDN rendering, dedicated Bayesian optimization workspace, persistent validated settings, schema validation, provenance tracking, and honest verification statuses.
+
+### SiliconClosure Studio v5.0 Live Screenshots (`up_counter8`, `sky130hd`)
+| Real Routed Vector DEF Viewer (`309` wires, `342` vias) | Timing & Paths + Slack Histogram | Congestion & CUGR Layer Chart |
+| :---: | :---: | :---: |
+| ![v5 Layout Viewer](docs/screenshots/v5_layout_viewer.png) | ![v5 Timing Paths](docs/screenshots/v5_timing_paths.png) | ![v5 Congestion Routing](docs/screenshots/v5_congestion_routing.png) |
+
+| `up_counter8` KLayout GDSII | `router_1x3` KLayout GDSII | `spi_controller` KLayout GDSII |
+| :---: | :---: | :---: |
+| ![up_counter8 GDS](docs/screenshots/up_counter8_gds_v5.png) | ![router_1x3 GDS](docs/screenshots/router_1x3_gds_v5.png) | ![spi_controller GDS](docs/screenshots/spi_controller_gds_v5.png) |
 
 *Design references:* This project applies publicly documented ideas from [Synopsys DSO.ai](https://www.synopsys.com/implementation-and-signoff/ml-ai-design/dso-ai.html) (multi-objective flow search), [Cadence Certus](https://www.cadence.com/en_US/home/resources/datasheets/cadence-certus-closure-solution-ds.html) (parallel CI & post-CTS timing-driven ECO), [ORFS-agent (arXiv:2506.08332)](https://arxiv.org/html/2506.08332v2) (budget-matched GP-EI / AutoTuner benchmarking), and [OpenROAD Gate Resizer / ORFS docs](https://openroad.readthedocs.io/en/latest/main/src/rsz/README.html) using open-source tools on SKY130. It does **not** claim parity with commercial EDA tools.
 

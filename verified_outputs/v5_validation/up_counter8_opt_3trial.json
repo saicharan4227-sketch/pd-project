@@ -1,0 +1,2349 @@
+{
+  "design": "up_counter8",
+  "platform": "sky130hd",
+  "clock_period_ns": 10.0,
+  "objective": "balanced_ppa",
+  "baseline_run_id": "up_counter8_opt00_baseli_1797850084",
+  "best_closed_run_id": "up_counter8_opt02_bayesi_1797850148",
+  "improved_over_baseline": true,
+  "pareto_run_ids": [
+    "up_counter8_opt00_baseli_1797850084",
+    "up_counter8_opt01_rule_s_1797850116",
+    "up_counter8_opt02_bayesi_1797850148"
+  ],
+  "ranked_run_ids": [
+    "up_counter8_opt02_bayesi_1797850148",
+    "up_counter8_opt01_rule_s_1797850116",
+    "up_counter8_opt00_baseli_1797850084"
+  ],
+  "runs": [
+    {
+      "run_id": "up_counter8_opt00_baseli_1797850084",
+      "stage": "finish",
+      "status": "ok",
+      "exit_code": 0,
+      "elapsed_s": 30.62,
+      "run_dir": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084",
+      "metrics": {
+        "design": "up_counter8",
+        "run_id": "up_counter8_opt00_baseli_1797850084",
+        "stage": "finish",
+        "params": {
+          "DIE_AREA": "0 0 56 56",
+          "CORE_AREA": "6 6 50 50",
+          "PLACE_DENSITY": 0.55,
+          "NUM_CORES": 2
+        },
+        "clock_period_ns": 10.0,
+        "timing": {
+          "setup_violation_count": 0,
+          "hold_violation_count": 0,
+          "wns_setup_ns": 6.68992613574986,
+          "tns_setup_ns": 0.0,
+          "wns_hold_ns": 0.37997436828030556,
+          "tns_hold_ns": 0.0,
+          "clock_skew_setup_ns": 0.250021,
+          "clock_skew_hold_ns": 0.101945,
+          "drv_violator_lines": 0,
+          "effective_period_ns": 3.3101,
+          "achieved_fmax_mhz": 302.11,
+          "extraction_mode": "POST_ROUTE_SPEF",
+          "actual_clock_period_ns": 10.0,
+          "unconstrained_endpoint_count": 0
+        },
+        "power": {
+          "internal_power_w": 4.730143e-05,
+          "switching_power_w": 1.374329e-05,
+          "leakage_power_w": 1.243156e-10,
+          "total_power_w": 6.104484e-05,
+          "power_source": "OpenSTA estimated (default activity, pre-silicon)"
+        },
+        "area": {
+          "design_area_um2": 359.09,
+          "utilization_pct": 20.35,
+          "die_area_um2": 3136.0,
+          "core_area_um2": 1764.19
+        },
+        "congestion": {
+          "total_overflow": 0,
+          "global_wirelength_um": 1152.0,
+          "max_layer_usage_pct": 7.68,
+          "layers": [
+            {
+              "layer": "li1",
+              "dir": "V",
+              "resource": 0,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met1",
+              "dir": "H",
+              "resource": 825,
+              "demand": 34,
+              "usage_pct": 4.14,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met2",
+              "dir": "V",
+              "resource": 739,
+              "demand": 57,
+              "usage_pct": 7.68,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met3",
+              "dir": "H",
+              "resource": 489,
+              "demand": 18,
+              "usage_pct": 3.73,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met4",
+              "dir": "V",
+              "resource": 334,
+              "demand": 4,
+              "usage_pct": 1.19,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met5",
+              "dir": "H",
+              "resource": 67,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            }
+          ]
+        },
+        "routing": {
+          "drt_violations": 0,
+          "detailed_wirelength_um": 669.0,
+          "total_vias": 259
+        },
+        "synthesis": {
+          "chip_area_um2": 306.544,
+          "cell_count": 44,
+          "io_count": 12,
+          "net_count": 49,
+          "flip_flop_count": 8,
+          "total_inst_count": 279,
+          "check_problems": 0
+        },
+        "critical_paths_setup": [
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.6899,
+            "status": "MET",
+            "arrival_ns": 1.0601,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7266,
+            "status": "MET",
+            "arrival_ns": 1.0234,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7426,
+            "status": "MET",
+            "arrival_ns": 1.0074,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7438,
+            "status": "MET",
+            "arrival_ns": 1.0062,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7638,
+            "status": "MET",
+            "arrival_ns": 0.9862,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7821,
+            "status": "MET",
+            "arrival_ns": 0.9679,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7882,
+            "status": "MET",
+            "arrival_ns": 0.9618,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.8237,
+            "status": "MET",
+            "arrival_ns": 0.9263,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4779,
+            "status": "MET",
+            "arrival_ns": 2.3919,
+            "required_ns": 9.8698,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4784,
+            "status": "MET",
+            "arrival_ns": 2.3929,
+            "required_ns": 9.8713,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4795,
+            "status": "MET",
+            "arrival_ns": 2.3922,
+            "required_ns": 9.8717,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4862,
+            "status": "MET",
+            "arrival_ns": 2.3933,
+            "required_ns": 9.8795,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4939,
+            "status": "MET",
+            "arrival_ns": 2.3781,
+            "required_ns": 9.872,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4964,
+            "status": "MET",
+            "arrival_ns": 2.3776,
+            "required_ns": 9.874,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4981,
+            "status": "MET",
+            "arrival_ns": 2.3761,
+            "required_ns": 9.8742,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.5025,
+            "status": "MET",
+            "arrival_ns": 2.3725,
+            "required_ns": 9.875,
+            "logic_stages": 6
+          }
+        ],
+        "critical_paths_hold": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.38,
+            "status": "MET",
+            "arrival_ns": 0.6857,
+            "required_ns": 0.3058,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.3827,
+            "status": "MET",
+            "arrival_ns": 0.6845,
+            "required_ns": 0.3018,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4061,
+            "status": "MET",
+            "arrival_ns": 0.7069,
+            "required_ns": 0.3008,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4322,
+            "status": "MET",
+            "arrival_ns": 0.7332,
+            "required_ns": 0.301,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4922,
+            "status": "MET",
+            "arrival_ns": 0.7995,
+            "required_ns": 0.3073,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4952,
+            "status": "MET",
+            "arrival_ns": 0.7996,
+            "required_ns": 0.3045,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.5255,
+            "status": "MET",
+            "arrival_ns": 0.8324,
+            "required_ns": 0.3069,
+            "logic_stages": 10
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.5459,
+            "status": "MET",
+            "arrival_ns": 0.8506,
+            "required_ns": 0.3047,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.6842,
+            "status": "MET",
+            "arrival_ns": 0.7842,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7045,
+            "status": "MET",
+            "arrival_ns": 0.8045,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7064,
+            "status": "MET",
+            "arrival_ns": 0.8064,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7186,
+            "status": "MET",
+            "arrival_ns": 0.8186,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7324,
+            "status": "MET",
+            "arrival_ns": 0.8324,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7334,
+            "status": "MET",
+            "arrival_ns": 0.8334,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7443,
+            "status": "MET",
+            "arrival_ns": 0.8443,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7694,
+            "status": "MET",
+            "arrival_ns": 0.8694,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          }
+        ],
+        "setup_endpoints": [
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 6.69,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 6.73,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 6.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 6.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 6.76,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 6.78,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 6.79,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 6.82,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 7.48,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 7.48,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 7.48,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 7.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 7.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          }
+        ],
+        "hold_endpoints": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 0.38,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 0.38,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 0.41,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 0.43,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 0.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 0.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 0.53,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 0.55,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 2.68,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 2.71,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 2.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 2.73,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 2.73,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 2.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 2.77,
+            "status": "MET"
+          }
+        ],
+        "diagnostics": [
+          "STA REPORT ERROR: NONE",
+          "Timing (setup/hold WNS>=0, TNS=0) and detailed routing (0 DRC) are clean at the evaluated corner."
+        ],
+        "raw_sources": [
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\1_synth.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\2_1_floorplan.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\2_2_floorplan_macro.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\2_3_floorplan_tapcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\2_4_floorplan_pdn.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\3_1_place_gp_skip_io.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\3_2_place_iop.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\3_3_place_gp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\3_4_place_resized.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\3_5_place_dp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\4_1_cts.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\5_1_grt.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\5_2_route.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\5_3_fillcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\6_1_fill.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\6_report.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\5_1_grt.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\5_2_route.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_logs\\6_report.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\sta_reports\\sta_summary.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\sta_reports\\power.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_reports\\synth_stat.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_reports\\synth_check.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\orfs_reports\\6_finish.rpt"
+        ],
+        "antenna": {
+          "initial_antenna_violations": 0,
+          "final_antenna_violations": 0,
+          "antenna_jumpers_inserted": null,
+          "antenna_diodes_inserted": null
+        },
+        "tool_versions": {
+          "openroad": "26Q4-3723-ge545fa7c8a",
+          "yosys": "Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+          "backend": "docker",
+          "image": "siliconclosure-studio:1.1.0"
+        },
+        "input_hashes": {
+          "up_counter8.v": "01880772970664ffe1fc560ca3f897798de30d02015c4cdc9def1d23b307b080",
+          "auto_constraint.sdc": "712eb70b33065004ad6fe1fbb06bb7d67788b1adf3532e4ab9910960ffd486bf"
+        },
+        "artifacts": {
+          "1_2_yosys.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\1_2_yosys.v",
+          "1_synth.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\1_synth.odb",
+          "1_synth.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\1_synth.sdc",
+          "2_floorplan.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\2_floorplan.odb",
+          "2_floorplan.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\2_floorplan.sdc",
+          "3_place.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\3_place.odb",
+          "3_place.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\3_place.sdc",
+          "4_cts.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\4_cts.odb",
+          "4_cts.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\4_cts.sdc",
+          "5_1_grt.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\5_1_grt.odb",
+          "5_1_grt.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\5_1_grt.sdc",
+          "5_route.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\5_route.odb",
+          "5_route.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\5_route.sdc",
+          "6_final.gds": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.gds",
+          "6_final.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.odb",
+          "6_final.def": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.def",
+          "6_final.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.v",
+          "6_final.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.sdc",
+          "6_final.spef": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt00_baseli_1797850084\\outputs\\6_final.spef"
+        },
+        "feasibility": {
+          "feasible": true,
+          "physically_feasible": true,
+          "closed": true,
+          "timing_closed": true,
+          "execution_completed": true,
+          "timing_improved": false,
+          "verification_completed": true,
+          "all_configured_checks_passed": true,
+          "signoff_qualification_unavailable": true,
+          "violations": [],
+          "closure_blockers": [],
+          "verification_blockers": [],
+          "warnings": [],
+          "stage_completed": true
+        }
+      },
+      "strategy": "baseline",
+      "trial_index": 0,
+      "params": {
+        "DIE_AREA": "0 0 56 56",
+        "CORE_AREA": "6 6 50 50",
+        "PLACE_DENSITY": 0.55,
+        "NUM_CORES": 2
+      },
+      "reward": 159.9443
+    },
+    {
+      "run_id": "up_counter8_opt01_rule_s_1797850116",
+      "stage": "finish",
+      "status": "ok",
+      "exit_code": 0,
+      "elapsed_s": 30.21,
+      "run_dir": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116",
+      "metrics": {
+        "design": "up_counter8",
+        "run_id": "up_counter8_opt01_rule_s_1797850116",
+        "stage": "finish",
+        "params": {
+          "DIE_AREA": "0 0 56 56",
+          "CORE_AREA": "6 6 50 50",
+          "PLACE_DENSITY": 0.47,
+          "NUM_CORES": 2,
+          "ABC_AREA": 1
+        },
+        "clock_period_ns": 10.0,
+        "timing": {
+          "setup_violation_count": 0,
+          "hold_violation_count": 0,
+          "wns_setup_ns": 6.708521039670601,
+          "tns_setup_ns": 0.0,
+          "wns_hold_ns": 0.37733581216535794,
+          "tns_hold_ns": 0.0,
+          "clock_skew_setup_ns": 0.251358,
+          "clock_skew_hold_ns": 0.101276,
+          "drv_violator_lines": 0,
+          "effective_period_ns": 3.2915,
+          "achieved_fmax_mhz": 303.81,
+          "extraction_mode": "POST_ROUTE_SPEF",
+          "actual_clock_period_ns": 10.0,
+          "unconstrained_endpoint_count": 0
+        },
+        "power": {
+          "internal_power_w": 4.743944e-05,
+          "switching_power_w": 1.459815e-05,
+          "leakage_power_w": 1.57955e-10,
+          "total_power_w": 6.203775e-05,
+          "power_source": "OpenSTA estimated (default activity, pre-silicon)"
+        },
+        "area": {
+          "design_area_um2": 385.37,
+          "utilization_pct": 21.84,
+          "die_area_um2": 3136.0,
+          "core_area_um2": 1764.19
+        },
+        "congestion": {
+          "total_overflow": 0,
+          "global_wirelength_um": 1173.0,
+          "max_layer_usage_pct": 7.17,
+          "layers": [
+            {
+              "layer": "li1",
+              "dir": "V",
+              "resource": 0,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met1",
+              "dir": "H",
+              "resource": 826,
+              "demand": 43,
+              "usage_pct": 5.17,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met2",
+              "dir": "V",
+              "resource": 739,
+              "demand": 53,
+              "usage_pct": 7.17,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met3",
+              "dir": "H",
+              "resource": 489,
+              "demand": 13,
+              "usage_pct": 2.65,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met4",
+              "dir": "V",
+              "resource": 334,
+              "demand": 6,
+              "usage_pct": 1.65,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met5",
+              "dir": "H",
+              "resource": 67,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            }
+          ]
+        },
+        "routing": {
+          "drt_violations": 0,
+          "detailed_wirelength_um": 644.0,
+          "total_vias": 310
+        },
+        "synthesis": {
+          "chip_area_um2": 329.066,
+          "cell_count": 57,
+          "io_count": 12,
+          "net_count": 62,
+          "flip_flop_count": 8,
+          "total_inst_count": 293,
+          "check_problems": 0
+        },
+        "critical_paths_setup": [
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7085,
+            "status": "MET",
+            "arrival_ns": 1.0415,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7405,
+            "status": "MET",
+            "arrival_ns": 1.0095,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7525,
+            "status": "MET",
+            "arrival_ns": 0.9975,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7595,
+            "status": "MET",
+            "arrival_ns": 0.9905,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7686,
+            "status": "MET",
+            "arrival_ns": 0.9814,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7741,
+            "status": "MET",
+            "arrival_ns": 0.9759,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7939,
+            "status": "MET",
+            "arrival_ns": 0.9561,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.8024,
+            "status": "MET",
+            "arrival_ns": 0.9476,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4169,
+            "status": "MET",
+            "arrival_ns": 2.4712,
+            "required_ns": 9.8881,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4637,
+            "status": "MET",
+            "arrival_ns": 2.4342,
+            "required_ns": 9.8979,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4657,
+            "status": "MET",
+            "arrival_ns": 2.4292,
+            "required_ns": 9.8949,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4675,
+            "status": "MET",
+            "arrival_ns": 2.43,
+            "required_ns": 9.8975,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.5644,
+            "status": "MET",
+            "arrival_ns": 2.352,
+            "required_ns": 9.9163,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.6235,
+            "status": "MET",
+            "arrival_ns": 2.2653,
+            "required_ns": 9.8888,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.6241,
+            "status": "MET",
+            "arrival_ns": 2.2647,
+            "required_ns": 9.8888,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.6403,
+            "status": "MET",
+            "arrival_ns": 2.2504,
+            "required_ns": 9.8907,
+            "logic_stages": 6
+          }
+        ],
+        "critical_paths_hold": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.3773,
+            "status": "MET",
+            "arrival_ns": 0.6925,
+            "required_ns": 0.3151,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4121,
+            "status": "MET",
+            "arrival_ns": 0.7206,
+            "required_ns": 0.3085,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4199,
+            "status": "MET",
+            "arrival_ns": 0.7218,
+            "required_ns": 0.3018,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4219,
+            "status": "MET",
+            "arrival_ns": 0.7366,
+            "required_ns": 0.3147,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4221,
+            "status": "MET",
+            "arrival_ns": 0.7304,
+            "required_ns": 0.3083,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4674,
+            "status": "MET",
+            "arrival_ns": 0.7823,
+            "required_ns": 0.3149,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4862,
+            "status": "MET",
+            "arrival_ns": 0.7892,
+            "required_ns": 0.303,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.5451,
+            "status": "MET",
+            "arrival_ns": 0.8601,
+            "required_ns": 0.315,
+            "logic_stages": 10
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.6962,
+            "status": "MET",
+            "arrival_ns": 0.7962,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7016,
+            "status": "MET",
+            "arrival_ns": 0.8016,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7142,
+            "status": "MET",
+            "arrival_ns": 0.8142,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7175,
+            "status": "MET",
+            "arrival_ns": 0.8175,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7227,
+            "status": "MET",
+            "arrival_ns": 0.8227,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7288,
+            "status": "MET",
+            "arrival_ns": 0.8288,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7356,
+            "status": "MET",
+            "arrival_ns": 0.8356,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7593,
+            "status": "MET",
+            "arrival_ns": 0.8593,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          }
+        ],
+        "setup_endpoints": [
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 6.71,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 6.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 6.75,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 6.76,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 6.77,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 6.77,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 6.79,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 6.8,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 7.42,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 7.46,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 7.47,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 7.47,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 7.56,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 7.62,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 7.62,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 7.64,
+            "status": "MET"
+          }
+        ],
+        "hold_endpoints": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 0.38,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 0.41,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 0.42,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 0.42,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 0.42,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 0.47,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 0.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 0.55,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 2.71,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 2.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 2.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 2.73,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 2.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 2.76,
+            "status": "MET"
+          }
+        ],
+        "diagnostics": [
+          "STA REPORT ERROR: NONE",
+          "Timing (setup/hold WNS>=0, TNS=0) and detailed routing (0 DRC) are clean at the evaluated corner."
+        ],
+        "raw_sources": [
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\1_synth.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\2_1_floorplan.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\2_2_floorplan_macro.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\2_3_floorplan_tapcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\2_4_floorplan_pdn.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\3_1_place_gp_skip_io.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\3_2_place_iop.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\3_3_place_gp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\3_4_place_resized.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\3_5_place_dp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\4_1_cts.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\5_1_grt.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\5_2_route.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\5_3_fillcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\6_1_fill.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\6_report.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\5_1_grt.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\5_2_route.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_logs\\6_report.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\sta_reports\\sta_summary.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\sta_reports\\power.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_reports\\synth_stat.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_reports\\synth_check.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\orfs_reports\\6_finish.rpt"
+        ],
+        "antenna": {
+          "initial_antenna_violations": 0,
+          "final_antenna_violations": 0,
+          "antenna_jumpers_inserted": null,
+          "antenna_diodes_inserted": null
+        },
+        "tool_versions": {
+          "openroad": "26Q4-3723-ge545fa7c8a",
+          "yosys": "Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+          "backend": "docker",
+          "image": "siliconclosure-studio:1.1.0"
+        },
+        "input_hashes": {
+          "up_counter8.v": "01880772970664ffe1fc560ca3f897798de30d02015c4cdc9def1d23b307b080",
+          "auto_constraint.sdc": "712eb70b33065004ad6fe1fbb06bb7d67788b1adf3532e4ab9910960ffd486bf"
+        },
+        "artifacts": {
+          "1_2_yosys.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\1_2_yosys.v",
+          "1_synth.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\1_synth.odb",
+          "1_synth.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\1_synth.sdc",
+          "2_floorplan.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\2_floorplan.odb",
+          "2_floorplan.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\2_floorplan.sdc",
+          "3_place.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\3_place.odb",
+          "3_place.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\3_place.sdc",
+          "4_cts.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\4_cts.odb",
+          "4_cts.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\4_cts.sdc",
+          "5_1_grt.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\5_1_grt.odb",
+          "5_1_grt.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\5_1_grt.sdc",
+          "5_route.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\5_route.odb",
+          "5_route.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\5_route.sdc",
+          "6_final.gds": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.gds",
+          "6_final.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.odb",
+          "6_final.def": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.def",
+          "6_final.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.v",
+          "6_final.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.sdc",
+          "6_final.spef": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt01_rule_s_1797850116\\outputs\\6_final.spef"
+        },
+        "feasibility": {
+          "feasible": true,
+          "physically_feasible": true,
+          "closed": true,
+          "timing_closed": true,
+          "execution_completed": true,
+          "timing_improved": false,
+          "verification_completed": true,
+          "all_configured_checks_passed": true,
+          "signoff_qualification_unavailable": true,
+          "violations": [],
+          "closure_blockers": [],
+          "verification_blockers": [],
+          "warnings": [],
+          "stage_completed": true
+        }
+      },
+      "strategy": "rule_seed",
+      "trial_index": 1,
+      "params": {
+        "DIE_AREA": "0 0 56 56",
+        "CORE_AREA": "6 6 50 50",
+        "PLACE_DENSITY": 0.47,
+        "NUM_CORES": 2,
+        "ABC_AREA": 1
+      },
+      "reward": 159.8816
+    },
+    {
+      "run_id": "up_counter8_opt02_bayesi_1797850148",
+      "stage": "finish",
+      "status": "ok",
+      "exit_code": 0,
+      "elapsed_s": 28.08,
+      "run_dir": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148",
+      "metrics": {
+        "design": "up_counter8",
+        "run_id": "up_counter8_opt02_bayesi_1797850148",
+        "stage": "finish",
+        "params": {
+          "DIE_AREA": "0 0 56 56",
+          "CORE_AREA": "6 6 50 50",
+          "PLACE_DENSITY": 0.602,
+          "NUM_CORES": 2,
+          "ABC_AREA": 0,
+          "ROUTING_LAYER_ADJUSTMENT": 0.275
+        },
+        "clock_period_ns": 10.0,
+        "timing": {
+          "setup_violation_count": 0,
+          "hold_violation_count": 0,
+          "wns_setup_ns": 6.715749924032988,
+          "tns_setup_ns": 0.0,
+          "wns_hold_ns": 0.37211307310963154,
+          "tns_hold_ns": 0.0,
+          "clock_skew_setup_ns": 0.250059,
+          "clock_skew_hold_ns": 0.102759,
+          "drv_violator_lines": 0,
+          "effective_period_ns": 3.2843,
+          "achieved_fmax_mhz": 304.48,
+          "extraction_mode": "POST_ROUTE_SPEF",
+          "actual_clock_period_ns": 10.0,
+          "unconstrained_endpoint_count": 0
+        },
+        "power": {
+          "internal_power_w": 4.734103e-05,
+          "switching_power_w": 1.413497e-05,
+          "leakage_power_w": 1.243156e-10,
+          "total_power_w": 6.147613e-05,
+          "power_source": "OpenSTA estimated (default activity, pre-silicon)"
+        },
+        "area": {
+          "design_area_um2": 359.09,
+          "utilization_pct": 20.35,
+          "die_area_um2": 3136.0,
+          "core_area_um2": 1764.19
+        },
+        "congestion": {
+          "total_overflow": 0,
+          "global_wirelength_um": 1159.0,
+          "max_layer_usage_pct": 7.18,
+          "layers": [
+            {
+              "layer": "li1",
+              "dir": "V",
+              "resource": 0,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met1",
+              "dir": "H",
+              "resource": 827,
+              "demand": 40,
+              "usage_pct": 4.82,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met2",
+              "dir": "V",
+              "resource": 739,
+              "demand": 53,
+              "usage_pct": 7.18,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met3",
+              "dir": "H",
+              "resource": 489,
+              "demand": 19,
+              "usage_pct": 3.98,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met4",
+              "dir": "V",
+              "resource": 334,
+              "demand": 4,
+              "usage_pct": 1.19,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            },
+            {
+              "layer": "met5",
+              "dir": "H",
+              "resource": 67,
+              "demand": 0,
+              "usage_pct": 0.0,
+              "overflow_h": 0,
+              "overflow_v": 0,
+              "overflow_total": 0
+            }
+          ]
+        },
+        "routing": {
+          "drt_violations": 0,
+          "detailed_wirelength_um": 658.0,
+          "total_vias": 264
+        },
+        "synthesis": {
+          "chip_area_um2": 306.544,
+          "cell_count": 44,
+          "io_count": 12,
+          "net_count": 49,
+          "flip_flop_count": 8,
+          "total_inst_count": 273,
+          "check_problems": 0
+        },
+        "critical_paths_setup": [
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7157,
+            "status": "MET",
+            "arrival_ns": 1.0343,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7231,
+            "status": "MET",
+            "arrival_ns": 1.0269,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.742,
+            "status": "MET",
+            "arrival_ns": 1.008,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.743,
+            "status": "MET",
+            "arrival_ns": 1.007,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.761,
+            "status": "MET",
+            "arrival_ns": 0.989,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7873,
+            "status": "MET",
+            "arrival_ns": 0.9627,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.7916,
+            "status": "MET",
+            "arrival_ns": 0.9584,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 6.8084,
+            "status": "MET",
+            "arrival_ns": 0.9416,
+            "required_ns": 7.75,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4841,
+            "status": "MET",
+            "arrival_ns": 2.39,
+            "required_ns": 9.8741,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4902,
+            "status": "MET",
+            "arrival_ns": 2.3867,
+            "required_ns": 9.8769,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4907,
+            "status": "MET",
+            "arrival_ns": 2.3864,
+            "required_ns": 9.877,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4966,
+            "status": "MET",
+            "arrival_ns": 2.386,
+            "required_ns": 9.8826,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.4998,
+            "status": "MET",
+            "arrival_ns": 2.3761,
+            "required_ns": 9.8759,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.5008,
+            "status": "MET",
+            "arrival_ns": 2.3754,
+            "required_ns": 9.8762,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.508,
+            "status": "MET",
+            "arrival_ns": 2.3693,
+            "required_ns": 9.8774,
+            "logic_stages": 6
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "max",
+            "slack_ns": 7.5115,
+            "status": "MET",
+            "arrival_ns": 2.3671,
+            "required_ns": 9.8787,
+            "logic_stages": 6
+          }
+        ],
+        "critical_paths_hold": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.3721,
+            "status": "MET",
+            "arrival_ns": 0.6838,
+            "required_ns": 0.3117,
+            "logic_stages": 8
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.3972,
+            "status": "MET",
+            "arrival_ns": 0.7006,
+            "required_ns": 0.3034,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4027,
+            "status": "MET",
+            "arrival_ns": 0.7046,
+            "required_ns": 0.3019,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4419,
+            "status": "MET",
+            "arrival_ns": 0.7441,
+            "required_ns": 0.3022,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4809,
+            "status": "MET",
+            "arrival_ns": 0.7978,
+            "required_ns": 0.3169,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.4944,
+            "status": "MET",
+            "arrival_ns": 0.799,
+            "required_ns": 0.3046,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[3]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.518,
+            "status": "MET",
+            "arrival_ns": 0.8297,
+            "required_ns": 0.3117,
+            "logic_stages": 10
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]$_SDFF_PP0_",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 0.5519,
+            "status": "MET",
+            "arrival_ns": 0.8598,
+            "required_ns": 0.3079,
+            "logic_stages": 9
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_",
+            "endpoint": "count[7]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.6951,
+            "status": "MET",
+            "arrival_ns": 0.7951,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_",
+            "endpoint": "count[6]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7036,
+            "status": "MET",
+            "arrival_ns": 0.8036,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_",
+            "endpoint": "count[1]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7048,
+            "status": "MET",
+            "arrival_ns": 0.8048,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_",
+            "endpoint": "count[0]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7222,
+            "status": "MET",
+            "arrival_ns": 0.8222,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_",
+            "endpoint": "count[4]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7344,
+            "status": "MET",
+            "arrival_ns": 0.8344,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_",
+            "endpoint": "count[5]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7357,
+            "status": "MET",
+            "arrival_ns": 0.8357,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_",
+            "endpoint": "count[2]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7476,
+            "status": "MET",
+            "arrival_ns": 0.8476,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_",
+            "endpoint": "count[3]",
+            "path_group": "clk",
+            "path_type": "min",
+            "slack_ns": 2.7523,
+            "status": "MET",
+            "arrival_ns": 0.8523,
+            "required_ns": -1.9,
+            "logic_stages": 5
+          }
+        ],
+        "setup_endpoints": [
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 6.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 6.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 6.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 6.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 6.76,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 6.79,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 6.79,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 6.81,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 7.48,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 7.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 7.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 7.5,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 7.51,
+            "status": "MET"
+          },
+          {
+            "startpoint": "rst",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 7.51,
+            "status": "MET"
+          }
+        ],
+        "hold_endpoints": [
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]$_SDFF_PP0_/D",
+            "slack_ns": 0.37,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]$_SDFF_PP0_/D",
+            "slack_ns": 0.4,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]$_SDFF_PP0_/D",
+            "slack_ns": 0.4,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]$_SDFF_PP0_/D",
+            "slack_ns": 0.44,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]$_SDFF_PP0_/D",
+            "slack_ns": 0.48,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]$_SDFF_PP0_/D",
+            "slack_ns": 0.49,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]$_SDFF_PP0_/D",
+            "slack_ns": 0.52,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]$_SDFF_PP0_/D",
+            "slack_ns": 0.55,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[7]$_SDFF_PP0_/Q",
+            "endpoint": "count[7]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[6]$_SDFF_PP0_/Q",
+            "endpoint": "count[6]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[1]$_SDFF_PP0_/Q",
+            "endpoint": "count[1]",
+            "slack_ns": 2.7,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[0]$_SDFF_PP0_/Q",
+            "endpoint": "count[0]",
+            "slack_ns": 2.72,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[4]$_SDFF_PP0_/Q",
+            "endpoint": "count[4]",
+            "slack_ns": 2.73,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[5]$_SDFF_PP0_/Q",
+            "endpoint": "count[5]",
+            "slack_ns": 2.74,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[2]$_SDFF_PP0_/Q",
+            "endpoint": "count[2]",
+            "slack_ns": 2.75,
+            "status": "MET"
+          },
+          {
+            "startpoint": "count[3]$_SDFF_PP0_/Q",
+            "endpoint": "count[3]",
+            "slack_ns": 2.75,
+            "status": "MET"
+          }
+        ],
+        "diagnostics": [
+          "STA REPORT ERROR: NONE",
+          "Timing (setup/hold WNS>=0, TNS=0) and detailed routing (0 DRC) are clean at the evaluated corner."
+        ],
+        "raw_sources": [
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\1_synth.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\2_1_floorplan.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\2_2_floorplan_macro.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\2_3_floorplan_tapcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\2_4_floorplan_pdn.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\3_1_place_gp_skip_io.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\3_2_place_iop.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\3_3_place_gp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\3_4_place_resized.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\3_5_place_dp.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\4_1_cts.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\5_1_grt.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\5_2_route.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\5_3_fillcell.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\6_1_fill.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\6_report.json",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\5_1_grt.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\5_2_route.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_logs\\6_report.log",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\sta_reports\\sta_summary.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\sta_reports\\power.rpt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_reports\\synth_stat.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_reports\\synth_check.txt",
+          "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\orfs_reports\\6_finish.rpt"
+        ],
+        "antenna": {
+          "initial_antenna_violations": 0,
+          "final_antenna_violations": 0,
+          "antenna_jumpers_inserted": null,
+          "antenna_diodes_inserted": null
+        },
+        "tool_versions": {
+          "openroad": "26Q4-3723-ge545fa7c8a",
+          "yosys": "Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)",
+          "backend": "docker",
+          "image": "siliconclosure-studio:1.1.0"
+        },
+        "input_hashes": {
+          "up_counter8.v": "01880772970664ffe1fc560ca3f897798de30d02015c4cdc9def1d23b307b080",
+          "auto_constraint.sdc": "712eb70b33065004ad6fe1fbb06bb7d67788b1adf3532e4ab9910960ffd486bf"
+        },
+        "artifacts": {
+          "1_2_yosys.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\1_2_yosys.v",
+          "1_synth.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\1_synth.odb",
+          "1_synth.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\1_synth.sdc",
+          "2_floorplan.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\2_floorplan.odb",
+          "2_floorplan.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\2_floorplan.sdc",
+          "3_place.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\3_place.odb",
+          "3_place.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\3_place.sdc",
+          "4_cts.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\4_cts.odb",
+          "4_cts.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\4_cts.sdc",
+          "5_1_grt.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\5_1_grt.odb",
+          "5_1_grt.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\5_1_grt.sdc",
+          "5_route.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\5_route.odb",
+          "5_route.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\5_route.sdc",
+          "6_final.gds": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.gds",
+          "6_final.odb": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.odb",
+          "6_final.def": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.def",
+          "6_final.v": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.v",
+          "6_final.sdc": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.sdc",
+          "6_final.spef": "C:\\Users\\saich\\vlsi-ai-timing-closure\\out\\up_counter8_opt02_bayesi_1797850148\\outputs\\6_final.spef"
+        },
+        "feasibility": {
+          "feasible": true,
+          "physically_feasible": true,
+          "closed": true,
+          "timing_closed": true,
+          "execution_completed": true,
+          "timing_improved": false,
+          "verification_completed": true,
+          "all_configured_checks_passed": true,
+          "signoff_qualification_unavailable": true,
+          "violations": [],
+          "closure_blockers": [],
+          "verification_blockers": [],
+          "warnings": [],
+          "stage_completed": true
+        }
+      },
+      "strategy": "bayesian_rbf_ei",
+      "trial_index": 2,
+      "params": {
+        "DIE_AREA": "0 0 56 56",
+        "CORE_AREA": "6 6 50 50",
+        "PLACE_DENSITY": 0.602,
+        "NUM_CORES": 2,
+        "ABC_AREA": 0,
+        "ROUTING_LAYER_ADJUSTMENT": 0.275
+      },
+      "reward": 160.589
+    }
+  ]
+}

@@ -236,7 +236,8 @@ def propose_next_candidate(
         ei = imp * normal_cdf(z) + sigma * normal_pdf(z)
         idx = int(np.argmax(ei))
         return decode_params(C[idx]), "gaussian_process_ei"
-    except Exception:
+    except Exception as exc:
+        print(f"[ai_optimizer] GP fit failed ({type(exc).__name__}: {exc}); falling back to RandomForest UCB.", flush=True)
         rf = RandomForestRegressor(n_estimators=100, random_state=42)
         rf.fit(Xs, y)
         preds = np.stack([t.predict(Cs) for t in rf.estimators_], axis=0)
@@ -264,8 +265,24 @@ def compute_feature_importance(history: List[Dict[str, Any]]) -> List[Dict[str, 
 
 
 def compute_pareto_frontier(history: List[Dict[str, Any]]) -> List[str]:
-    """Returns run_ids on the non-dominated frontier for (WNS ↑, Power ↓, Area ↓)."""
-    valid = [h for h in history if h.get("status") == "ok"]
+    """Returns run_ids on the non-dominated frontier strictly over FEASIBLE closed runs."""
+    valid = []
+    for h in history:
+        if h.get("status") != "ok":
+            continue
+        m = h.get("metrics") or {}
+        t = m.get("timing") or {}
+        r = m.get("routing") or {}
+        ant = m.get("antenna") or {}
+        wns_s = t.get("wns_setup_ns")
+        wns_h = t.get("wns_hold_ns")
+        drc = r.get("drt_violations")
+        fav = ant.get("final_antenna_violations")
+        if wns_s is None or wns_s < 0 or wns_h is None or wns_h < 0 or drc is None or drc > 0:
+            continue
+        if fav is not None and fav > 0:
+            continue
+        valid.append(h)
     frontier: List[str] = []
     for a in valid:
         at = a["metrics"].get("timing", {})
@@ -321,7 +338,9 @@ def run_orfs_flow(
     print(f"[ai_optimizer] Params: {json.dumps(params)}", flush=True)
 
     clean_cmd = ["make", f"DESIGN_CONFIG={config_mk}", "clean_all"]
-    subprocess.run(clean_cmd, cwd=orfs_flow_dir, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    clean_proc = subprocess.run(clean_cmd, cwd=orfs_flow_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if clean_proc.returncode != 0:
+        print(f"[ai_optimizer] WARN: clean_all returned {clean_proc.returncode} for {run_id}", flush=True)
 
     run_cmd = ["make", f"DESIGN_CONFIG={config_mk}"]
     with log_file.open("w", encoding="utf-8") as lf:
@@ -356,8 +375,12 @@ def run_orfs_flow(
     if odb_file.is_file() and sta_tcl.is_file():
         sta_env = env.copy()
         sta_env["ODB_FILE"] = str(odb_file)
-        sta_env["SDC_FILE"] = str(sdc_file) if sdc_file.is_file() else str(orfs_flow_dir / "designs" / "src" / design / "constraint.sdc")
+        if not sdc_file.is_file():
+            raise RuntimeError(f"Missing final routed SDC file for {run_id}: {sdc_file}")
+        sta_env["SDC_FILE"] = str(sdc_file)
         sta_env["SPEF_FILE"] = str(spef_file) if spef_file.is_file() else ""
+        if not spef_file.is_file():
+            print(f"[ai_optimizer] WARN: Missing SPEF file ({spef_file}); post-route STA will be flagged NO_SPEF.", flush=True)
         sta_env["OUT_DIR"] = str(sta_dir)
         # Collect the typical-corner liberty file (avoid overwriting with multiple corners)
         lib_dir = orfs_flow_dir / "platforms" / platform / "lib"
@@ -369,7 +392,18 @@ def run_orfs_flow(
         sta_env["LIB_FILES"] = " ".join(libs)
         sta_log = run_out / "sta_post_route.log"
         with sta_log.open("w", encoding="utf-8") as sf:
-            subprocess.run(["openroad", "-exit", str(sta_tcl)], env=sta_env, stdout=sf, stderr=subprocess.STDOUT)
+            sta_proc = subprocess.run(["openroad", "-exit", str(sta_tcl)], env=sta_env, stdout=sf, stderr=subprocess.STDOUT)
+        if sta_proc.returncode != 0:
+            tail = "\n".join(sta_log.read_text(encoding="utf-8", errors="replace").splitlines()[-20:])
+            return {
+                "run_id": run_id,
+                "status": "failed",
+                "elapsed_s": elapsed_s,
+                "params": params,
+                "error_tail": f"post_route_sta.tcl failed (rc={sta_proc.returncode}):\n{tail}",
+                "score": None,
+                "metrics": {},
+            }
 
     # Copy key ORFS reports/logs for preservation
     if save_artifacts:
@@ -505,7 +539,21 @@ def main() -> None:
         print("[ai_optimizer] FATAL: No successful EDA runs completed.", file=sys.stderr)
         sys.exit(1)
 
-    best = max(valid, key=lambda h: h["score"])
+    # Prefer timing-closed & DRC-clean runs first; never label violating runs as closed
+    def _is_closed(h: Dict[str, Any]) -> bool:
+        m = h.get("metrics") or {}
+        t = m.get("timing") or {}
+        r = m.get("routing") or {}
+        return (
+            t.get("wns_setup_ns") is not None and t["wns_setup_ns"] >= 0
+            and (t.get("tns_setup_ns") is None or t["tns_setup_ns"] >= 0)
+            and t.get("wns_hold_ns") is not None and t["wns_hold_ns"] >= 0
+            and r.get("drt_violations") == 0
+        )
+
+    closed_runs = [h for h in valid if _is_closed(h)]
+    best = max(closed_runs, key=lambda h: h["score"]) if closed_runs else max(valid, key=lambda h: h["score"])
+    best_is_closed = bool(closed_runs)
     pareto = compute_pareto_frontier(history)
     importance = compute_feature_importance(history)
 
@@ -516,6 +564,7 @@ def main() -> None:
         "sklearn_enabled": HAS_SKLEARN,
         "baseline_run_id": base["run_id"],
         "best_run_id": best["run_id"],
+        "best_timing_closed": best_is_closed,
         "pareto_run_ids": pareto,
         "feature_importance": importance,
         "total_runs": len(history),
@@ -536,9 +585,10 @@ def main() -> None:
         if dst_sta.exists():
             shutil.rmtree(dst_sta)
         shutil.copytree(best_sta, dst_sta)
-    best_grt = args.out_dir / best["run_id"] / "orfs_logs" / "5_1_grt.log"
-    if best_grt.is_file():
-        shutil.copy2(best_grt, args.out_dir / "best_5_1_grt.log")
+    for log_name in ["5_1_grt.log", "5_2_route.log", "6_report.log"]:
+        best_log = args.out_dir / best["run_id"] / "orfs_logs" / log_name
+        if best_log.is_file():
+            shutil.copy2(best_log, args.out_dir / f"best_{log_name}")
 
     print(f"\n[ai_optimizer] DONE! Baseline={base['run_id']} (score={base.get('score')}) | Best={best['run_id']} (score={best.get('score')})", flush=True)
     print(f"[ai_optimizer] Pareto frontier: {pareto}", flush=True)

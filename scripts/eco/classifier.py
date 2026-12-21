@@ -75,8 +75,60 @@ def extract_paths_from_opensta(report_text: str, max_paths: int = 20, pure_skew_
         net_delay = 0.0
         cell_delay = 0.0
 
+        seen_cells = set()
+        modern_full_re = re.compile(
+            rf"^\s*(\d+)\s+({float_re})\s+({float_re})\s+({float_re})\s+({float_re})\s+(\^|v)\s+(\S+)\s+\(([^)]+)\)\s*$"
+        )
+        modern_short_re = re.compile(
+            rf"^\s*({float_re})\s+({float_re})\s+({float_re})\s+(\^|v)\s+(\S+)\s+\(([^)]+)\)\s*$"
+        )
+        in_data = False
+        seen_launch = False
         for line in blk.splitlines():
-            # Match typical OpenSTA row containing "(net)" vs "(sky130_...)"
+            if "-------" in line:
+                in_data = (not seen_launch) and (not in_data)
+                continue
+            if "data arrival time" in line or "data required time" in line:
+                in_data = False
+                continue
+
+            mm = modern_full_re.match(line)
+            if mm:
+                fo = int(mm.group(1))
+                cap = float(mm.group(2))
+                slew = float(mm.group(3))
+                d_inc = max(0.0, float(mm.group(4)))
+                pin_name = mm.group(7).replace("\\", "")
+                cell_master = mm.group(8)
+                if in_data:
+                    fanouts.append(fo)
+                    caps.append(cap)
+                    slews.append(slew)
+                    is_seq = bool(re.search(r"__(?:df|dl)|dff|sdff|latch", cell_master, re.IGNORECASE))
+                    p_leaf = pin_name.split("/")[-1].upper() if "/" in pin_name else ""
+                    is_out = p_leaf in ("X", "Y", "Z", "ZN", "Q", "QN", "Q_N", "LO", "HI", "SUM", "COUT", "S", "CO")
+                    if cell_master.lower() == "in" and "clk" not in pin_name.lower():
+                        seen_launch = True
+                    elif is_seq and is_out:
+                        seen_launch = True
+                        cell_delay += d_inc
+                    elif seen_launch and cell_master.lower() != "out":
+                        if is_out:
+                            cell_delay += d_inc
+                        else:
+                            net_delay += d_inc
+                        if not is_seq and "/" in pin_name:
+                            seen_cells.add(pin_name.split("/")[0])
+                continue
+
+            ms = modern_short_re.match(line)
+            if ms:
+                if in_data and seen_launch:
+                    slews.append(float(ms.group(1)))
+                    net_delay += max(0.0, float(ms.group(2)))
+                continue
+
+            # Classic OpenSTA row fallback containing "(net)" vs "(<cell_master>)"
             m_net = re.search(rf"\s+(\d+)\s+({float_re})\s+({float_re})\s+({float_re})\s+({float_re}).*\(net\)", line)
             if m_net:
                 fanouts.append(int(m_net.group(1)))
@@ -84,12 +136,22 @@ def extract_paths_from_opensta(report_text: str, max_paths: int = 20, pure_skew_
                 slews.append(float(m_net.group(3)))
                 net_delay += max(0.0, float(m_net.group(4)))
                 continue
-            m_cell = re.search(rf"({float_re})\s+({float_re})\s+({float_re}).*\(sky130_", line)
+            m_cell = re.search(
+                rf"^\s*(\S+)/\S+\s+\((?!net\)|input|output)([^)]+)\)",
+                line,
+            )
             if m_cell:
-                slews.append(float(m_cell.group(1)))
-                cell_delay += max(0.0, float(m_cell.group(2)))
+                inst_name = m_cell.group(1)
+                cell_master = m_cell.group(2)
+                # Deduplicate input/output pins belonging to the same instance
+                if inst_name not in seen_cells and not re.search(r"__(?:df|dl)", cell_master, re.IGNORECASE):
+                    seen_cells.add(inst_name)
+            m_dly = re.search(rf"({float_re})\s+({float_re})\s+({float_re}).*\((?!net\))[^)]+\)", line)
+            if m_dly and not re.search(r"\((?:input|output)\b", line, re.IGNORECASE):
+                slews.append(float(m_dly.group(1)))
+                cell_delay += max(0.0, float(m_dly.group(2)))
 
-        stages = len(re.findall(r"\([^)]*sky130_[^)]*\)", blk))
+        stages = len(seen_cells)
         total_delay = net_delay + cell_delay
         wire_share = round(net_delay / total_delay, 4) if total_delay > 0 else 0.0
 

@@ -126,7 +126,12 @@ def parse_critical_paths(text: str, max_paths: int = 20) -> List[Dict[str, Any]]
         sl = re.search(rf"({FLOAT_RE})\s+slack\s+\((MET|VIOLATED)\)", blk, re.IGNORECASE)
         arr = re.search(rf"({FLOAT_RE})\s+data arrival time", blk, re.IGNORECASE)
         req = re.search(rf"({FLOAT_RE})\s+data required time", blk, re.IGNORECASE)
-        stages = len(re.findall(r"\([^)]*sky130_[^)]*\)", blk))
+        # Deduplicate input/output pin lines for the same instance across any PDK
+        unique_insts = {
+            m.group(1)
+            for m in re.finditer(r"^\s*(\S+)/\S+\s+\((?!net\)|input|output)[^)]+\)", blk, flags=re.MULTILINE)
+        }
+        stages = len(unique_insts)
         if not stages:
             stages = max(0, len(re.findall(r"\s+\^|\s+v\s", blk)) // 2)
         all_paths.append({
@@ -267,13 +272,18 @@ def parse_grt_congestion(log_text: str) -> Dict[str, Any]:
     }
 
 
-def parse_orfs_metrics_json(path: Path) -> Dict[str, Any]:
+def parse_orfs_metrics_json(path: Path, *, strict: bool = False) -> Dict[str, Any]:
     if not path.is_file():
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8", errors="replace"))
-    except json.JSONDecodeError:
-        return {}
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected JSON object in {path}")
+        return data
+    except (json.JSONDecodeError, ValueError) as exc:
+        if strict:
+            raise ValueError(f"Corrupted ORFS JSON report {path}: {exc}") from exc
+        return {"__parse_error__": f"Corrupted JSON in {path.name}: {exc}"}
 
 
 def parse_drt_log(log_text: str) -> Dict[str, Any]:
@@ -297,21 +307,54 @@ def parse_clock_skew(text: str) -> Optional[float]:
 
 
 def parse_yosys_stat(log_text: str) -> Dict[str, Optional[float]]:
+    """
+    Parses BOTH classic Yosys stat output (`Number of cells: N`) AND Yosys 0.68+
+    tabular `synth_stat.txt` format (`33  306.544  33  306.544 cells`).
+    Never invents missing values — returns None when absent.
+    """
     out: Dict[str, Optional[float]] = {
         "cell_count": None,
         "flip_flop_count": None,
         "chip_area_um2": None,
+        "io_count": None,
+        "net_count": None,
     }
     cells = first_int(r"Number of cells:\s*(\d+)", log_text)
+    if cells is None:
+        m_tab_cells = re.search(rf"^\s*(\d+)\s+(?:{FLOAT_RE}|-)\s+\d+\s+(?:{FLOAT_RE}|-)\s+cells\s*$", log_text, flags=re.MULTILINE)
+        if m_tab_cells:
+            cells = int(m_tab_cells.group(1))
     if cells is not None:
         out["cell_count"] = cells
+
     chip_area = first_float(rf"Chip area for module.*:\s*({FLOAT_RE})", log_text)
     if chip_area is not None:
         out["chip_area_um2"] = chip_area
-    ff_matches = re.findall(r"sky130_fd_sc_hd__df\w+\s+(\d+)", log_text)
-    if ff_matches:
-        out["flip_flop_count"] = sum(int(x) for x in ff_matches)
+
+    port_bits = first_int(r"^\s*(\d+)\s+(?:[\d.\-]+)\s+\d+\s+(?:[\d.\-]+)\s+port bits\s*$", log_text)
+    if port_bits is not None:
+        out["io_count"] = port_bits
+    wire_bits = first_int(r"^\s*(\d+)\s+(?:[\d.\-]+)\s+\d+\s+(?:[\d.\-]+)\s+wire bits\s*$", log_text)
+    if wire_bits is not None:
+        out["net_count"] = wire_bits
+
+    # Match both classic (`cell_name  count`) and Yosys 0.68 tabular (`count  area  count  area  cell_name`)
+    ff_after = re.findall(r"(?:sky130_fd_sc_\w+__df\w+|DFF\w*)\s+(\d+)", log_text, flags=re.IGNORECASE)
+    ff_before = re.findall(
+        rf"^\s*(\d+)\s+{FLOAT_RE}\s+\d+\s+{FLOAT_RE}\s+(?:sky130_fd_sc_\w+__df\w+|DFF\w*)\b",
+        log_text,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+    if ff_before:
+        out["flip_flop_count"] = sum(int(x) for x in ff_before)
+    elif ff_after:
+        out["flip_flop_count"] = sum(int(x) for x in ff_after)
     return out
+
+
+def parse_yosys_check(text: str) -> Optional[int]:
+    m = re.search(r"Found and reported\s+(\d+)\s+problems?", text, flags=re.IGNORECASE)
+    return int(m.group(1)) if m else None
 
 
 def parse_run(
@@ -323,10 +366,12 @@ def parse_run(
     run_id: str,
     params: Optional[Dict[str, Any]] = None,
     clock_period_ns: Optional[float] = None,
+    stage: str = "finish",
 ) -> Dict[str, Any]:
     metrics: Dict[str, Any] = {
         "design": design,
         "run_id": run_id,
+        "stage": stage,
         "params": params or {},
         "clock_period_ns": clock_period_ns,
         "timing": {},
@@ -349,27 +394,75 @@ def parse_run(
             meta = parse_orfs_metrics_json(json_file)
             if not meta:
                 continue
+            if "__parse_error__" in meta:
+                metrics["diagnostics"].append(f"ERROR: {meta['__parse_error__']}")
+                continue
             metrics["raw_sources"].append(str(json_file))
-            # Pull guaranteed ORFS keys if present
-            if "finish__design__instance__area" in meta:
-                metrics["area"]["design_area_um2"] = float(meta["finish__design__instance__area"])
-            if "finish__design__instance__utilization" in meta:
-                u = float(meta["finish__design__instance__utilization"])
-                metrics["area"]["utilization_pct"] = round(u * 100.0 if u <= 1.0 else u, 2)
-            if "finish__design__die__area" in meta:
-                metrics["area"]["die_area_um2"] = float(meta["finish__design__die__area"])
-            if "finish__design__core__area" in meta:
-                metrics["area"]["core_area_um2"] = float(meta["finish__design__core__area"])
-            if "finish__design__instance__count__stdcell" in meta:
-                metrics["synthesis"]["cell_count"] = int(meta["finish__design__instance__count__stdcell"])
+            # Stage-aware ORFS JSON metric extraction (never invents missing values!)
+            for pfx in ("synth", "floorplan", "placeopt", "detailedplace", "cts", "globalroute", "detailedroute", "finish"):
+                k_area = f"{pfx}__design__instance__area"
+                if k_area in meta and meta[k_area] is not None and float(meta[k_area]) > 0:
+                    metrics["area"]["design_area_um2"] = float(meta[k_area])
+                    if pfx == "synth" and metrics["synthesis"].get("chip_area_um2") is None:
+                        metrics["synthesis"]["chip_area_um2"] = float(meta[k_area])
+                k_util = f"{pfx}__design__instance__utilization"
+                if k_util in meta and meta[k_util] is not None and float(meta[k_util]) > 0:
+                    u = float(meta[k_util])
+                    # At synthesis before floorplan, ORFS reports 1.0 (no die exists) — skip!
+                    if pfx != "synth":
+                        metrics["area"]["utilization_pct"] = round(u * 100.0 if u <= 1.0 else u, 2)
+                k_die = f"{pfx}__design__die__area"
+                if k_die in meta and meta[k_die] is not None and float(meta[k_die]) > 0:
+                    metrics["area"]["die_area_um2"] = float(meta[k_die])
+                k_core = f"{pfx}__design__core__area"
+                if k_core in meta and meta[k_core] is not None and float(meta[k_core]) > 0:
+                    metrics["area"]["core_area_um2"] = float(meta[k_core])
+                k_cnt = f"{pfx}__design__instance__count__stdcell"
+                if k_cnt in meta and meta[k_cnt] is not None and int(meta[k_cnt]) > 0:
+                    metrics["synthesis"]["cell_count"] = int(meta[k_cnt])
+                k_io = f"{pfx}__design__io"
+                if k_io in meta and meta[k_io] is not None:
+                    metrics["synthesis"]["io_count"] = int(meta[k_io])
+                k_nets = f"{pfx}__design__nets"
+                if k_nets in meta and meta[k_nets] is not None:
+                    metrics["synthesis"]["net_count"] = int(meta[k_nets])
+                k_s_cnt = f"{pfx}__timing__drv__setup_violation_count"
+                if k_s_cnt in meta and meta[k_s_cnt] is not None:
+                    metrics["timing"]["setup_violation_count"] = int(meta[k_s_cnt])
+                k_h_cnt = f"{pfx}__timing__drv__hold_violation_count"
+                if k_h_cnt in meta and meta[k_h_cnt] is not None:
+                    metrics["timing"]["hold_violation_count"] = int(meta[k_h_cnt])
+                if pfx in ("placeopt", "cts", "globalroute", "finish"):
+                    k_ws = f"{pfx}__timing__setup__ws"
+                    k_ts = f"{pfx}__timing__setup__tns"
+                    k_wh = f"{pfx}__timing__hold__ws"
+                    k_th = f"{pfx}__timing__hold__tns"
+                    if k_ws in meta and meta[k_ws] is not None:
+                        metrics["timing"]["wns_setup_ns"] = float(meta[k_ws])
+                    if k_ts in meta and meta[k_ts] is not None:
+                        metrics["timing"]["tns_setup_ns"] = float(meta[k_ts])
+                    if k_wh in meta and meta[k_wh] is not None:
+                        metrics["timing"]["wns_hold_ns"] = float(meta[k_wh])
+                    if k_th in meta and meta[k_th] is not None:
+                        metrics["timing"]["tns_hold_ns"] = float(meta[k_th])
+                if pfx == "cts":
+                    if "cts__clock__skew__setup" in meta:
+                        metrics["timing"]["clock_skew_setup_ns"] = float(meta["cts__clock__skew__setup"])
+                    if "cts__clock__skew__hold" in meta:
+                        metrics["timing"]["clock_skew_hold_ns"] = float(meta["cts__clock__skew__hold"])
+                if pfx == "detailedplace" and "detailedplace__route__wirelength__estimated" in meta:
+                    metrics.setdefault("placement", {})["estimated_wl_um"] = float(meta["detailedplace__route__wirelength__estimated"])
+                if pfx == "detailedroute":
+                    if "detailedroute__route__drc_errors" in meta:
+                        metrics["routing"]["drt_violations"] = int(meta["detailedroute__route__drc_errors"])
+                    if "detailedroute__route__wirelength" in meta:
+                        metrics["routing"]["detailed_wirelength_um"] = float(meta["detailedroute__route__wirelength"])
+                    if "detailedroute__route__vias" in meta:
+                        metrics["routing"]["total_vias"] = int(meta["detailedroute__route__vias"])
             if "finish__timing__drv__setup_violation_count" in meta:
                 metrics["timing"]["setup_violation_count"] = int(meta["finish__timing__drv__setup_violation_count"])
             if "finish__timing__drv__hold_violation_count" in meta:
                 metrics["timing"]["hold_violation_count"] = int(meta["finish__timing__drv__hold_violation_count"])
-            if "cts__clock__skew__setup" in meta:
-                metrics["timing"]["clock_skew_setup_ns"] = float(meta["cts__clock__skew__setup"])
-            if "cts__clock__skew__hold" in meta:
-                metrics["timing"]["clock_skew_hold_ns"] = float(meta["cts__clock__skew__hold"])
 
         # Synthesis log (check ALL 1_*_yosys*.log, prefer the one that has "Number of cells:")
         for p in sorted(orfs_logs_dir.glob("1_*_yosys*.log")):
@@ -489,8 +582,26 @@ def parse_run(
                 1 for ln in dtxt.splitlines() if "VIOLATED" in ln.upper()
             )
 
-    # 3. ORFS report dir fallbacks
+    # 3. ORFS report dir fallbacks (incl. synth_stat.txt & synth_check.txt!)
     if orfs_reports_dir and orfs_reports_dir.is_dir():
+        synth_stat = orfs_reports_dir / "synth_stat.txt"
+        if synth_stat.is_file():
+            parsed_stat = parse_yosys_stat(read_text(synth_stat))
+            if parsed_stat.get("cell_count") is not None:
+                metrics["raw_sources"].append(str(synth_stat))
+                for k, v in parsed_stat.items():
+                    if v is not None and metrics["synthesis"].get(k) is None:
+                        metrics["synthesis"][k] = v
+                if metrics["area"].get("design_area_um2") is None and parsed_stat.get("chip_area_um2") is not None:
+                    metrics["area"]["design_area_um2"] = parsed_stat["chip_area_um2"]
+
+        synth_chk = orfs_reports_dir / "synth_check.txt"
+        if synth_chk.is_file():
+            probs = parse_yosys_check(read_text(synth_chk))
+            if probs is not None:
+                metrics["raw_sources"].append(str(synth_chk))
+                metrics["synthesis"]["check_problems"] = probs
+
         finish_rpt = orfs_reports_dir / "6_finish.rpt"
         if finish_rpt.is_file():
             ftxt = read_text(finish_rpt)
@@ -544,10 +655,69 @@ def parse_run(
         metrics["diagnostics"].append(
             f"Detailed routing reports {drc} DRC violations. Review congestion hotspots and relax placement density."
         )
-    if wns_s is not None and wns_s >= 0 and (wns_h is None or wns_h >= 0) and (drc is None or drc == 0):
+    # Parse optional extraction mode & report error flags from v4.0 STA summary
+    if sta_dir and sta_dir.is_dir():
+        sta_sum = sta_dir / "sta_summary.rpt"
+        if sta_sum.is_file():
+            stxt = read_text(sta_sum)
+            m_ext = re.search(r"===\s*EXTRACTION_MODE\s*===\s*\n\s*(\S+)", stxt)
+            if m_ext:
+                metrics["timing"]["extraction_mode"] = m_ext.group(1)
+            m_aper = re.search(rf"===\s*ACTUAL_CLOCK_PERIOD_NS\s*===\s*\n\s*({FLOAT_RE})", stxt)
+            if m_aper:
+                actual_p = float(m_aper.group(1))
+                metrics["timing"]["actual_clock_period_ns"] = actual_p
+                if clock_period_ns is not None and abs(actual_p - clock_period_ns) > 1e-3:
+                    metrics["diagnostics"].append(
+                        f"ERROR: CLOCK PERIOD MISMATCH — requested {clock_period_ns} ns, SDC actually constrained {actual_p} ns! Fmax recomputed from actual SDC period."
+                    )
+                    eff_p = actual_p - (wns_s or 0.0)
+                    if eff_p > 0 and wns_s is not None:
+                        metrics["timing"]["effective_period_ns"] = round(eff_p, 4)
+                        metrics["timing"]["achieved_fmax_mhz"] = round(1000.0 / eff_p, 2)
+            m_uncon = re.search(r"===\s*UNCONSTRAINED_ENDPOINTS\s*===\s*\n\s*(\d+)", stxt)
+            if m_uncon:
+                metrics["timing"]["unconstrained_endpoint_count"] = int(m_uncon.group(1))
+            m_rep_err = re.search(r"===\s*REPORT_ERRORS\s*===\s*\n(.*)", stxt, flags=re.DOTALL)
+            if m_rep_err:
+                for el in m_rep_err.group(1).splitlines():
+                    el = el.strip()
+                    if el and not el.startswith("==="):
+                        metrics["diagnostics"].append(f"STA REPORT ERROR: {el}")
+
+    # Note: only emit INCOMPLETE CHECKS for final-stage runs! Intermediate stages
+    # genuinely do not produce downstream routing/power/post-route timing reports.
+    if stage != "finish":
         metrics["diagnostics"].append(
-            "Timing and detailed routing checks are clean at the evaluated corner (0 DRC violations)."
+            f"Stage '{stage}' completed. Downstream metrics not yet generated at this stage are N/A (not fabricated)."
         )
+    else:
+        missing_checks: List[str] = []
+        if wns_s is None:
+            missing_checks.append("wns_setup_ns")
+        if tns_s is None:
+            missing_checks.append("tns_setup_ns")
+        if wns_h is None:
+            missing_checks.append("wns_hold_ns")
+        if metrics["timing"].get("tns_hold_ns") is None:
+            missing_checks.append("tns_hold_ns")
+        if drc is None:
+            missing_checks.append("drt_violations")
+
+        if missing_checks:
+            metrics["diagnostics"].append(
+                f"INCOMPLETE CHECKS: missing required metrics ({', '.join(missing_checks)}). Cannot declare timing closure or clean DRC."
+            )
+        elif (
+            wns_s >= 0
+            and tns_s >= 0
+            and wns_h >= 0
+            and metrics["timing"]["tns_hold_ns"] >= 0
+            and drc == 0
+        ):
+            metrics["diagnostics"].append(
+                "Timing (setup/hold WNS>=0, TNS=0) and detailed routing (0 DRC) are clean at the evaluated corner."
+            )
 
     return metrics
 
