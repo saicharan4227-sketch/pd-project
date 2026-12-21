@@ -1,0 +1,75 @@
+{
+  "top_module": "up_counter8",
+  "platform": "sky130hd",
+  "stage": "finish",
+  "overall_passed": true,
+  "pass_count": 8,
+  "fail_count": 0,
+  "checks": [
+    {
+      "check": "Yosys Structural Check",
+      "status": "PASS",
+      "detail": "0 problem(s)"
+    },
+    {
+      "check": "Setup Timing (WNS>=0, TNS=0)",
+      "status": "PASS",
+      "detail": "value=8.106761713602642"
+    },
+    {
+      "check": "Hold Timing (WNS>=0, TNS=0)",
+      "status": "PASS",
+      "detail": "value=0.3691462795481703"
+    },
+    {
+      "check": "Unconstrained Endpoints",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "Electrical DRV (slew/cap/fanout)",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "OpenROAD DRT DRC",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "Antenna Check",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "KLayout GDSII Integrity",
+      "status": "PASS",
+      "detail": "top=up_counter8 bbox=0.00,0.00,56.00,56.00 cells=28 layers=38"
+    },
+    {
+      "check": "Yosys RTL\u2194Synth Equivalence",
+      "status": "UNAVAILABLE",
+      "detail": "Requires sky130 behavioral Verilog cell models (/opt/pdk_models/)"
+    },
+    {
+      "check": "Icarus Verilog Simulation",
+      "status": "NOT RUN",
+      "detail": "iverilog ready (supply a *_tb.v testbench to simulate)"
+    },
+    {
+      "check": "Magic Physical DRC",
+      "status": "NOT RUN",
+      "detail": "magic ready (requires sky130A.tech PDK rule deck)"
+    },
+    {
+      "check": "Netgen / KLayout LVS",
+      "status": "UNAVAILABLE",
+      "detail": "VLSI netgen-lvs (not Ubuntu meshgen) not bundled in local runtime"
+    },
+    {
+      "check": "Commercial Foundry Signoff",
+      "status": "UNSUPPORTED",
+      "detail": "Open-source pre-silicon flow (not foundry-certified Calibre/PrimeTime/Tempus)"
+    }
+  ]
+}

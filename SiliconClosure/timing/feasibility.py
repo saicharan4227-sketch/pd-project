@@ -43,6 +43,7 @@ def _get(d: Dict[str, Any], *keys: str) -> Any:
 @dataclass
 class EvaluationPolicy:
     max_die_area_growth_pct: float = DEFAULT_MAX_AREA_GROWTH_PCT
+    max_stdcell_area_growth_pct: Optional[float] = DEFAULT_MAX_AREA_GROWTH_PCT
     max_power_growth_pct: Optional[float] = None
     fixed_footprint: bool = False
     require_spef: bool = False
@@ -130,8 +131,11 @@ def evaluate_candidate(
     if hv_ep is not None and hv_ep > 0:
         closure_blockers.append(f"hold_violating_endpoints={hv_ep}")
 
-    # Baseline policy checks (area growth / fixed footprint / power / regression)
+    # Baseline policy checks (die area, std-cell area, fixed footprint, power, regression)
     timing_improved = False
+    die_area_growth_pct: Optional[float] = None
+    stdcell_area_growth_pct: Optional[float] = None
+    power_growth_pct: Optional[float] = None
     if baseline is not None:
         b_wns_s = _get(baseline, "timing", "wns_setup_ns")
         b_wns_h = _get(baseline, "timing", "wns_hold_ns")
@@ -145,21 +149,30 @@ def evaluate_candidate(
         b_die = _get(baseline, "area", "die_area_um2")
         c_die = _get(metrics, "area", "die_area_um2")
         if b_die and c_die and b_die > 0:
-            growth_pct = ((c_die - b_die) / b_die) * 100.0
+            die_area_growth_pct = round(((c_die - b_die) / b_die) * 100.0, 3)
             if pol.fixed_footprint and abs(c_die - b_die) > 1e-3:
                 violations.append(f"fixed_footprint_violated ({c_die:.2f} vs {b_die:.2f} um2)")
-            elif growth_pct > pol.max_die_area_growth_pct:
+            elif die_area_growth_pct > pol.max_die_area_growth_pct:
                 warnings.append(
-                    f"die_area_growth=+{growth_pct:.2f}% exceeds {pol.max_die_area_growth_pct:.2f}% policy"
+                    f"die_area_growth=+{die_area_growth_pct:.2f}% exceeds {pol.max_die_area_growth_pct:.2f}% policy"
                 )
 
-        if pol.max_power_growth_pct is not None:
-            b_pwr = _get(baseline, "power", "total_power_w")
-            c_pwr = _get(metrics, "power", "total_power_w")
-            if b_pwr and c_pwr and b_pwr > 0:
-                p_pct = ((c_pwr - b_pwr) / b_pwr) * 100.0
-                if p_pct > pol.max_power_growth_pct:
-                    violations.append(f"power_budget_exceeded (+{p_pct:.2f}% > {pol.max_power_growth_pct:.2f}%)")
+        # Independent standard-cell area growth policy (critical when die area is fixed!)
+        b_std = _get(baseline, "area", "design_area_um2")
+        c_std = _get(metrics, "area", "design_area_um2")
+        if b_std and c_std and b_std > 0:
+            stdcell_area_growth_pct = round(((c_std - b_std) / b_std) * 100.0, 3)
+            if pol.max_stdcell_area_growth_pct is not None and stdcell_area_growth_pct > pol.max_stdcell_area_growth_pct:
+                violations.append(
+                    f"stdcell_area_growth=+{stdcell_area_growth_pct:.2f}% exceeds {pol.max_stdcell_area_growth_pct:.2f}% policy"
+                )
+
+        b_pwr = _get(baseline, "power", "total_power_w")
+        c_pwr = _get(metrics, "power", "total_power_w")
+        if b_pwr and c_pwr and b_pwr > 0:
+            power_growth_pct = round(((c_pwr - b_pwr) / b_pwr) * 100.0, 3)
+            if pol.max_power_growth_pct is not None and power_growth_pct > pol.max_power_growth_pct:
+                violations.append(f"power_budget_exceeded (+{power_growth_pct:.2f}% > {pol.max_power_growth_pct:.2f}%)")
 
     # Optional verification checks
     if pol.require_spef and extraction_mode != "POST_ROUTE_SPEF":
@@ -201,4 +214,7 @@ def evaluate_candidate(
         "closure_blockers": closure_blockers,
         "verification_blockers": verification_blockers,
         "warnings": warnings,
+        "die_area_growth_pct": die_area_growth_pct,
+        "stdcell_area_growth_pct": stdcell_area_growth_pct,
+        "power_growth_pct": power_growth_pct,
     }

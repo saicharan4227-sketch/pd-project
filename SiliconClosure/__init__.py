@@ -1,15 +1,6 @@
-# SPDX-License-Identifier: MIT
-"""
-SiliconClosure Studio 5.0 — Engineering Edition
-AI-Assisted Physical Design and Timing Closure Workstation.
-
-Author: Saicharan
-License: MIT
-Note: Open-source pre-silicon physical design workflow; not foundry-qualified
-commercial signoff.
-"""
+"""SiliconClosure Studio — AI-Assisted Physical Design and Timing Closure (v6.0)."""
 
 __app_name__ = "SiliconClosure Studio"
-__version__ = "5.0.0"
-__version_label__ = "5.0.0 Engineering Edition"
+__version__ = "6.0.0"
+__version_label__ = "6.0.0 Engineering Edition"
 __author__ = "Saicharan"

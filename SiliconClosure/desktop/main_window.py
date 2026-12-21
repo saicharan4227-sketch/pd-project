@@ -157,6 +157,8 @@ class _OptWorker(QThread):
         iterations: int,
         objective: str,
         max_area_growth: float,
+        max_stdcell_area_growth: float,
+        max_power_growth: Optional[float],
         fixed_footprint: bool,
         pause_event: threading.Event,
         cancel_flag: threading.Event,
@@ -170,6 +172,8 @@ class _OptWorker(QThread):
         self.iterations = iterations
         self.objective = objective
         self.max_area_growth = max_area_growth
+        self.max_stdcell_area_growth = max_stdcell_area_growth
+        self.max_power_growth = max_power_growth
         self.fixed_footprint = fixed_footprint
         self.pause_event = pause_event
         self.cancel_flag = cancel_flag
@@ -191,6 +195,8 @@ class _OptWorker(QThread):
             iterations=self.iterations,
             objective=self.objective,
             max_area_growth_pct=self.max_area_growth,
+            max_stdcell_area_growth_pct=self.max_stdcell_area_growth,
+            max_power_growth_pct=self.max_power_growth,
             fixed_footprint=self.fixed_footprint,
             pause_event=self.pause_event,
             cancel_flag=self.cancel_flag,
@@ -219,14 +225,15 @@ class _VerifyWorker(QThread):
 class _GdsRenderWorker(QThread):
     done = Signal(bool, str)
 
-    def __init__(self, runtime: RuntimeManager, gds_path: Path, out_png: Path, parent=None) -> None:
+    def __init__(self, runtime: RuntimeManager, gds_path: Path, out_png: Path, platform: str = "sky130hd", parent=None) -> None:
         super().__init__(parent)
         self.runtime = runtime
         self.gds_path = gds_path
         self.out_png = out_png
+        self.platform = platform
 
     def run(self) -> None:
-        ok, msg = render_gds_preview_png(self.runtime, self.gds_path, self.out_png)
+        ok, msg = render_gds_preview_png(self.runtime, self.gds_path, self.out_png, platform=self.platform)
         self.done.emit(ok, msg)
 
 
@@ -443,7 +450,8 @@ class SiliconClosureMainWindow(QMainWindow):
         ctrl.addWidget(QLabel("Trials:"))
         self.opt_iters = QSpinBox(); self.opt_iters.setRange(2, 10); self.opt_iters.setValue(min(4, self.settings_mgr.settings.opt_max_iterations))
         ctrl.addWidget(self.opt_iters)
-        ctrl.addWidget(QLabel("Max Area +%:")); self.opt_area_lim = QDoubleSpinBox(); self.opt_area_lim.setRange(0.0, 100.0); self.opt_area_lim.setValue(self.settings_mgr.settings.max_die_area_growth_pct)
+        ctrl.addWidget(QLabel("Max Std Area +%:")); self.opt_area_lim = QDoubleSpinBox(); self.opt_area_lim.setRange(0.0, 100.0); self.opt_area_lim.setValue(self.settings_mgr.settings.max_stdcell_area_growth_pct)
+        self.opt_area_lim.setToolTip("Max allowed standard-cell area growth vs baseline (separate from die area).")
         ctrl.addWidget(self.opt_area_lim)
         self.opt_fixed_fp = QCheckBox("Fixed Footprint")
         ctrl.addWidget(self.opt_fixed_fp)
@@ -463,8 +471,8 @@ class SiliconClosureMainWindow(QMainWindow):
         self.lbl_opt_status = QLabel("Idle — select a project and click Start Optimization (executes real Docker/ORFS candidates).")
         ol.addWidget(self.lbl_opt_status)
         o_split = QSplitter(Qt.Orientation.Horizontal)
-        self.tbl_opt = QTableWidget(0, 8)
-        self.tbl_opt.setHorizontalHeaderLabels(["Trial", "Strategy", "Status", "Closed?", "WNS_s (ns)", "Std Area (µm²)", "Power (mW)*", "DRC"])
+        self.tbl_opt = QTableWidget(0, 9)
+        self.tbl_opt.setHorizontalHeaderLabels(["Trial", "Strategy", "Status", "Closed?", "WNS_s (ns)", "Std Area (µm²)", "Power (mW)*", "DRC", "Rejection Reason"])
         self.tbl_opt.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         o_split.addWidget(self.tbl_opt)
         self.opt_chart = MplChartWidget(width=4.6, height=2.6, parent=self)
@@ -732,6 +740,8 @@ class SiliconClosureMainWindow(QMainWindow):
         s = self.settings_mgr.settings
         pol = EvaluationPolicy(
             max_die_area_growth_pct=float(s.max_die_area_growth_pct),
+            max_stdcell_area_growth_pct=float(s.max_stdcell_area_growth_pct),
+            max_power_growth_pct=float(s.max_power_growth_pct),
             require_spef=bool(s.require_spef),
             require_zero_unconstrained=bool(s.require_zero_unconstrained),
         )
@@ -788,7 +798,10 @@ class SiliconClosureMainWindow(QMainWindow):
         self._opt_worker = _OptWorker(
             runtime=self.runtime, store=self.store, project=self.active_project,
             base_params=base_params, iterations=int(self.opt_iters.value()),
-            objective=self.opt_obj.currentText(), max_area_growth=float(self.opt_area_lim.value()),
+            objective=self.opt_obj.currentText(),
+            max_area_growth=float(self.settings_mgr.settings.max_die_area_growth_pct),
+            max_stdcell_area_growth=float(self.opt_area_lim.value()),
+            max_power_growth=float(self.settings_mgr.settings.max_power_growth_pct),
             fixed_footprint=bool(self.opt_fixed_fp.isChecked()),
             pause_event=self._opt_pause, cancel_flag=self._opt_cancel, parent=self,
         )
@@ -815,10 +828,11 @@ class SiliconClosureMainWindow(QMainWindow):
         pwr_mw = f"{p['total_power_w']*1e3:.3f}" if p.get("total_power_w") is not None else "N/A"
         row = self.tbl_opt.rowCount()
         self.tbl_opt.insertRow(row)
+        reasons = "; ".join(r.get("rejection_reasons") or []) or "—"
         for ci, v in enumerate([
             r.get("trial_index"), r.get("strategy"), r.get("status"),
             f.get("timing_closed"), self._fmt_na(t.get("wns_setup_ns")),
-            self._fmt_na(a.get("design_area_um2")), pwr_mw, self._fmt_na(rt.get("drt_violations")),
+            self._fmt_na(a.get("design_area_um2")), pwr_mw, self._fmt_na(rt.get("drt_violations")), reasons,
         ]):
             self.tbl_opt.setItem(row, ci, QTableWidgetItem(str(v)))
         all_runs = (self._last_opt_result or {}).get("runs", []) + [r]
@@ -889,12 +903,26 @@ class SiliconClosureMainWindow(QMainWindow):
             return
         kl_exe = self.settings_mgr.settings.klayout_path or shutil.which("klayout_app") or shutil.which("klayout")
         if kl_exe and Path(kl_exe).is_file():
-            os.startfile(f'"{kl_exe}"') if os.name == "nt" else None
+            import subprocess
+            subprocess.Popen([str(kl_exe), str(gds)])
+            return
+        if self._gds_worker and self._gds_worker.isRunning():
+            QMessageBox.information(self, "Render In Progress", "KLayout GDS render is already running.")
             return
         out_png = gds.parent / "klayout_render.png"
-        self._log("KLAYOUT", f"Rendering {gds.name} via KLayout Python in Docker...")
-        self._gds_worker = _GdsRenderWorker(self.runtime, gds, out_png, self)
-        self._gds_worker.done.connect(lambda ok, msg: (self.layout_viewer.load_image(Path(msg)) if ok else QMessageBox.warning(self, "KLayout Render Failed", msg)))
+        plat = str((self.active_project or {}).get("platform") or "sky130hd")
+        self.progress.setRange(0, 0)
+        self._log("KLAYOUT", f"Rendering {gds} via KLayout Python in Docker (platform={plat})...")
+        self._gds_worker = _GdsRenderWorker(self.runtime, gds, out_png, platform=plat, parent=self)
+        def _on_gds_done(ok: bool, msg: str) -> None:
+            self.progress.setRange(0, 100); self.progress.setValue(100 if ok else 0)
+            if ok:
+                self.layout_viewer.load_image(Path(msg), caption=f"KLayout GDSII ({plat}) — {gds.name}")
+                self._log("KLAYOUT", f"Rendered genuine GDSII preview: {msg}")
+            else:
+                self._log("ERROR", f"KLayout GDS render failed: {msg}")
+                QMessageBox.warning(self, "KLayout Render Failed", msg)
+        self._gds_worker.done.connect(_on_gds_done)
         self._gds_worker.start()
 
     def _tool_openroad_gui(self) -> None:
@@ -908,11 +936,13 @@ class SiliconClosureMainWindow(QMainWindow):
 
     def _tool_sim_check(self) -> None:
         iv = shutil.which("iverilog") or self.settings_mgr.settings.iverilog_path
-        msg = (
-            f"Icarus Verilog detected: {iv}" if iv else
-            "Icarus Verilog (iverilog) is NOT installed locally.\n"
-            "To enable local RTL testbench simulation, run:\n  winget install IcarusVerilog.IcarusVerilog"
-        )
+        c_iv = bool(self._last_health_dict.get("iverilog_available"))
+        if iv:
+            msg = f"Host Icarus Verilog detected: {iv}"
+        elif c_iv:
+            msg = "Icarus Verilog detected inside Docker EDA runtime (ready for simulation)."
+        else:
+            msg = "Icarus Verilog (iverilog) is NOT installed locally or in the Docker image.\nTo enable RTL simulation:\n  winget install IcarusVerilog.IcarusVerilog"
         ToolInfoDialog("Verilog Simulation Tool", msg, self).exec()
 
     def _tool_waveform(self) -> None:
@@ -970,6 +1000,7 @@ class SiliconClosureMainWindow(QMainWindow):
 
     def _open_file_safe(self, rel: str) -> None:
         if not self.active_run_dir:
+            QMessageBox.information(self, "No Active Run", "Select a project run first.")
             return
         f = self.active_run_dir / rel
         if f.is_file() and os.name == "nt":
@@ -1042,8 +1073,19 @@ class SiliconClosureMainWindow(QMainWindow):
         r = m.get("routing") or {}
         c = m.get("congestion") or {}
         s = m.get("synthesis") or {}
+        s_cfg = self.settings_mgr.settings
         fe = (
-            evaluate_candidate(m, baseline=self.active_baseline, policy=EvaluationPolicy(require_tns_and_endpoints=False))
+            evaluate_candidate(
+                m,
+                baseline=self.active_baseline,
+                policy=EvaluationPolicy(
+                    max_die_area_growth_pct=float(s_cfg.max_die_area_growth_pct),
+                    max_stdcell_area_growth_pct=float(s_cfg.max_stdcell_area_growth_pct),
+                    require_spef=bool(s_cfg.require_spef),
+                    require_zero_unconstrained=bool(s_cfg.require_zero_unconstrained),
+                    require_tns_and_endpoints=True,
+                ),
+            )
             if stage == "finish"
             else (m.get("feasibility") or {"execution_completed": True, "stage_completed": True, "physically_feasible": False, "timing_closed": False, "verification_completed": False, "warnings": []})
         )
@@ -1052,7 +1094,7 @@ class SiliconClosureMainWindow(QMainWindow):
             f"{tag}{m.get('design')} ({m.get('run_id')} | stage={stage}) | "
             f"Setup WNS: {self._fmt_na(t.get('wns_setup_ns'), ' ns')} | "
             f"Hold WNS: {self._fmt_na(t.get('wns_hold_ns'), ' ns')} | "
-            f"Fmax*: {self._fmt_na(t.get('achieved_fmax_mhz'), ' MHz')} | "
+            f"Est. Fmax*: {self._fmt_na(t.get('achieved_fmax_mhz'), ' MHz')} | "
             f"Mode: {self._fmt_na(t.get('extraction_mode'))} | {status_str}"
         )
 
@@ -1089,15 +1131,17 @@ class SiliconClosureMainWindow(QMainWindow):
             self.tbl_paths.selectRow(0)
         # Slack histogram from parsed endpoints (or paths)
         eps = [float(e["slack_ns"]) for e in (m.get("setup_endpoints") or []) if e.get("slack_ns") is not None]
+        scope_note = f"n={len(eps)} endpoints"
         if not eps:
             eps = [float(p_.slack_ns) for p_ in self.active_paths if p_.slack_ns is not None]
-        self.timing_chart.plot_slack_histogram(eps, title=f"Setup Slack Histogram ({stage})", dark=self.dark_theme)
+            scope_note = f"n={len(eps)} parsed paths"
+        self.timing_chart.plot_slack_histogram(eps, title=f"Setup Slack Histogram ({stage})", dark=self.dark_theme, scope_note=scope_note)
 
-        # Congestion & chart
+        # Congestion & chart (honest Max Avg Layer Usage label!)
         layers = c.get("layers") or []
         self.lbl_cong.setText(
             f"{tag}Stage: {stage} | Overflow: {self._fmt_na(c.get('total_overflow'))} | "
-            f"Peak: {self._fmt_na(c.get('max_layer_usage_pct'), '%')} | GWL: {self._fmt_na(c.get('global_wirelength_um'), ' µm')} | "
+            f"Max Avg Layer Usage: {self._fmt_na(c.get('max_layer_usage_pct'), '%')} | GWL: {self._fmt_na(c.get('global_wirelength_um'), ' µm')} | "
             f"DWL: {self._fmt_na(r.get('detailed_wirelength_um'), ' µm')} | Vias: {self._fmt_na(r.get('total_vias'))} | DRC: {self._fmt_na(r.get('drt_violations'))}"
         )
         self.tbl_cong.setRowCount(0)
@@ -1109,6 +1153,8 @@ class SiliconClosureMainWindow(QMainWindow):
 
         # PPA & Feasibility
         self.tbl_metrics.setRowCount(0)
+        pwr_val = p.get("total_power_w")
+        pwr_disp = f"{pwr_val:.4e} W ({pwr_val*1e3:.4f} mW / {pwr_val*1e6:.2f} µW)" if isinstance(pwr_val, (int, float)) else "N/A"
         kv = [
             ("Stage", stage, "Independent stage run"),
             ("Stage Completed", str(fe.get("stage_completed", fe.get("execution_completed", False))), "Stage-specific validation"),
@@ -1120,9 +1166,9 @@ class SiliconClosureMainWindow(QMainWindow):
             ("Core Area (µm²)", self._fmt_na(a.get("core_area_um2")), "ROWS / Core bbox"),
             ("Std-Cell Area (µm²)", self._fmt_na(a.get("design_area_um2") if a.get("design_area_um2") is not None else s.get("chip_area_um2")), "Excludes fill/decap/tap"),
             ("Utilization (%)", self._fmt_na(a.get("utilization_pct")), "Std-Cell / Core"),
-            ("Est. Total Power (W)*", self._fmt_na(p.get("total_power_w")), "Vectorless OpenSTA estimate"),
+            ("Est. Total Power*", pwr_disp, "Vectorless OpenSTA estimate"),
             ("Unconstrained EP", self._fmt_na(t.get("unconstrained_endpoint_count")), "check_setup -verbose"),
-            ("Signoff Qualification", "UNAVAILABLE", "Open-source pre-silicon flow"),
+            ("Signoff Qualification", "UNSUPPORTED", "Open-source pre-silicon flow"),
         ]
         for i, (k, v, d) in enumerate(kv):
             self.tbl_metrics.insertRow(i)
@@ -1141,7 +1187,8 @@ class SiliconClosureMainWindow(QMainWindow):
             self.tbl_ver.setItem(i, 1, st)
             self.tbl_ver.setItem(i, 2, QTableWidgetItem(self._fmt_na(ch["value"])))
 
-        self.rec_text.setPlainText("\n".join(f"• {d}" for d in (m.get("diagnostics") or [])) or "No diagnostics recorded.")
+        diags = [str(d) for d in (m.get("diagnostics") or []) if "REPORT ERROR: NONE" not in str(d).upper()]
+        self.rec_text.setPlainText("\n".join(f"• {d}" for d in diags) or "No diagnostics recorded.")
 
     def _on_path_selected(self) -> None:
         sel = self.tbl_paths.selectionModel().selectedRows()
@@ -1168,6 +1215,7 @@ class SiliconClosureMainWindow(QMainWindow):
 
     def _import_commercial_report(self) -> None:
         if not self.active_metrics:
+            QMessageBox.information(self, "No Active Run", "Open or execute a run first before correlating a commercial report.")
             return
         fp, _ = QFileDialog.getOpenFileName(self, "Import Commercial Report", "", "Reports (*.json *.rpt *.txt)")
         if not fp:

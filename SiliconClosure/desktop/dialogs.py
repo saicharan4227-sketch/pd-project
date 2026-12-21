@@ -65,7 +65,7 @@ class MplChartWidget(FigureCanvas):
         self.ax.xaxis.label.set_color(fg)
         self.ax.yaxis.label.set_color(fg)
 
-    def plot_slack_histogram(self, slacks: List[float], title: str = "Setup Endpoint Slack Histogram", dark: bool = True) -> None:
+    def plot_slack_histogram(self, slacks: List[float], title: str = "Setup Slack Histogram", dark: bool = True, scope_note: str = "") -> None:
         self.ax.clear()
         self.setStyleDark(dark)
         if not slacks:
@@ -73,13 +73,13 @@ class MplChartWidget(FigureCanvas):
             self.ax.set_title(title, fontsize=9)
             self.draw_idle()
             return
-        colors = ["#3fb950" if s >= 0 else "#f85149" for s in slacks]
         bins = min(15, max(5, len(slacks) // 2))
         self.ax.hist(slacks, bins=bins, color="#58a6ff", edgecolor="#0d1117", alpha=0.85)
         self.ax.axvline(0.0, color="#f85149", linestyle="--", linewidth=1.2, label="0 ns")
-        self.ax.set_title(title, fontsize=9)
+        full_title = f"{title} ({scope_note})" if scope_note else f"{title} (n={len(slacks)})"
+        self.ax.set_title(full_title, fontsize=8.5)
         self.ax.set_xlabel("Slack (ns)", fontsize=8)
-        self.ax.set_ylabel("Endpoints", fontsize=8)
+        self.ax.set_ylabel("Count", fontsize=8)
         self.fig.tight_layout()
         self.draw_idle()
 
@@ -96,7 +96,7 @@ class MplChartWidget(FigureCanvas):
         cols = ["#f85149" if v > 80 else ("#d29922" if v > 60 else "#3fb950") for v in vals]
         self.ax.barh(names, vals, color=cols)
         self.ax.set_xlim(0, max(100.0, max(vals) * 1.15))
-        self.ax.set_title("CUGR Metal Layer Usage (%)", fontsize=9)
+        self.ax.set_title("CUGR Average Metal Layer Usage (%) — not peak GCell", fontsize=8.5)
         self.ax.set_xlabel("Usage (%)", fontsize=8)
         self.fig.tight_layout()
         self.draw_idle()
@@ -135,8 +135,8 @@ class SettingsDialog(QDialog):
     def __init__(self, mgr: SettingsManager, parent=None) -> None:
         super().__init__(parent)
         self.mgr = mgr
-        self.setWindowTitle("SiliconClosure Studio 5.0 — Settings & Preferences")
-        self.resize(620, 520)
+        self.setWindowTitle("SiliconClosure Studio 6.0 — Settings & Preferences")
+        self.resize(650, 560)
         s = mgr.settings
 
         layout = QVBoxLayout(self)
@@ -152,15 +152,17 @@ class SettingsDialog(QDialog):
         self.spn_scale = QSpinBox(); self.spn_scale.setRange(75, 200); self.spn_scale.setValue(s.display_scaling_pct); self.spn_scale.setSuffix(" %")
         self.cmb_mode = QComboBox(); self.cmb_mode.addItems(["beginner", "advanced"]); self.cmb_mode.setCurrentText(s.operating_mode)
         self.inp_proj_dir = QLineEdit(s.project_storage_dir)
+        btn_proj_dir = QPushButton("Browse..."); btn_proj_dir.clicked.connect(lambda: self._browse_dir(self.inp_proj_dir))
         self.inp_exp_dir = QLineEdit(s.report_export_dir)
+        btn_exp_dir = QPushButton("Browse..."); btn_exp_dir.clicked.connect(lambda: self._browse_dir(self.inp_exp_dir))
         self.chk_backup = QCheckBox("Enable automatic project backups"); self.chk_backup.setChecked(s.auto_backup)
         self.spn_log_ret = QSpinBox(); self.spn_log_ret.setRange(1, 365); self.spn_log_ret.setValue(s.log_retention_days); self.spn_log_ret.setSuffix(" days")
         f_gen.addRow("Theme:", self.cmb_theme)
         f_gen.addRow("Font Size (pt):", self.spn_font)
         f_gen.addRow("Display Scaling:", self.spn_scale)
         f_gen.addRow("Operating Mode:", self.cmb_mode)
-        f_gen.addRow("Project Directory:", self.inp_proj_dir)
-        f_gen.addRow("Report Export Directory:", self.inp_exp_dir)
+        f_gen.addRow("Project Directory:", self._pair(self.inp_proj_dir, btn_proj_dir))
+        f_gen.addRow("Report Export Directory:", self._pair(self.inp_exp_dir, btn_exp_dir))
         f_gen.addRow("", self.chk_backup)
         f_gen.addRow("Log Retention:", self.spn_log_ret)
         tabs.addTab(t_gen, "General & UI")
@@ -168,6 +170,7 @@ class SettingsDialog(QDialog):
         # Compute & Runtime
         t_rt = QWidget()
         f_rt = QFormLayout(t_rt)
+        self.cmb_backend = QComboBox(); self.cmb_backend.addItems(["auto", "native", "wsl2", "docker"]); self.cmb_backend.setCurrentText(s.preferred_backend)
         self.spn_threads = QSpinBox(); self.spn_threads.setRange(1, 32); self.spn_threads.setValue(s.cpu_threads)
         self.spn_mem = QDoubleSpinBox(); self.spn_mem.setRange(0.5, 128.0); self.spn_mem.setValue(s.memory_limit_gb); self.spn_mem.setSuffix(" GB")
         self.chk_seq = QCheckBox("Run heavy EDA jobs sequentially (recommended for 8 GB RAM)"); self.chk_seq.setChecked(s.sequential_jobs)
@@ -176,14 +179,21 @@ class SettingsDialog(QDialog):
         self.inp_yo = QLineEdit(s.yosys_path)
         self.inp_kl = QLineEdit(s.klayout_path)
         self.inp_iv = QLineEdit(s.iverilog_path)
+        self.inp_mg = QLineEdit(s.magic_path)
+        self.inp_ng = QLineEdit(s.netgen_path)
+        btn_test_conn = QPushButton("Test Connection")
+        btn_test_conn.clicked.connect(self._test_connection)
+        f_rt.addRow("Preferred Backend:", self.cmb_backend)
         f_rt.addRow("CPU Threads (default 2):", self.spn_threads)
         f_rt.addRow("Memory Limit Warning:", self.spn_mem)
         f_rt.addRow("", self.chk_seq)
-        f_rt.addRow("Docker Image:", self.inp_docker)
+        f_rt.addRow("Docker Image:", self._pair(self.inp_docker, btn_test_conn))
         f_rt.addRow("Native OpenROAD Path:", self.inp_or)
         f_rt.addRow("Native Yosys Path:", self.inp_yo)
         f_rt.addRow("Local KLayout Path:", self.inp_kl)
         f_rt.addRow("Icarus Verilog Path:", self.inp_iv)
+        f_rt.addRow("Magic DRC Path:", self.inp_mg)
+        f_rt.addRow("VLSI Netgen LVS Path:", self.inp_ng)
         tabs.addTab(t_rt, "Compute & Tools")
 
         # EDA / PDK / Optimization / Verification
@@ -199,9 +209,13 @@ class SettingsDialog(QDialog):
         self.cmb_obj = QComboBox(); self.cmb_obj.addItems(["balanced_ppa", "timing", "power", "area", "min_runtime", "min_disturbance"]); self.cmb_obj.setCurrentText(s.opt_objective)
         self.spn_iters = QSpinBox(); self.spn_iters.setRange(1, 20); self.spn_iters.setValue(s.opt_max_iterations)
         self.spn_area_g = QDoubleSpinBox(); self.spn_area_g.setRange(0.0, 100.0); self.spn_area_g.setValue(s.max_die_area_growth_pct); self.spn_area_g.setSuffix(" %")
+        self.spn_std_g = QDoubleSpinBox(); self.spn_std_g.setRange(0.0, 100.0); self.spn_std_g.setValue(s.max_stdcell_area_growth_pct); self.spn_std_g.setSuffix(" %")
+        self.spn_std_g.setToolTip("Independent cap on standard-cell area growth (enforced even on fixed-die runs!)")
+        self.spn_pwr_g = QDoubleSpinBox(); self.spn_pwr_g.setRange(0.0, 200.0); self.spn_pwr_g.setValue(s.max_power_growth_pct); self.spn_pwr_g.setSuffix(" %")
         self.chk_spef = QCheckBox("Require POST_ROUTE_SPEF"); self.chk_spef.setChecked(s.require_spef)
         self.chk_drc = QCheckBox("Require 0 DRC violations"); self.chk_drc.setChecked(s.require_zero_drc)
         self.chk_uncon = QCheckBox("Require 0 unconstrained endpoints"); self.chk_uncon.setChecked(s.require_zero_unconstrained)
+        self.chk_uncon.setToolTip("Blocks verification pass when any endpoint lacks timing constraints.")
         f_eda.addRow("Default PDK:", self.cmb_pdk)
         f_eda.addRow("Default Clock Period:", self.spn_clk)
         f_eda.addRow("Clock Uncertainty:", self.spn_unc)
@@ -211,6 +225,8 @@ class SettingsDialog(QDialog):
         f_eda.addRow("Optimization Objective:", self.cmb_obj)
         f_eda.addRow("Optimization Iterations:", self.spn_iters)
         f_eda.addRow("Max Die Area Growth:", self.spn_area_g)
+        f_eda.addRow("Max Std-Cell Area Growth:", self.spn_std_g)
+        f_eda.addRow("Max Power Growth:", self.spn_pwr_g)
         f_eda.addRow("", self.chk_spef)
         f_eda.addRow("", self.chk_drc)
         f_eda.addRow("", self.chk_uncon)
@@ -235,9 +251,26 @@ class SettingsDialog(QDialog):
         h.addWidget(a); h.addWidget(b)
         return w
 
+    def _browse_dir(self, target: QLineEdit) -> None:
+        d = QFileDialog.getExistingDirectory(self, "Select Folder", target.text())
+        if d:
+            target.setText(d)
+
+    def _test_connection(self) -> None:
+        from SiliconClosure.runtime.manager import RuntimeManager
+        rt = RuntimeManager(preferred_image=self.inp_docker.text().strip() or None)
+        h = rt.probe(deep=True)
+        QMessageBox.information(
+            self, "Runtime Connection Test",
+            f"Backend: {h.backend} ({'AVAILABLE' if h.available else 'UNAVAILABLE'})\n"
+            f"Image: {h.docker_image or 'N/A'}\nOpenROAD: {h.openroad_version}\n"
+            f"Yosys: {h.yosys_version}\nKLayout Py: {h.klayout_py_available}\n"
+            f"iverilog: {h.iverilog_available} | magic: {h.magic_available} | netgen-lvs: {h.netgen_available}",
+        )
+
     def _restore(self) -> None:
         self.mgr.restore_defaults()
-        QMessageBox.information(self, "Defaults Restored", "Settings restored to laptop-safe v5.0 defaults.")
+        QMessageBox.information(self, "Defaults Restored", "Settings restored to laptop-safe v6.0 defaults.")
         self.accept()
 
     def _save(self) -> None:
@@ -250,6 +283,7 @@ class SettingsDialog(QDialog):
             report_export_dir=self.inp_exp_dir.text().strip(),
             auto_backup=bool(self.chk_backup.isChecked()),
             log_retention_days=int(self.spn_log_ret.value()),
+            preferred_backend=self.cmb_backend.currentText(),
             cpu_threads=int(self.spn_threads.value()),
             memory_limit_gb=float(self.spn_mem.value()),
             sequential_jobs=bool(self.chk_seq.isChecked()),
@@ -258,6 +292,8 @@ class SettingsDialog(QDialog):
             yosys_path=self.inp_yo.text().strip(),
             klayout_path=self.inp_kl.text().strip(),
             iverilog_path=self.inp_iv.text().strip(),
+            magic_path=self.inp_mg.text().strip(),
+            netgen_path=self.inp_ng.text().strip(),
             default_pdk=self.cmb_pdk.currentText(),
             default_clock_period_ns=float(self.spn_clk.value()),
             default_clock_uncertainty_ns=float(self.spn_unc.value()),
@@ -268,6 +304,8 @@ class SettingsDialog(QDialog):
             opt_objective=self.cmb_obj.currentText(),
             opt_max_iterations=int(self.spn_iters.value()),
             max_die_area_growth_pct=float(self.spn_area_g.value()),
+            max_stdcell_area_growth_pct=float(self.spn_std_g.value()),
+            max_power_growth_pct=float(self.spn_pwr_g.value()),
             require_spef=bool(self.chk_spef.isChecked()),
             require_zero_drc=bool(self.chk_drc.isChecked()),
             require_zero_unconstrained=bool(self.chk_uncon.isChecked()),

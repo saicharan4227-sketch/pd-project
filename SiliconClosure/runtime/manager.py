@@ -38,6 +38,7 @@ ORFS_PATH_PREFIX = (
     "/opt/orfs-python/bin"
 )
 PREFERRED_IMAGES = [
+    "siliconclosure-studio:2.0.0",
     "siliconclosure-studio:1.1.0",
     "siliconclosure-studio:latest",
 ]
@@ -67,8 +68,11 @@ class RuntimeHealth:
     klayout_py_available: bool = False
     kepler_formal_available: bool = False
     iverilog_available: bool = False
+    verilator_available: bool = False
+    gtkwave_available: bool = False
     magic_available: bool = False
     netgen_available: bool = False
+    sky130_verilog_models_available: bool = False
     platforms: List[str] = field(default_factory=list)
     docker_mem_gb: Optional[float] = None
     diagnostics: List[str] = field(default_factory=list)
@@ -269,8 +273,11 @@ class RuntimeManager:
             "echo KL_PY=$(python3 -c 'import klayout.db; print(1)' 2>/dev/null || echo 0); "
             "echo KEPLER=$(test -d /OpenROAD-flow-scripts/tools/install/kepler-formal && echo 1 || echo 0); "
             "echo IV=$(command -v iverilog >/dev/null 2>&1 && echo 1 || echo 0); "
+            "echo VERI=$(command -v verilator >/dev/null 2>&1 && echo 1 || echo 0); "
+            "echo GTK=$(command -v gtkwave >/dev/null 2>&1 && echo 1 || echo 0); "
             "echo MAGIC=$(command -v magic >/dev/null 2>&1 && echo 1 || echo 0); "
-            "echo NETGEN=$(command -v netgen >/dev/null 2>&1 && echo 1 || echo 0); "
+            "echo NETGEN=$( (command -v netgen >/dev/null 2>&1 && netgen -batch quit 2>&1 | grep -qi 'LVS' ) && echo 1 || echo 0 ); "
+            "echo SKY130V=$( (test -f /opt/pdk_models/sky130_fd_sc_hd.v && test -f /opt/pdk_models/primitives.v) && echo 1 || echo 0 ); "
             "echo PLATS=$(ls /OpenROAD-flow-scripts/flow/platforms/ 2>/dev/null | tr '\\n' ',')"
         )
         rc_p, probe_out = self._run_quick(
@@ -308,8 +315,11 @@ class RuntimeManager:
             klayout_py_available=kv.get("KL_PY") == "1",
             kepler_formal_available=kv.get("KEPLER") == "1",
             iverilog_available=kv.get("IV") == "1",
+            verilator_available=kv.get("VERI") == "1",
+            gtkwave_available=kv.get("GTK") == "1",
             magic_available=kv.get("MAGIC") == "1",
             netgen_available=kv.get("NETGEN") == "1",
+            sky130_verilog_models_available=kv.get("SKY130V") == "1",
             platforms=plats,
             docker_mem_gb=docker_mem_gb,
             diagnostics=diags,
@@ -384,12 +394,24 @@ class RuntimeManager:
         img = image or (self._last_health.docker_image if self._last_health else None) or PREFERRED_IMAGES[0]
 
         cmd: List[str] = [docker, "run", "--rm", "--entrypoint", "bash"]
+        # Deduplicate identical resolved host directories so Docker Desktop on
+        # Windows/WSL2 never shadows or invalidates the first bind mount (errno=2 fix!).
+        seen_mounts: Dict[Path, str] = {}
+        mount_remap: Dict[str, str] = {}
         for host_path, container_path in mounts.items():
-            host_path.mkdir(parents=True, exist_ok=True)
-            cmd.extend(["-v", f"{str(host_path.resolve())}:{container_path}"])
+            resolved = host_path.resolve()
+            if resolved in seen_mounts:
+                mount_remap[container_path] = seen_mounts[resolved]
+                continue
+            resolved.mkdir(parents=True, exist_ok=True)
+            seen_mounts[resolved] = container_path
+            cmd.extend(["-v", f"{str(resolved)}:{container_path}"])
         if env:
             for k, v in env.items():
                 cmd.extend(["-e", f"{k}={v}"])
+        # Remap any deduplicated container path references inside bash_script if used
+        for old_c, new_c in mount_remap.items():
+            bash_script = bash_script.replace(old_c, new_c)
         full_script = f"set -euo pipefail; export PATH={ORFS_PATH_PREFIX}:$PATH; {bash_script}"
         cmd.extend([img, "-c", full_script])
 
@@ -419,6 +441,8 @@ class RuntimeManager:
                     lines.append(f"[runtime] ERROR: timed out after {timeout_s}s")
                     return 124, "\n".join(lines)
             rc = proc.wait()
+            if rc == 137:
+                lines.append("[runtime] ERROR: Container killed by OOM (exit 137). Reduce design size or increase Docker VM memory.")
             return rc, "\n".join(lines)
         finally:
             with self._lock:

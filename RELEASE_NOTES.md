@@ -1,27 +1,27 @@
-# SiliconClosure Studio v5.0.0 — Engineering Edition Release Notes
+# SiliconClosure Studio v6.0.0 — Engineering Edition Release Notes
 
-**Release Date:** 2026-12-21
-**Branch:** `siliconclosure-v5` (branched from `v4.0-checkpoint` / `dfb6066`)
+**Release Date:** 2026-12-21  
+**Branch:** `siliconclosure-v6` (checkpoint tag: `v5.0-checkpoint` → `6887633`)
 
-## Highlights (v4.0 → v5.0 Feature Comparison)
+## Critical Fixes (v5.0 → v6.0)
+- **Fixed `Render GDS` `errno=2` Docker duplicate bind-mount bug (`V6-01`)**: verified live on 3 real `6_final.gds` files with PDK-colored `sky130hd.lyp` rendering (`docs/screenshots/up_counter8_gds_v6_pdk.png`).
+- **Fixed Optimizer `improved=True` area-bloat bug (`V6-02`/`V6-03`)**: independent `max_stdcell_area_growth_pct=2.0%` + `max_power_growth_pct=5.0%` caps, baseline-normalized dimensionless scoring using `design_area_um2`, candidate deduplication, and explicit `Rejection Reason` column.
+- **Fixed `STA REPORT ERROR: NONE`, CUGR decimal truncation / fake H/V `0` overflow, Fmax provenance labeling, native KLayout launch quoting, silent empty-run returns, and Settings strict defaults (`require_zero_unconstrained=True`)**.
+- **Added automatic SQLite `.db.bak_pre_migration` backup before schema migrations**.
+- **Added `siliconclosure-studio:2.0.0` runtime (`04_EDA_Runtime/Dockerfile.v6`)**: integrates real **`iverilog 12.0-3`**, **`z3 4.13.3`**, and **`magic 8.3.105`** (+11.8 MB download) while deliberately avoiding Ubuntu's FEM `netgen` mesh generator.
 
-| Area | v4.0 Professional | v5.0 Engineering Edition |
-| :--- | :--- | :--- |
-| **Layout Viewer** | Die/Core/Cells rectangles from `cell_coords.csv` | Real `DIEAREA`, `ROW`, categorized cells (`std`/`ff`/`buf`/`inv`/`macro`), IO pins, `VDD`/`VSS` PDN grid, routed `li1`/`met1`–`met5` wires, vias, DRC markers, layer toggles, net highlight, cross-probe, auto-fit, KLayout `Render GDS` |
-| **Timing & Paths** | OpenROAD `26Q4` format mismatch (`stages=0`, `cell_dly=0`, empty steps) | Full `26Q4` + classic OpenSTA parsing, auto-selected path steps, launch clock latency, uncertainty, coordinate cross-probe, embedded Slack Histogram |
-| **Congestion & Routing** | Text/table only | Real CUGR table + embedded horizontal metal-layer usage bar chart + DRC markers |
-| **Optimization** | Menu redirected to PPA tab | Dedicated **Optimization Workspace** (Start/Pause/Resume/Cancel, real ORFS runs, Bayesian RBF-EI search, fixed-footprint cap, live Pareto scatter, JSON export) |
-| **Verification** | Commercial report importer only | Integrated open-source verification runner (`PASS`/`FAIL`/`NOT RUN`/`UNAVAILABLE`/`UNSUPPORTED`) + KLayout GDSII integrity + commercial importer |
-| **Tools Menu** | Re-Probe only | All 15 items genuinely wired |
-| **Settings** | Theme toggle only | Persistent validated `settings.json` (20+ settings, 2 CPU threads / 2 GB RAM defaults, Restore Defaults) |
-| **Benchmarks & Tests** | `pipelined_alu8`, `pipelined_fir4`, `up_counter8` | Added clean-room `router_1x3`, `spi_controller`, deliberate `0.5 ns` failing timing test, 3-trial fixed-footprint Bayesian opt, and `test_v5_engineering.py` (37/37 automated tests pass) |
+## Verification Evidence
+- `python -m unittest discover -s tests -v`: **15/15 PASS**
+- `pytest SiliconClosure/tests/ -v`: **31/31 PASS** (total **46/46 PASS**)
+- `python -m ptc.cli validate`: **PASS**
+- Independent raw-report traceability check (`up_counter8`): **7/7 exact match** (`0.000000` delta)
+- Same-directory KLayout GDSII render (`sky130hd.lyp`): **3/3 PASS** (previously failed `errno=2`)
+- Live Icarus Verilog `12.0` simulation (`pipelined_fir4_tb.v`): **PASS** (`rc=0`)
+- Automated GUI control inventory: **16 menus, 51 actions, 0 empty actions, `chk_uncon=True`, Save/Cancel verified**
 
-## Verified Live Checks (`sky130hd`, OpenROAD `26Q4-3723-ge545fa7c8a`)
-- `up_counter8` (`10.0 ns`): `309` real DEF wires (`70` PDN + `239` signal/clock), `342` vias, `WNS_s=+8.1068 ns`, `DRC=0`, KLayout GDSII integrity `PASS`
-- `up_counter8` (**deliberate fail** `0.5 ns`): `exit_code=2`, `WNS_s=-0.8105 ns`, `TNS_s=-10.3667 ns`, `16` setup violating endpoints, `timing_closed=False`
-- `router_1x3` (`10.0 ns`): `WNS_s=+7.0579 ns`, `Fmax=339.9 MHz`, `DWL=3,834 µm`, `DRC=0`, `timing_closed=True`
-- `spi_controller` (`10.0 ns`): `WNS_s=+6.5235 ns`, `Fmax=287.64 MHz`, `DWL=3,653 µm`, `DRC=0`, `timing_closed=True`
-- `up_counter8` fixed-footprint 3-trial Bayesian opt: `baseline +6.6899 ns` → `bayesian_rbf_ei +6.7157 ns` (`+0.0258 ns`, identical `359.09 µm²` std-cell / `3,136.0 µm²` die area, `0` DRC)
-
-## Known Limitations
-See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md). Power values are vectorless pre-silicon OpenSTA estimates (not measured silicon power). Not foundry-certified signoff. Installer EXE is not code-signed.
+## Honest Remaining Limitations
+- `Magic` binary is installed (`8.3.105`), awaiting a compatible `sky130A.tech` PDK rule deck for physical DRC (`NOT RUN`).
+- `Yosys` gate-level RTL↔Synth equivalence on `sky130hd` requires behavioral Verilog cell models at `/opt/pdk_models/` (`UNAVAILABLE`).
+- Tim Edwards VLSI `netgen-lvs` is **not** installed (Ubuntu's `netgen` package is a FEM mesh generator and was intentionally excluded) → `UNAVAILABLE`.
+- Commercial foundry signoff remains `UNSUPPORTED`.
+- Windows installer EXE is built with `.NET csc.exe` (not code-signed; clean Windows 10/11 VM test unavailable).

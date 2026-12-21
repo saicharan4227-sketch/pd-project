@@ -1,0 +1,65 @@
+[
+  {
+    "metric": "wns_setup_ns",
+    "gui_metrics_json": 8.106761713602642,
+    "raw_report": 8.106761713602642,
+    "abs_diff": 0.0,
+    "source": "sta_summary.rpt",
+    "unit": "ns",
+    "pass": true
+  },
+  {
+    "metric": "wns_hold_ns",
+    "gui_metrics_json": 0.3691462795481703,
+    "raw_report": 0.3691462795481703,
+    "abs_diff": 0.0,
+    "source": "sta_summary.rpt",
+    "unit": "ns",
+    "pass": true
+  },
+  {
+    "metric": "tns_setup_ns",
+    "gui_metrics_json": 0.0,
+    "raw_report": 0.0,
+    "abs_diff": 0.0,
+    "source": "sta_summary.rpt",
+    "unit": "ns",
+    "pass": true
+  },
+  {
+    "metric": "die_area_um2",
+    "gui_metrics_json": 3136.0,
+    "raw_report": 3136.0,
+    "abs_diff": 0.0,
+    "source": "sta_summary.rpt",
+    "unit": "um2",
+    "pass": true
+  },
+  {
+    "metric": "std_cell_area_um2",
+    "gui_metrics_json": 359.09,
+    "raw_report": 359.09,
+    "abs_diff": 0.0,
+    "source": "sta_summary.rpt",
+    "unit": "um2",
+    "pass": true
+  },
+  {
+    "metric": "total_power_w",
+    "gui_metrics_json": 5.994608e-05,
+    "raw_report": 5.994608e-05,
+    "abs_diff": 0.0,
+    "source": "power.rpt",
+    "unit": "W",
+    "pass": true
+  },
+  {
+    "metric": "global_wl_um",
+    "gui_metrics_json": 993.0,
+    "raw_report": 993.0,
+    "abs_diff": 0.0,
+    "source": "5_1_grt.log",
+    "unit": "um",
+    "pass": true
+  }
+]

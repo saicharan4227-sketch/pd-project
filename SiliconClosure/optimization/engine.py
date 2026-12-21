@@ -108,9 +108,21 @@ def constrained_pareto_select(
     weights = OBJECTIVE_WEIGHTS.get(objective, OBJECTIVE_WEIGHTS["balanced_ppa"])
 
     evaluated: List[Dict[str, Any]] = []
+    b_t = (baseline or {}).get("timing") or {}
+    b_a = (baseline or {}).get("area") or {}
+    b_p = (baseline or {}).get("power") or {}
+    b_rt = (baseline or {}).get("routing") or {}
+    b_eff = b_t.get("effective_period_ns")
+    if b_eff is None and (baseline or {}).get("clock_period_ns") is not None and b_t.get("wns_setup_ns") is not None:
+        b_eff = float(baseline["clock_period_ns"]) - float(b_t["wns_setup_ns"])  # type: ignore[index]
+    b_std = b_a.get("design_area_um2") or b_a.get("die_area_um2")
+    b_pwr = b_p.get("total_power_w")
+    b_wl = b_rt.get("detailed_wirelength_um")
+
     for r in runs:
         m = r.get("metrics") or {}
-        ev = evaluate_candidate(m, baseline=baseline, policy=pol)
+        is_base = (baseline is not None and r.get("run_id") == baseline.get("run_id"))
+        ev = evaluate_candidate(m, baseline=None if is_base else baseline, policy=pol)
         t = m.get("timing") or {}
         a = m.get("area") or {}
         p = m.get("power") or {}
@@ -118,18 +130,19 @@ def constrained_pareto_select(
         eff = t.get("effective_period_ns")
         if eff is None and m.get("clock_period_ns") is not None and t.get("wns_setup_ns") is not None:
             eff = float(m["clock_period_ns"]) - float(t["wns_setup_ns"])
-        die = a.get("die_area_um2") or a.get("design_area_um2")
+        # Use std-cell area (design_area_um2) so fixed-die comparisons still see real area bloat!
+        std_area = a.get("design_area_um2") or a.get("die_area_um2")
         pwr = p.get("total_power_w")
         wl = rt.get("detailed_wirelength_um")
         evaluated.append({
             "run_id": r.get("run_id"),
             "status": r.get("status", "unknown"),
             "eval": ev,
-            "vec": (eff, die, pwr, wl),
+            "vec": (eff, std_area, pwr, wl),
             "raw": r,
         })
 
-    # Pareto strictly over timing-closed & physically feasible runs with complete vectors
+    # Pareto strictly over timing-closed & physically/policy feasible runs with complete vectors
     closed_pts = [
         e for e in evaluated
         if e["status"] == "ok" and e["eval"]["timing_closed"] and all(v is not None for v in e["vec"])
@@ -148,6 +161,27 @@ def constrained_pareto_select(
         if not dominated:
             pareto_ids.append(str(a["run_id"]))
 
+    def _objective_score(vec: Tuple[Any, Any, Any, Any]) -> float:
+        eff, std_area, pwr, wl = vec
+        # Dimensionless baseline-normalized scoring so timing/area/power/WL are fairly weighted!
+        if b_eff and b_std and b_pwr:
+            s_eff = (float(eff) - float(b_eff)) / abs(float(b_eff)) if eff is not None else 1e3
+            s_area = (float(std_area) - float(b_std)) / abs(float(b_std)) if std_area is not None else 1e3
+            s_pwr = (float(pwr) - float(b_pwr)) / abs(float(b_pwr)) if pwr is not None else 1e3
+            s_wl = ((float(wl) - float(b_wl)) / abs(float(b_wl))) if (wl is not None and b_wl) else 0.0
+            return (
+                weights["eff_period"] * s_eff
+                + weights["area"] * s_area
+                + weights["power"] * s_pwr
+                + weights["wl"] * s_wl
+            )
+        return (
+            weights["eff_period"] * float(eff if eff is not None else 1e6)
+            + weights["area"] * (float(std_area) / 1e3 if std_area is not None else 1e6)
+            + weights["power"] * (float(pwr) * 1e3 if pwr is not None else 1e6)
+            + weights["wl"] * (float(wl) / 1e3 if wl is not None else 1e6)
+        )
+
     def _sort_key(e: Dict[str, Any]) -> Tuple[int, float]:
         if e["status"] != "ok":
             return (3, 1e18)
@@ -159,16 +193,11 @@ def constrained_pareto_select(
             tier = 2
         else:
             tier = 3
-        eff, die, pwr, wl = e["vec"]
-        score = (
-            weights["eff_period"] * float(eff if eff is not None else 1e6)
-            + weights["area"] * (float(die) / 1e5 if die is not None else 1e6)
-            + weights["power"] * (float(pwr) * 100.0 if pwr is not None else 1e6)
-            + weights["wl"] * (float(wl) / 1e5 if wl is not None else 1e6)
-        )
-        return (tier, score)
+        return (tier, _objective_score(e["vec"]))
 
     ranked = sorted(evaluated, key=_sort_key)
+    for e in ranked:
+        e["objective_score"] = round(_objective_score(e["vec"]), 6)
     best_closed = next((e["run_id"] for e in ranked if e["eval"]["timing_closed"]), None)
     return {
         "objective": objective,

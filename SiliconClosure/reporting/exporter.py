@@ -64,7 +64,7 @@ def build_summary_rows(metrics: Dict[str, Any]) -> List[tuple[str, str]]:
         ("Hold WNS", _fmt(_g(metrics, "timing", "wns_hold_ns"), 6, 1.0, " ns")),
         ("Hold TNS", _fmt(_g(metrics, "timing", "tns_hold_ns"), 6, 1.0, " ns")),
         ("Effective Period", _fmt(_g(metrics, "timing", "effective_period_ns"), 4, 1.0, " ns")),
-        ("Achieved Fmax", _fmt(_g(metrics, "timing", "achieved_fmax_mhz"), 2, 1.0, " MHz")),
+        ("Achieved Fmax (est.*)", _fmt(_g(metrics, "timing", "achieved_fmax_mhz"), 2, 1.0, " MHz")),
         ("Setup Clock Skew", _fmt(_g(metrics, "timing", "clock_skew_setup_ns"), 4, 1.0, " ns")),
         ("Extraction Mode", str(_g(metrics, "timing", "extraction_mode") or "UNAVAILABLE")),
         ("Die Area", _fmt(_g(metrics, "area", "die_area_um2"), 2, 1.0, " um^2")),
@@ -82,7 +82,7 @@ def build_summary_rows(metrics: Dict[str, Any]) -> List[tuple[str, str]]:
         ("Detailed WL (DRT)", _fmt(_g(metrics, "routing", "detailed_wirelength_um"), 0, 1.0, " um")),
         ("Total Vias", str(_g(metrics, "routing", "total_vias") if _g(metrics, "routing", "total_vias") is not None else "N/A")),
         ("CUGR Overflow", str(_g(metrics, "congestion", "total_overflow") if _g(metrics, "congestion", "total_overflow") is not None else "N/A")),
-        ("Peak Layer Usage", _fmt(_g(metrics, "congestion", "max_layer_usage_pct"), 2, 1.0, " %")),
+        ("Max Avg Layer Usage", _fmt(_g(metrics, "congestion", "max_layer_usage_pct"), 2, 1.0, " %")),
         ("DRT DRC Violations", str(_g(metrics, "routing", "drt_violations") if _g(metrics, "routing", "drt_violations") is not None else "N/A")),
         ("Antenna (Final)", str(_g(metrics, "antenna", "final_antenna_violations") if _g(metrics, "antenna", "final_antenna_violations") is not None else "N/A")),
         ("Stage Completed", str(f.get("stage_completed", f.get("execution_completed", "N/A")))),
@@ -114,7 +114,7 @@ def export_txt(metrics: Dict[str, Any], out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     rows = build_summary_rows(metrics)
     lines = [
-        "SiliconClosure Studio v4.0 — Engineering Summary Report",
+        "SiliconClosure Studio v6.0 — Engineering Summary Report",
         f"Generated: {datetime.now(timezone.utc).isoformat()}",
         "=" * 68,
     ]
@@ -160,7 +160,7 @@ def export_pdf(metrics: Dict[str, Any], out_path: Path) -> Path:
     width, height = letter
     y = height - 48
     c.setFont("Helvetica-Bold", 14)
-    c.drawString(42, y, "SiliconClosure Studio v4.0 — Physical Design Report")
+    c.drawString(42, y, "SiliconClosure Studio v6.0 — Physical Design Report")
     y -= 18
     c.setFont("Helvetica", 9)
     c.drawString(42, y, f"Generated UTC: {datetime.now(timezone.utc).isoformat()}  |  Pre-silicon open-source flow")
@@ -192,7 +192,7 @@ def export_offline_html(
     out_path: Path,
     *,
     baseline_metrics: Optional[Dict[str, Any]] = None,
-    title: str = "SiliconClosure Studio v4.0 — Offline Report",
+    title: str = "SiliconClosure Studio v6.0 — Offline Report",
 ) -> Path:
     """Standalone zero-dependency HTML report that opens via file://."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
