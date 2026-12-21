@@ -2,6 +2,9 @@
 set clk_name  clk
 set clk_port_name clk
 set clk_period 10.0
+if {[info exists ::env(CLOCK_PERIOD)] && $::env(CLOCK_PERIOD) ne ""} {
+    set clk_period $::env(CLOCK_PERIOD)
+}
 set clk_io_pct 0.2
 
 set clk_port [get_ports $clk_port_name]

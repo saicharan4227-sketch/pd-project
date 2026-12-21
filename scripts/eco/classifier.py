@@ -75,8 +75,9 @@ def extract_paths_from_opensta(report_text: str, max_paths: int = 20, pure_skew_
         net_delay = 0.0
         cell_delay = 0.0
 
+        seen_cells = set()
         for line in blk.splitlines():
-            # Match typical OpenSTA row containing "(net)" vs "(sky130_...)"
+            # Match typical OpenSTA row containing "(net)" vs "(<cell_master>)"
             m_net = re.search(rf"\s+(\d+)\s+({float_re})\s+({float_re})\s+({float_re})\s+({float_re}).*\(net\)", line)
             if m_net:
                 fanouts.append(int(m_net.group(1)))
@@ -84,12 +85,22 @@ def extract_paths_from_opensta(report_text: str, max_paths: int = 20, pure_skew_
                 slews.append(float(m_net.group(3)))
                 net_delay += max(0.0, float(m_net.group(4)))
                 continue
-            m_cell = re.search(rf"({float_re})\s+({float_re})\s+({float_re}).*\(sky130_", line)
+            m_cell = re.search(
+                rf"^\s*(\S+)/\S+\s+\((?!net\)|input|output)([^)]+)\)",
+                line,
+            )
             if m_cell:
-                slews.append(float(m_cell.group(1)))
-                cell_delay += max(0.0, float(m_cell.group(2)))
+                inst_name = m_cell.group(1)
+                cell_master = m_cell.group(2)
+                # Deduplicate input/output pins belonging to the same instance
+                if inst_name not in seen_cells and not re.search(r"__(?:df|dl)", cell_master, re.IGNORECASE):
+                    seen_cells.add(inst_name)
+            m_dly = re.search(rf"({float_re})\s+({float_re})\s+({float_re}).*\((?!net\))[^)]+\)", line)
+            if m_dly and not re.search(r"\((?:input|output)\b", line, re.IGNORECASE):
+                slews.append(float(m_dly.group(1)))
+                cell_delay += max(0.0, float(m_dly.group(2)))
 
-        stages = len(re.findall(r"\([^)]*sky130_[^)]*\)", blk))
+        stages = len(seen_cells)
         total_delay = net_delay + cell_delay
         wire_share = round(net_delay / total_delay, 4) if total_delay > 0 else 0.0
 

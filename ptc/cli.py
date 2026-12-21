@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """
-ptc/cli.py — Unified Command-Line Interface (`ptc`) for autonomy-v3.
+ptc/cli.py — Unified Command-Line Interface (`ptc`) for SiliconClosure Studio v4.0.
 
 Subcommands:
-  run        Run a single ORFS flow (requires OpenROAD/ORFS container)
-  optimize   Run Layer A multi-strategy flow-parameter optimization
-  eco        Run Layer B diagnosis-driven post-CTS ECO loop
-  autoclose  Combined Layer A + B loop with strict exit codes:
-               0 = timing closed (post-route SPEF WNS_setup>=0 & WNS_hold>=0)
-                   AND feasible AND schema valid
+  run        Execute a REAL RTL-to-GDSII flow via RuntimeManager (Docker/WSL2/Native)
+  optimize   Run multi-trial optimization using real EDA execution & constrained Pareto
+  eco        Run post-CTS/post-route ECO with rollback via RuntimeManager
+  autoclose  Combined closure loop / exit-code gate:
+               0 = timing closed (WNS_setup>=0, TNS=0, WNS_hold>=0, TNS=0, DRC=0, schema ok)
                2 = flow succeeded but timing NOT closed
-               3 = flow / tool / missing-runtime error
+               3 = flow / tool / missing-runtime / validation error
                4 = claim gate / schema validation failed
   compare    Run Layer C claim gate (compare_runs.py)
   validate   Run JSON Schema validation + claim_audit.py
   report     Generate docs/ABLATION.md from real JSON artifacts
-  doctor     Check local/container environment and print PASS/FAIL/UNAVAILABLE
+  doctor     Check local/container environment, hardware profile, and EDA tools
 """
 
 from __future__ import annotations
@@ -24,41 +23,48 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))
+for p in (str(REPO_ROOT), str(SCRIPTS_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from verify.validate_schema import validate_file  # noqa: E402
 from verify.compare_runs import compare_metrics, evaluate_feasibility  # noqa: E402
 from verify.claim_audit import run_audit  # noqa: E402
+from SiliconClosure.runtime.manager import RuntimeManager, detect_system_resources  # noqa: E402
+from SiliconClosure.application.flow_runner import execute_rtl_to_gds  # noqa: E402
+from SiliconClosure.optimization.engine import constrained_pareto_select  # noqa: E402
+from SiliconClosure.timing.feasibility import EvaluationPolicy  # noqa: E402
 
 
 def cmd_doctor(_args: argparse.Namespace) -> int:
-    checks = []
-    checks.append(("python", True, f"{sys.version.split()[0]}"))
-    for tool, hint in [
-        ("openroad", "Run inside openroad/orfs pinned container digest (not required locally)."),
-        ("yosys", "Provided inside ORFS container."),
-        ("klayout", "Optional GDSII viewer; install via winget KLayout.KLayout."),
-        ("docker", "Optional locally; GitHub Actions runs containers in cloud."),
-        ("git", "Optional locally; required for CLI commits."),
-    ]:
-        found = shutil.which(tool)
-        checks.append((tool, found is not None, found or f"UNAVAILABLE — {hint}"))
-    usage = shutil.disk_usage(REPO_ROOT)
-    free_gb = usage.free / (1024 ** 3)
-    checks.append(("disk_space", free_gb >= 1.0, f"{free_gb:.1f} GB free"))
+    res = detect_system_resources(REPO_ROOT)
+    print(f"[INFO       ] host         : {res.os_name} | {res.cpu_count} CPUs | {res.ram_total_gb} GB RAM ({res.ram_avail_gb} GB avail) | {res.disk_free_gb} GB disk free")
+    print(f"[INFO       ] profile      : {res.profile_name} (threads={res.recommended_threads})")
+    for w in res.warnings:
+        print(f"[WARN       ] resource     : {w}")
 
-    for name, ok, detail in checks:
-        status = "PASS" if ok else "UNAVAILABLE"
-        print(f"[{status:11s}] {name:12s} : {detail}")
+    mgr = RuntimeManager()
+    health = mgr.probe(deep=True)
+    status = "PASS" if health.available else "UNAVAILABLE"
+    print(f"[{status:11s}] eda_backend  : {health.backend} ({health.docker_image or health.wsl_distro or 'none'})")
+    print(f"[{'PASS' if health.openroad_version != 'unavailable' else 'UNAVAILABLE':11s}] openroad     : {health.openroad_version}")
+    print(f"[{'PASS' if health.yosys_version != 'unavailable' else 'UNAVAILABLE':11s}] yosys        : {health.yosys_version}")
+    print(f"[{'PASS' if health.klayout_py_available else 'UNAVAILABLE':11s}] klayout_py   : {'available' if health.klayout_py_available else 'unavailable'}")
+    print(f"[{'PASS' if health.kepler_formal_available else 'UNAVAILABLE':11s}] kepler_form  : {'available' if health.kepler_formal_available else 'unavailable'}")
+    print(f"[{'PASS' if health.iverilog_available else 'UNAVAILABLE':11s}] iverilog     : {'available' if health.iverilog_available else 'unavailable'}")
+    print(f"[{'PASS' if health.magic_available else 'UNAVAILABLE':11s}] magic        : {'available' if health.magic_available else 'unavailable'}")
+    print(f"[{'PASS' if health.netgen_available else 'UNAVAILABLE':11s}] netgen       : {'available' if health.netgen_available else 'unavailable'}")
+    if health.platforms:
+        print(f"[INFO       ] platforms    : {', '.join(health.platforms)}")
+    for d in health.diagnostics:
+        print(f"[INFO       ] runtime_note : {d}")
     return 0
 
 
@@ -97,7 +103,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     cand = json.loads(args.candidate.read_text(encoding="utf-8"))
     table, _ = compare_metrics(base, cand)
     print(table)
-    if args.strict and not evaluate_feasibility(cand)["feasible"]:
+    if args.strict and not evaluate_feasibility(cand, baseline=base, max_area_growth_pct=args.max_area_growth)["feasible"]:
         return 2
     return 0
 
@@ -109,13 +115,6 @@ def evaluate_autoclose_outcome(
     tool_ok: bool = True,
     decision_log_path: Optional[Path] = None,
 ) -> int:
-    """
-    Deterministic exit-code contract for `ptc autoclose` (testable without ORFS):
-      0 = closed (post-route SPEF WNS_setup >= 0, WNS_hold >= 0, DRC==0, schema ok)
-      2 = not closed
-      3 = flow / tool error
-      4 = claim gate / schema failure
-    """
     entry: Dict[str, Any] = {
         "ts_utc": datetime.now(timezone.utc).isoformat(),
         "tool_ok": tool_ok,
@@ -148,10 +147,128 @@ def evaluate_autoclose_outcome(
     return rc
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    rtl_files = [Path(p) for p in args.rtl]
+    if not rtl_files:
+        print("[ptc run] ERROR: specify at least one --rtl file.", file=sys.stderr)
+        return 3
+    params: Dict[str, Any] = {
+        "CORE_UTILIZATION": args.util,
+        "PLACE_DENSITY": args.density,
+        "ABC_AREA": int(args.abc_area),
+        "TNS_END_PERCENT": args.tns_end_percent,
+    }
+    if args.die_area and args.core_area:
+        params["DIE_AREA"] = args.die_area
+        params["CORE_AREA"] = args.core_area
+
+    mgr = RuntimeManager()
+    res = execute_rtl_to_gds(
+        runtime=mgr,
+        store=None,
+        project_id=None,
+        design=args.top,
+        rtl_files=rtl_files,
+        sdc_file=args.sdc,
+        platform=args.platform,
+        clock_period_ns=args.clock,
+        params=params,
+        run_dir=args.out_dir,
+        label=args.label,
+        stop_after=args.stage,
+        on_line=lambda s: print(s, flush=True),
+    )
+    print(f"[ptc run] status={res['status']} exit_code={res['exit_code']} run_dir={res.get('run_dir')}")
+    return int(res["exit_code"])
+
+
+def cmd_optimize(args: argparse.Namespace) -> int:
+    rtl_files = [Path(p) for p in args.rtl]
+    if not rtl_files:
+        print("[ptc optimize] ERROR: specify at least one --rtl file.", file=sys.stderr)
+        return 3
+    mgr = RuntimeManager()
+    health = mgr.probe(deep=True)
+    if not health.available:
+        print(f"[ptc optimize] UNAVAILABLE: {'; '.join(health.diagnostics)}", file=sys.stderr)
+        return 3
+
+    configs: List[Dict[str, Any]] = [
+        {"CORE_UTILIZATION": 50, "PLACE_DENSITY": 0.72, "ABC_AREA": 0, "TNS_END_PERCENT": 50},
+        {"CORE_UTILIZATION": 45, "PLACE_DENSITY": 0.65, "ABC_AREA": 1, "TNS_END_PERCENT": 100},
+        {"CORE_UTILIZATION": 38, "PLACE_DENSITY": 0.56, "ABC_AREA": 1, "TNS_END_PERCENT": 100},
+    ][: max(1, args.budget)]
+
+    runs: List[Dict[str, Any]] = []
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    for idx, cfg in enumerate(configs):
+        if args.fixed_footprint and idx > 0 and runs and runs[0]["status"] == "ok":
+            b_area = runs[0]["metrics"].get("area") or {}
+            # Reuse baseline DIE_AREA/CORE_AREA if parsed from sta_summary
+            if cfg.get("DIE_AREA") is None and b_area.get("die_bbox"):
+                cfg["DIE_AREA"] = b_area["die_bbox"]
+        r = execute_rtl_to_gds(
+            runtime=mgr,
+            store=None,
+            project_id=None,
+            design=args.top,
+            rtl_files=rtl_files,
+            sdc_file=args.sdc,
+            platform=args.platform,
+            clock_period_ns=args.clock,
+            params=cfg,
+            run_dir=args.out_dir / f"trial_{idx:02d}",
+            label=f"opt_{idx:02d}",
+            strategy="real_opt",
+            on_line=lambda s: print(s, flush=True),
+        )
+        runs.append(r)
+
+    base_metrics = runs[0]["metrics"] if runs and runs[0]["status"] == "ok" else None
+    sel = constrained_pareto_select(
+        runs,
+        baseline=base_metrics,
+        policy=EvaluationPolicy(max_die_area_growth_pct=args.max_area_growth, fixed_footprint=args.fixed_footprint),
+        objective=args.objective,
+    )
+    summary = {"best_closed_run_id": sel["best_closed_run_id"], "pareto_run_ids": sel["pareto_run_ids"], "runs": runs}
+    (args.out_dir / "optimization_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"[ptc optimize] best_closed={sel['best_closed_run_id']} pareto={sel['pareto_run_ids']}")
+    return 0 if sel["best_closed_run_id"] is not None else 2
+
+
+def cmd_eco(args: argparse.Namespace) -> int:
+    if not args.pre_odb or not args.pre_odb.is_file():
+        print("[ptc eco] ERROR: --pre-odb must point to an existing OpenROAD .odb checkpoint.", file=sys.stderr)
+        return 3
+    mgr = RuntimeManager()
+    health = mgr.probe(deep=True)
+    if not health.available or health.backend != "docker":
+        print(f"[ptc eco] UNAVAILABLE: {'; '.join(health.diagnostics)}", file=sys.stderr)
+        return 3
+
+    out_dir = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    eco_tcl = REPO_ROOT / "flows" / "tcl" / "eco_extract_and_apply.tcl"
+    spef_arg = f"/spef/{args.spef.name}" if args.spef else '""'
+    bash_script = (
+        f"openroad -exit -c \"source /tcl/eco_extract_and_apply.tcl; "
+        f"set lib [lsort [glob /OpenROAD-flow-scripts/flow/platforms/{args.platform}/lib/*tt*.lib]]; "
+        f"set r [run_eco_with_rollback /in/{args.pre_odb.name} /out/eco_post.odb \\$lib /sdc/{args.sdc.name} "
+        f"{spef_arg} {args.setup_margin} {args.hold_margin} {args.tns_pct} {args.max_area_growth}]; "
+        f"puts ECO_RESULT=\\$r; if {{\\$r ne \\\"accepted\\\"}} {{exit 2}}\""
+    )
+    mounts = {args.pre_odb.parent: "/in", out_dir: "/out", eco_tcl.parent: "/tcl", args.sdc.parent: "/sdc"}
+    if args.spef and args.spef.is_file():
+        mounts[args.spef.parent] = "/spef"
+    rc, log = mgr.run_container_bash(bash_script, mounts=mounts, image=health.docker_image, on_line=lambda s: print(s, flush=True))
+    (out_dir / "eco.log").write_text(log, encoding="utf-8")
+    return 0 if rc == 0 else (2 if rc == 2 else 3)
+
+
 def cmd_autoclose(args: argparse.Namespace) -> int:
     log_path = args.out_dir / "decision_log.jsonl"
     if args.metrics_json:
-        # Audit/replay mode over an existing real post-route metrics.json
         schema = REPO_ROOT / "schemas" / "metrics.schema.json"
         if not args.metrics_json.is_file():
             print(f"[ptc autoclose] ERROR: missing {args.metrics_json}", file=sys.stderr)
@@ -162,15 +279,26 @@ def cmd_autoclose(args: argparse.Namespace) -> int:
             return evaluate_autoclose_outcome({}, schema_valid=False, decision_log_path=log_path)
         metrics = json.loads(args.metrics_json.read_text(encoding="utf-8"))
         rc = evaluate_autoclose_outcome(metrics, schema_valid=True, tool_ok=True, decision_log_path=log_path)
-        label = "CLOSED (post-route SPEF WNS_setup>=0 & WNS_hold>=0)" if rc == 0 else "NOT CLOSED"
+        label = "CLOSED (post-route WNS_setup>=0, TNS=0, WNS_hold>=0, DRC=0)" if rc == 0 else "NOT CLOSED"
         print(f"[ptc autoclose] {label} | exit_code={rc} | decision_log={log_path}")
         return rc
 
-    if not shutil.which("openroad"):
-        print("[ptc autoclose] UNAVAILABLE: 'openroad' not found locally. Run via GitHub Actions or pass --metrics-json for gate evaluation.", file=sys.stderr)
+    if not args.rtl:
+        print("[ptc autoclose] ERROR: supply --metrics-json for gate evaluation or --rtl <file> for live execution.", file=sys.stderr)
         return evaluate_autoclose_outcome(None, tool_ok=False, decision_log_path=log_path)
-    print("[ptc autoclose] Live OpenROAD orchestration delegates to scripts/run_benchmark_experiment.py + scripts/eco/planner.py.")
-    return 3
+
+    return cmd_optimize(argparse.Namespace(
+        rtl=args.rtl,
+        sdc=args.sdc,
+        top=args.design,
+        platform=args.platform,
+        clock=args.clock,
+        budget=args.budget,
+        out_dir=args.out_dir,
+        max_area_growth=args.max_area_growth,
+        fixed_footprint=False,
+        objective="timing",
+    ))
 
 
 def cmd_report(args: argparse.Namespace) -> int:
@@ -187,21 +315,11 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_stub(name: str) -> Callable[[argparse.Namespace], int]:
-    def _fn(_args: argparse.Namespace) -> int:
-        if not shutil.which("openroad"):
-            print(f"[ptc {name}] UNAVAILABLE: requires OpenROAD/ORFS container (run via GitHub Actions workflows).", file=sys.stderr)
-            return 3
-        print(f"[ptc {name}] Ready — invoke scripts/run_benchmark_experiment.py or flows/tcl/eco_extract_and_apply.tcl.")
-        return 0
-    return _fn
-
-
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="ptc", description="Timing Closure & PPA Framework CLI (autonomy-v3)")
+    ap = argparse.ArgumentParser(prog="ptc", description="SiliconClosure Studio v4.0 CLI")
     sub = ap.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("doctor", help="Check environment tools and disk space")
+    sub.add_parser("doctor", help="Check host resources and local EDA runtime backends")
 
     p_val = sub.add_parser("validate", help="Run claim_audit.py and JSON schema validation")
     p_val.add_argument("files", nargs="*", type=Path)
@@ -209,22 +327,62 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp = sub.add_parser("compare", help="Compare baseline and candidate metrics.json")
     p_cmp.add_argument("--baseline", type=Path, required=True)
     p_cmp.add_argument("--candidate", type=Path, required=True)
+    p_cmp.add_argument("--max-area-growth", type=float, default=2.0)
     p_cmp.add_argument("--strict", action="store_true")
+
+    p_run = sub.add_parser("run", help="Execute a REAL RTL-to-GDSII flow via local runtime")
+    p_run.add_argument("--top", required=True)
+    p_run.add_argument("--rtl", nargs="+", required=True)
+    p_run.add_argument("--sdc", type=Path, default=None)
+    p_run.add_argument("--platform", default="sky130hd")
+    p_run.add_argument("--clock", type=float, default=10.0)
+    p_run.add_argument("--util", type=int, default=45)
+    p_run.add_argument("--density", type=float, default=0.65)
+    p_run.add_argument("--abc-area", type=int, default=0)
+    p_run.add_argument("--tns-end-percent", type=int, default=100)
+    p_run.add_argument("--die-area", default=None)
+    p_run.add_argument("--core-area", default=None)
+    p_run.add_argument("--stage", default=None, choices=["synth", "floorplan", "place", "cts", "grt", "global_route", "route", "finish"])
+    p_run.add_argument("--label", default="cli")
+    p_run.add_argument("--out-dir", type=Path, default=None)
+
+    p_opt = sub.add_parser("optimize", help="Execute multi-trial real-EDA optimization")
+    p_opt.add_argument("--top", required=True)
+    p_opt.add_argument("--rtl", nargs="+", required=True)
+    p_opt.add_argument("--sdc", type=Path, default=None)
+    p_opt.add_argument("--platform", default="sky130hd")
+    p_opt.add_argument("--clock", type=float, default=6.5)
+    p_opt.add_argument("--budget", type=int, default=3)
+    p_opt.add_argument("--objective", default="balanced_ppa")
+    p_opt.add_argument("--max-area-growth", type=float, default=2.0)
+    p_opt.add_argument("--fixed-footprint", action="store_true")
+    p_opt.add_argument("--out-dir", type=Path, default=Path("out/optimize"))
+
+    p_eco = sub.add_parser("eco", help="Execute post-CTS/route ECO with rollback")
+    p_eco.add_argument("--pre-odb", type=Path, required=True)
+    p_eco.add_argument("--sdc", type=Path, required=True)
+    p_eco.add_argument("--spef", type=Path, default=None)
+    p_eco.add_argument("--platform", default="sky130hd")
+    p_eco.add_argument("--setup-margin", type=float, default=0.05)
+    p_eco.add_argument("--hold-margin", type=float, default=0.05)
+    p_eco.add_argument("--tns-pct", type=int, default=100)
+    p_eco.add_argument("--max-area-growth", type=float, default=2.0)
+    p_eco.add_argument("--out-dir", type=Path, default=Path("out/eco"))
 
     p_auto = sub.add_parser("autoclose", help="Autonomous closure loop / exit-code gate")
     p_auto.add_argument("--design", default="simd_mac_engine")
+    p_auto.add_argument("--rtl", nargs="*", default=None)
+    p_auto.add_argument("--sdc", type=Path, default=None)
     p_auto.add_argument("--platform", default="sky130hd")
     p_auto.add_argument("--clock", type=float, default=6.5)
-    p_auto.add_argument("--budget", type=int, default=8)
+    p_auto.add_argument("--budget", type=int, default=3)
+    p_auto.add_argument("--max-area-growth", type=float, default=2.0)
     p_auto.add_argument("--metrics-json", type=Path, default=None)
     p_auto.add_argument("--out-dir", type=Path, default=Path("out/autoclose"))
 
     p_rep = sub.add_parser("report", help="Generate docs/ABLATION.md from real JSON artifacts")
     p_rep.add_argument("--in-dir", type=Path, required=True)
     p_rep.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "ABLATION.md")
-
-    for name in ("run", "optimize", "eco"):
-        sub.add_parser(name, help=f"Execute {name} stage (requires ORFS container)")
     return ap
 
 
@@ -236,9 +394,9 @@ def main() -> None:
         "compare": cmd_compare,
         "autoclose": cmd_autoclose,
         "report": cmd_report,
-        "run": cmd_stub("run"),
-        "optimize": cmd_stub("optimize"),
-        "eco": cmd_stub("eco"),
+        "run": cmd_run,
+        "optimize": cmd_optimize,
+        "eco": cmd_eco,
     }
     sys.exit(dispatch[args.command](args))
 

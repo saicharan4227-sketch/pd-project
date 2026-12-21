@@ -89,10 +89,12 @@ def run_single_trial(
         env[k] = str(v)
 
     t0 = time.time()
-    subprocess.run(
+    clean_proc = subprocess.run(
         ["make", f"DESIGN_CONFIG={config_mk}", "clean_all"],
-        cwd=orfs_flow_dir, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+        cwd=orfs_flow_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
+    if clean_proc.returncode != 0:
+        print(f"[bench] WARN: clean_all returned rc={clean_proc.returncode} for {run_id}", flush=True)
     with log_file.open("w", encoding="utf-8") as lf:
         proc = subprocess.run(["make", f"DESIGN_CONFIG={config_mk}"], cwd=orfs_flow_dir, env=env, stdout=lf, stderr=subprocess.STDOUT)
     elapsed_s = round(time.time() - t0, 2)
@@ -118,20 +120,34 @@ def run_single_trial(
     sta_dir.mkdir(parents=True, exist_ok=True)
 
     odb_file = orfs_results / "6_final.odb"
+    sdc_file = orfs_results / "6_final.sdc"
+    spef_file = orfs_results / "6_final.spef"
     if odb_file.is_file() and sta_tcl.is_file():
         lib_dir = orfs_flow_dir / "platforms" / platform / "lib"
         tt_libs = sorted(str(p) for p in lib_dir.glob("*tt*.lib")) if lib_dir.is_dir() else []
-        lib_file = tt_libs[0] if tt_libs else ""
+        lib_file = " ".join(tt_libs) if tt_libs else ""
+        if not sdc_file.is_file():
+            raise RuntimeError(f"Missing routed SDC for {run_id}: {sdc_file}")
         sta_env = env.copy()
         sta_env.update({
             "ODB_FILE": str(odb_file),
-            "SDC_FILE": str(orfs_results / "6_final.sdc"),
-            "SPEF_FILE": str(orfs_results / "6_final.spef"),
+            "SDC_FILE": str(sdc_file),
+            "SPEF_FILE": str(spef_file) if spef_file.is_file() else "",
             "LIB_FILES": lib_file,
             "OUT_DIR": str(sta_dir),
         })
         with (run_out / "sta_post_route.log").open("w", encoding="utf-8") as sf:
-            subprocess.run(["openroad", "-exit", str(sta_tcl)], env=sta_env, stdout=sf, stderr=subprocess.STDOUT)
+            sta_proc = subprocess.run(["openroad", "-exit", str(sta_tcl)], env=sta_env, stdout=sf, stderr=subprocess.STDOUT)
+        if sta_proc.returncode != 0:
+            return {
+                "run_id": run_id,
+                "status": "failed",
+                "elapsed_s": elapsed_s,
+                "params": params,
+                "error": f"post_route_sta.tcl failed with rc={sta_proc.returncode}",
+                "metrics": {},
+                "provenance": prov,
+            }
 
     metrics = parse_run(
         run_dir=run_out, orfs_logs_dir=orfs_logs, orfs_reports_dir=orfs_reports,

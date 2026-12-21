@@ -143,7 +143,7 @@ def run_eco_loop(
     initial: EcoState,
     options: List[EcoOptionSet],
     apply_fn: Callable[[EcoOptionSet, EcoState], EcoState],
-    max_area_growth_pct: float = 5.0,
+    max_area_growth_pct: float = 2.0,
     max_no_improve: int = 2,
 ) -> Dict[str, Any]:
     """
@@ -177,8 +177,12 @@ def run_eco_loop(
             action, reason = "rollback", "illegal_placement"
         elif cand.area_um2 > max_area:
             action, reason = "rollback", f"area_budget_exceeded ({cand.area_um2:.1f} > {max_area:.1f})"
+        elif best.wns_hold_ns >= 0.0 and cand.wns_hold_ns < 0.0:
+            action, reason = "rollback", "introduced_hold_violation"
         elif cand.wns_hold_ns < 0.0 and cand.wns_hold_ns < best.wns_hold_ns:
             action, reason = "rollback", "hold_regressed"
+        elif best.wns_setup_ns >= 0.0 and cand.wns_setup_ns < 0.0:
+            action, reason = "rollback", "introduced_setup_violation"
         elif cand.wns_setup_ns < best.wns_setup_ns - 1e-6:
             action, reason = "rollback", "setup_wns_regressed"
         elif abs(cand.wns_setup_ns - best.wns_setup_ns) <= 1e-6 and cand.tns_setup_ns <= best.tns_setup_ns:

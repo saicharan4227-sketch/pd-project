@@ -36,15 +36,38 @@ def evaluate_run_feasibility(metrics: Dict[str, Any]) -> Dict[str, Any]:
     elif wns_h < 0:
         violations.append(f"hold_violation={wns_h:.4f}ns")
 
-    feasible = len(violations) == 0
     wns_s = timing.get("wns_setup_ns")
-    closed = feasible and (wns_s is not None and wns_s >= 0)
+    tns_s = timing.get("tns_setup_ns")
+    tns_h = timing.get("tns_hold_ns")
+    sv_ep = timing.get("setup_violation_count")
+    hv_ep = timing.get("hold_violation_count")
+
     if wns_s is None:
         violations.append("missing_wns_setup")
     elif wns_s < 0:
         violations.append(f"setup_violation={wns_s:.4f}ns")
+    if tns_s is not None and tns_s < 0:
+        violations.append(f"setup_tns={tns_s:.4f}ns")
+    if tns_h is not None and tns_h < 0:
+        violations.append(f"hold_tns={tns_h:.4f}ns")
+    if sv_ep is not None and sv_ep > 0:
+        violations.append(f"setup_violating_endpoints={sv_ep}")
+    if hv_ep is not None and hv_ep > 0:
+        violations.append(f"hold_violating_endpoints={hv_ep}")
 
-    return {"feasible": feasible, "closed": closed, "violations": violations}
+    physically_feasible = not any(
+        v.startswith(("missing_drt", "drc_violations", "antenna_violations", "missing_wns_hold", "hold_violation"))
+        for v in violations
+    )
+    feasible = len(violations) == 0
+    closed = feasible
+    return {
+        "feasible": feasible,
+        "physically_feasible": physically_feasible,
+        "closed": closed,
+        "timing_closed": closed,
+        "violations": violations,
+    }
 
 
 def objective_vector(metrics: Dict[str, Any]) -> Optional[Tuple[float, float, float, float]]:
