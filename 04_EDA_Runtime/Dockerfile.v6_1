@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+# SiliconClosure Studio 6.0 Stabilization Runtime (`siliconclosure-studio:2.1.0`)
+# Adds:
+#   - Tim Edwards VLSI netgen-lvs 1.5.291 compiled cleanly with -std=gnu17 (GCC 15)
+#   - open_pdks Apache-2.0 sky130A.tech (Magic DRC) & sky130A_setup.tcl (Netgen LVS)
+FROM siliconclosure-studio:2.0.0
+
+USER root
+RUN apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        build-essential autoconf curl ca-certificates m4 tcl-dev tk-dev libx11-dev python3 \
+    && mkdir -p /tmp/ng_build /opt/pdk_decks \
+    && curl -fsSL https://github.com/RTimothyEdwards/netgen/archive/refs/tags/1.5.291.tar.gz \
+       | tar -xz -C /tmp/ng_build \
+    && cd /tmp/ng_build/netgen-1.5.291 \
+    && CFLAGS="-O2 -std=gnu17 -fPIC" ./configure --prefix=/usr/local --with-tcl=/usr/lib/x86_64-linux-gnu --with-tk=/usr/lib/x86_64-linux-gnu \
+    && make -j2 \
+    && make install \
+    && cd / \
+    && rm -rf /tmp/ng_build \
+    && curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/open_pdks/master/common/preproc.py -o /tmp/preproc.py \
+    && curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/open_pdks/master/sky130/magic/sky130.tech -o /tmp/sky130.tech.in \
+    && curl -fsSL https://raw.githubusercontent.com/RTimothyEdwards/open_pdks/master/sky130/netgen/sky130_setup.tcl -o /opt/pdk_decks/sky130A_setup.tcl \
+    && python3 /tmp/preproc.py -DTECHNAME=sky130A -DREVISION=1.0 -DMETAL5 -DMIM -DREDISTRIBUTION -DCU_PINS=0 /tmp/sky130.tech.in /opt/pdk_decks/sky130A.tech \
+    && cp /tmp/sky130.tech.in /opt/pdk_decks/sky130.tech.in \
+    && rm -f /tmp/preproc.py /tmp/sky130.tech.in \
+    && test -s /opt/pdk_decks/sky130A.tech \
+    && test -s /opt/pdk_decks/sky130A_setup.tcl \
+    && apt-get purge -y --auto-remove build-essential autoconf m4 \
+    && rm -rf /var/lib/apt/lists/* \
+    && netgen -batch quit 2>&1 | head -n 5

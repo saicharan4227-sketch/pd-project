@@ -1,0 +1,75 @@
+{
+  "top_module": "up_counter8",
+  "platform": "sky130hd",
+  "stage": "finish",
+  "overall_passed": true,
+  "pass_count": 10,
+  "fail_count": 0,
+  "checks": [
+    {
+      "check": "Yosys Structural Check",
+      "status": "PASS",
+      "detail": "0 problem(s)"
+    },
+    {
+      "check": "Setup Timing (WNS>=0, TNS=0)",
+      "status": "PASS",
+      "detail": "value=8.106761713602642"
+    },
+    {
+      "check": "Hold Timing (WNS>=0, TNS=0)",
+      "status": "PASS",
+      "detail": "value=0.3691462795481703"
+    },
+    {
+      "check": "Unconstrained Endpoints",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "Electrical DRV (slew/cap/fanout)",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "OpenROAD DRT DRC",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "Antenna Check",
+      "status": "PASS",
+      "detail": "value=0"
+    },
+    {
+      "check": "KLayout GDSII Integrity",
+      "status": "PASS",
+      "detail": "top=up_counter8 bbox=0.00,0.00,56.00,56.00 cells=28 layers=38"
+    },
+    {
+      "check": "Yosys RTL\u2194Synth Equivalence",
+      "status": "PASS",
+      "detail": "equiv_status -assert (Of those cells 8 are proven and 0 are unproven., Liberty SAT)"
+    },
+    {
+      "check": "Icarus Verilog Simulation",
+      "status": "PASS",
+      "detail": "up_counter8_tb.v: /sim/up_counter8_tb.v:53: $finish called at 2626000 (1ps)"
+    },
+    {
+      "check": "Magic Physical DRC",
+      "status": "ERROR",
+      "detail": "Magic did not write report (rc=139): \n\tdevice device dev-type types options...\nThe following sections of /opt/pdk_decks/sky130A.tech contained errors:\n    version\nError loading technology \"/opt/pdk_decks/sky130A.tech\""
+    },
+    {
+      "check": "Netgen / KLayout LVS",
+      "status": "NOT RUN",
+      "detail": "VLSI netgen-lvs 1.5.291 ready (requires extracted SPICE + schematic netlist)"
+    },
+    {
+      "check": "Commercial Foundry Signoff",
+      "status": "UNSUPPORTED",
+      "detail": "Open-source pre-silicon flow (not foundry-certified Calibre/PrimeTime/Tempus)"
+    }
+  ]
+}

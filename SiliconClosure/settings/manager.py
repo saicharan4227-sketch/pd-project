@@ -34,7 +34,7 @@ class StudioSettings:
     cpu_threads: int = 2
     memory_limit_gb: float = 2.0
     sequential_jobs: bool = True
-    docker_image: str = "siliconclosure-studio:2.0.0"
+    docker_image: str = "siliconclosure-studio:2.1.0"
     openroad_path: str = ""
     yosys_path: str = ""
     klayout_path: str = ""
@@ -136,7 +136,12 @@ class SettingsManager:
             valid_keys = set(StudioSettings.__dataclass_fields__.keys())
             filtered = {k: v for k, v in raw.items() if k in valid_keys}
             s = StudioSettings(**filtered)
-            return s if not s.validate() else StudioSettings()
+            if s.validate():
+                return StudioSettings()
+            # Auto-upgrade legacy pinned default image so new verification tools activate
+            if s.docker_image in ("siliconclosure-studio:1.1.0", "siliconclosure-studio:2.0.0"):
+                s.docker_image = "siliconclosure-studio:2.1.0"
+            return s
         except Exception:
             return StudioSettings()
 

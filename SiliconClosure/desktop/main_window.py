@@ -409,12 +409,14 @@ class SiliconClosureMainWindow(QMainWindow):
         ])
         self.tbl_paths.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.tbl_paths.itemSelectionChanged.connect(self._on_path_selected)
+        self.tbl_paths.cellDoubleClicked.connect(lambda r, _c: self._crossprobe_path_row(r, zoom_to=True))
         t_split.addWidget(self.tbl_paths)
 
         bot_split = QSplitter(Qt.Orientation.Horizontal)
         self.tbl_steps = QTableWidget(0, 7)
         self.tbl_steps.setHorizontalHeaderLabels(["Pin", "Cell / Net", "Fanout", "Cap (pF)", "Slew (ns)", "Incr (ns)", "Cum (ns)"])
         self.tbl_steps.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        self.tbl_steps.cellDoubleClicked.connect(self._on_step_double_clicked)
         bot_split.addWidget(self.tbl_steps)
         self.timing_chart = MplChartWidget(width=4.2, height=2.2, parent=self)
         bot_split.addWidget(self.timing_chart)
@@ -917,8 +919,11 @@ class SiliconClosureMainWindow(QMainWindow):
         def _on_gds_done(ok: bool, msg: str) -> None:
             self.progress.setRange(0, 100); self.progress.setValue(100 if ok else 0)
             if ok:
-                self.layout_viewer.load_image(Path(msg), caption=f"KLayout GDSII ({plat}) — {gds.name}")
-                self._log("KLAYOUT", f"Rendered genuine GDSII preview: {msg}")
+                png_p = Path(msg)
+                meta_p = png_p.with_suffix(".meta.json")
+                gds_meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.is_file() else None
+                self.layout_viewer.load_image(png_p, caption=f"KLayout GDSII ({plat}) — {gds.name}", gds_meta=gds_meta)
+                self._log("KLAYOUT", f"Rendered genuine interactive GDSII: {msg} (meta={'yes' if gds_meta else 'no'})")
             else:
                 self._log("ERROR", f"KLayout GDS render failed: {msg}")
                 QMessageBox.warning(self, "KLayout Render Failed", msg)
@@ -1050,6 +1055,7 @@ class SiliconClosureMainWindow(QMainWindow):
         self.tabs.setCurrentIndex(0)
 
     def _try_load_layout_in_dir(self, out_dir: Path) -> None:
+        self.layout_viewer.clear_gds_image()
         def_p = out_dir / "6_final.def"
         csv_p = out_dir / "sta_reports" / "cell_coords.csv"
         sum_p = out_dir / "sta_reports" / "sta_summary.rpt"
@@ -1194,21 +1200,79 @@ class SiliconClosureMainWindow(QMainWindow):
         sel = self.tbl_paths.selectionModel().selectedRows()
         if not sel or not self.active_paths:
             return
-        idx = sel[0].row()
-        if idx >= len(self.active_paths):
+        self._crossprobe_path_row(sel[0].row(), zoom_to=False)
+
+    def _crossprobe_path_row(self, idx: int, *, zoom_to: bool = True) -> None:
+        if idx < 0 or idx >= len(self.active_paths):
             return
         path = self.active_paths[idx]
         self.tbl_steps.setRowCount(0)
-        insts: List[str] = []
+        clock_insts: List[str] = []
+        data_insts: List[str] = []
         for i, st in enumerate(path.steps):
             self.tbl_steps.insertRow(i)
             for ci, v in enumerate([st.pin, st.cell_or_net, st.fanout, st.cap_pf, st.slew_ns, st.incr_delay_ns, st.cum_delay_ns]):
                 self.tbl_steps.setItem(i, ci, QTableWidgetItem(self._fmt_na(v)))
-            if "/" in st.pin and st.cell_or_net not in ("in", "out", "net"):
-                insts.append(st.pin.split("/")[0])
-        matched = self.layout_viewer.highlight_instances(insts)
+            leaf = st.pin.split("/")[0] if "/" in st.pin else st.pin
+            cname = str(st.cell_or_net or "").lower()
+            if "clkbuf" in leaf.lower() or "clk" in cname or (st.pin.upper().endswith("/CLK") and cname != "in"):
+                if leaf not in clock_insts and cname not in ("in", "out", "net"):
+                    clock_insts.append(leaf)
+            elif cname not in ("net",):
+                if leaf not in data_insts:
+                    data_insts.append(leaf)
+
+        matched, missing = self.layout_viewer.highlight_path_detailed(
+            data_names=data_insts,
+            clock_names=clock_insts,
+            startpoint=path.startpoint,
+            endpoint=path.endpoint,
+            zoom_to=zoom_to,
+        )
+        if zoom_to:
+            self.tabs.setCurrentIndex(0)
+            self.props_text.setPlainText(json.dumps({
+                "kind": "timing_path",
+                "startpoint": path.startpoint,
+                "endpoint": path.endpoint,
+                "slack_ns": path.slack_ns,
+                "stages": path.logic_stages,
+                "cell_delay_ns": path.cell_delay_ns,
+                "net_delay_ns": path.net_delay_ns,
+                "matched_objects": matched,
+                "unmapped_objects": missing,
+            }, indent=2))
         if matched:
-            self._log("XPROBE", f"Highlighted {matched} cells on path '{path.startpoint} → {path.endpoint}'.")
+            self._log("XPROBE", f"Highlighted {len(matched)} object(s) (clock={len(clock_insts)}, data={len(data_insts)}) on '{path.startpoint} → {path.endpoint}'.")
+        elif zoom_to:
+            self._log("WARN", f"Could not map timing path '{path.startpoint} → {path.endpoint}' to layout geometry (unmapped: {missing[:5]}).")
+
+    def _on_step_double_clicked(self, row: int, _col: int) -> None:
+        item = self.tbl_steps.item(row, 0)
+        if not item:
+            return
+        pin_name = item.text().strip()
+        cell_type = self.tbl_steps.item(row, 1).text().strip() if self.tbl_steps.item(row, 1) else ""
+        if cell_type.lower() == "net":
+            cnt = self.layout_viewer.highlight_net(pin_name)
+            if cnt:
+                self.tabs.setCurrentIndex(0)
+                self._log("XPROBE", f"Highlighted net '{pin_name}' ({cnt} segments).")
+            else:
+                self._log("WARN", f"Net '{pin_name}' not found in loaded DEF geometry.")
+            return
+        matched, missing = self.layout_viewer.highlight_path_detailed(
+            data_names=[pin_name],
+            startpoint=pin_name,
+            zoom_to=True,
+        )
+        if matched:
+            self.tabs.setCurrentIndex(0)
+            self.props_text.setPlainText(json.dumps({"kind": "timing_pin", "pin": pin_name, "cell_type": cell_type, "matched": matched}, indent=2))
+            self._log("XPROBE", f"Zoomed to '{pin_name}' ({matched[0]}).")
+        else:
+            self._log("WARN", f"Timing pin/cell '{pin_name}' could not be mapped to layout geometry.")
+            QMessageBox.information(self, "Object Not Mapped", f"Could not locate '{pin_name}' in the currently loaded layout.")
 
     def _show_selected_object(self, info: Dict[str, Any]) -> None:
         self.props_text.setPlainText(json.dumps(info, indent=2))

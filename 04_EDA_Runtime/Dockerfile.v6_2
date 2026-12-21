@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Installs all 4 preprocessed open_pdks sky130A-*.tech include files right next to
+# sky130A.tech in /opt/pdk_decks/ so Magic 8.3.105 loads cifout, cifin, drc, and extract!
+FROM siliconclosure-studio:2.1.0
+
+USER root
+RUN mkdir -p /tmp/sky_m \
+    && curl -fsSL "https://raw.githubusercontent.com/RTimothyEdwards/open_pdks/master/common/preproc.py" -o /tmp/preproc.py \
+    && for s in "" "-cifin" "-cifout" "-drc" "-extract"; do \
+         curl -fsSL "https://raw.githubusercontent.com/RTimothyEdwards/open_pdks/master/sky130/magic/sky130${s}.tech" -o "/tmp/sky_m/sky130${s}.tech" \
+         && python3 /tmp/preproc.py -DTECHNAME=sky130A -DREVISION=1.0 -DMETAL5 -DMIM -DREDISTRIBUTION -DCU_PINS=0 "/tmp/sky_m/sky130${s}.tech" "/opt/pdk_decks/sky130A${s}.tech"; \
+       done \
+    && rm -rf /tmp/sky_m /tmp/preproc.py \
+    && ls -la /opt/pdk_decks/

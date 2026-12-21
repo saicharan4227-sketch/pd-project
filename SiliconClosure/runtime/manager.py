@@ -38,6 +38,7 @@ ORFS_PATH_PREFIX = (
     "/opt/orfs-python/bin"
 )
 PREFERRED_IMAGES = [
+    "siliconclosure-studio:2.1.0",
     "siliconclosure-studio:2.0.0",
     "siliconclosure-studio:1.1.0",
     "siliconclosure-studio:latest",
@@ -276,7 +277,9 @@ class RuntimeManager:
             "echo VERI=$(command -v verilator >/dev/null 2>&1 && echo 1 || echo 0); "
             "echo GTK=$(command -v gtkwave >/dev/null 2>&1 && echo 1 || echo 0); "
             "echo MAGIC=$(command -v magic >/dev/null 2>&1 && echo 1 || echo 0); "
-            "echo NETGEN=$( (command -v netgen >/dev/null 2>&1 && netgen -batch quit 2>&1 | grep -qi 'LVS' ) && echo 1 || echo 0 ); "
+            "echo MAGIC_TECH=$(test -s /opt/pdk_decks/sky130A.tech && echo 1 || echo 0); "
+            "echo NETGEN=$( (command -v netgen >/dev/null 2>&1 && netgen -batch quit 2>&1 | grep -qiE 'netgen 1\\.|LVS') && echo 1 || echo 0 ); "
+            "echo NETGEN_SETUP=$(test -s /opt/pdk_decks/sky130A_setup.tcl && echo 1 || echo 0); "
             "echo SKY130V=$( (test -f /opt/pdk_models/sky130_fd_sc_hd.v && test -f /opt/pdk_models/primitives.v) && echo 1 || echo 0 ); "
             "echo PLATS=$(ls /OpenROAD-flow-scripts/flow/platforms/ 2>/dev/null | tr '\\n' ',')"
         )
