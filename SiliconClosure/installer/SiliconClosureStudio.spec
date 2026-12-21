@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller specification for SiliconClosure Studio v4.0 Professional
+# PyInstaller specification for SiliconClosure Studio v5.0 Engineering Edition
 from pathlib import Path
 
 repo_root = Path(SPECPATH).resolve().parents[1]
@@ -21,16 +21,23 @@ hiddenimports = [
     "SiliconClosure.database.store",
     "SiliconClosure.design_import.validator",
     "SiliconClosure.optimization.engine",
+    "SiliconClosure.optimization.workspace_runner",
     "SiliconClosure.reporting.exporter",
     "SiliconClosure.runtime.manager",
+    "SiliconClosure.settings",
+    "SiliconClosure.settings.manager",
     "SiliconClosure.timing.feasibility",
     "SiliconClosure.timing.path_browser",
+    "SiliconClosure.timing.stage_validation",
     "SiliconClosure.verification.checker",
+    "SiliconClosure.verification.runner",
     "SiliconClosure.visualization.def_parser",
+    "SiliconClosure.desktop.dialogs",
     "SiliconClosure.desktop.main_window",
     "SiliconClosure.desktop.layout_viewer",
     "SiliconClosure.desktop.project_wizard",
     "SiliconClosure.desktop.theme",
+    "matplotlib.backends.backend_qtagg",
     "openpyxl",
     "reportlab",
     "jsonschema",
@@ -59,7 +66,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="SiliconClosure-Studio-4.0",
+    name="SiliconClosure-Studio-5.0",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -75,5 +82,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="SiliconClosure-Studio-4.0",
+    name="SiliconClosure-Studio-5.0",
 )

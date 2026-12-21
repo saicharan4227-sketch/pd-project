@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 """
-SiliconClosure/desktop/main.py — Desktop application entry point.
+SiliconClosure/desktop/main.py — Desktop entry point (v5.0 Engineering Edition).
+Supports optional `--open-project <name>` flag for instant project loading.
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 import traceback
 from pathlib import Path
@@ -20,16 +22,19 @@ from SiliconClosure.desktop.main_window import SiliconClosureMainWindow  # noqa:
 
 
 def main() -> int:
-    app = QApplication(sys.argv)
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--open-project", default=None)
+    args, qt_args = ap.parse_known_args()
+
+    app = QApplication([sys.argv[0]] + qt_args)
     app.setApplicationName(__app_name__)
     app.setApplicationVersion(__version_label__)
     try:
-        win = SiliconClosureMainWindow()
+        win = SiliconClosureMainWindow(auto_open_project=args.open_project)
         win.show()
         return app.exec()
     except Exception:
-        tb = traceback.format_exc()
-        QMessageBox.critical(None, f"{__app_name__} — Fatal Startup Error", tb)
+        QMessageBox.critical(None, f"{__app_name__} — Fatal Startup Error", traceback.format_exc())
         return 1
 
 

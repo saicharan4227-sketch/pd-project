@@ -17,3 +17,8 @@ dist/
 08_Physical_Layouts/*_v4_live.*
 08_Physical_Layouts/*_v5_live.*
 01_Source_Code/
+
+# Bulky v5 live validation workspaces (keep JSON summaries only)
+verified_outputs/v5_validation/*_run/
+verified_outputs/v5_validation/up_counter8_fail_0p5ns/
+out/

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Self-contained Windows Setup Wizard for SiliconClosure Studio v4.0 Professional
+// Self-contained Windows Setup Wizard for SiliconClosure Studio v5.0 Engineering Edition
 // Compiled with Windows built-in csc.exe (.NET Framework 4.x). Not code-signed.
 
 using System;
@@ -11,11 +11,11 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("SiliconClosure Studio 4.0 Setup")]
-[assembly: AssemblyDescription("Windows installer for SiliconClosure Studio v4.0 Professional. Preserves user projects on upgrade/uninstall. Not code-signed.")]
-[assembly: AssemblyProduct("SiliconClosure Studio 4.0")]
-[assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("4.0.0.0")]
+[assembly: AssemblyTitle("SiliconClosure Studio 5.0 Setup")]
+[assembly: AssemblyDescription("Windows installer for SiliconClosure Studio v5.0 Engineering Edition. Preserves user projects on upgrade/uninstall. Not code-signed.")]
+[assembly: AssemblyProduct("SiliconClosure Studio 5.0")]
+[assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyFileVersion("5.0.0.0")]
 
 namespace SiliconClosureSetup
 {
@@ -32,7 +32,7 @@ namespace SiliconClosureSetup
 
         public SetupForm()
         {
-            Text = "SiliconClosure Studio v4.0 Professional — Setup";
+            Text = "SiliconClosure Studio v5.0 Engineering Edition — Setup";
             Size = new Size(560, 390);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -44,7 +44,7 @@ namespace SiliconClosureSetup
 
             var title = new Label
             {
-                Text = "SiliconClosure Studio v4.0 Setup",
+                Text = "SiliconClosure Studio v5.0 Setup",
                 Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(88, 166, 255),
                 Location = new Point(24, 18),
@@ -61,7 +61,7 @@ namespace SiliconClosureSetup
             string defaultDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Programs",
-                "SiliconClosure Studio 4.0"
+                "SiliconClosure Studio 5.0"
             );
 
             var dirLbl = new Label { Text = "Installation Folder:", Location = new Point(24, 102), Size = new Size(200, 20) };
@@ -106,7 +106,7 @@ namespace SiliconClosureSetup
 
             _installBtn = new Button
             {
-                Text = "Install SiliconClosure Studio 4.0",
+                Text = "Install SiliconClosure Studio 5.0",
                 Location = new Point(24, 306),
                 Size = new Size(500, 38),
                 BackColor = Color.FromArgb(35, 134, 54),
@@ -189,32 +189,32 @@ namespace SiliconClosureSetup
                         }
                     }
 
-                    string exePath = Path.Combine(targetDir, "SiliconClosure-Studio-4.0.exe");
+                    string exePath = Path.Combine(targetDir, "SiliconClosure-Studio-5.0.exe");
                     if (!File.Exists(exePath))
                         throw new InvalidOperationException("Main executable missing after extraction: " + exePath);
 
                     // Create safe uninstaller script that preserves user projects
-                    string uninst = Path.Combine(targetDir, "Uninstall-SiliconClosure-4.0.bat");
+                    string uninst = Path.Combine(targetDir, "Uninstall-SiliconClosure-5.0.bat");
                     File.WriteAllText(uninst,
                         "@echo off\r\n" +
-                        "echo Uninstalling SiliconClosure Studio 4.0 (user projects are preserved)...\r\n" +
-                        "del \"%USERPROFILE%\\Desktop\\SiliconClosure Studio 4.0.lnk\" 2>nul\r\n" +
-                        "del \"%USERPROFILE%\\OneDrive\\Desktop\\SiliconClosure Studio 4.0.lnk\" 2>nul\r\n" +
-                        "del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\SiliconClosure Studio 4.0.lnk\" 2>nul\r\n" +
+                        "echo Uninstalling SiliconClosure Studio 5.0 (user projects are preserved)...\r\n" +
+                        "del \"%USERPROFILE%\\Desktop\\SiliconClosure Studio 5.0.lnk\" 2>nul\r\n" +
+                        "del \"%USERPROFILE%\\OneDrive\\Desktop\\SiliconClosure Studio 5.0.lnk\" 2>nul\r\n" +
+                        "del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\SiliconClosure Studio 5.0.lnk\" 2>nul\r\n" +
                         "echo Remove application folder manually after close if in use: \"" + targetDir + "\"\r\n" +
                         "pause\r\n");
 
                     SetStatus("Creating shortcuts...", 90);
                     if (mkDesk)
-                        CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SiliconClosure Studio 4.0.lnk"), exePath, targetDir);
+                        CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SiliconClosure Studio 5.0.lnk"), exePath, targetDir);
                     if (mkStart)
-                        CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SiliconClosure Studio 4.0.lnk"), exePath, targetDir);
+                        CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SiliconClosure Studio 5.0.lnk"), exePath, targetDir);
 
                     SetStatus("Installation complete!", 100);
                     BeginInvoke(new Action(() =>
                     {
                         MessageBox.Show(
-                            "SiliconClosure Studio v4.0 installed successfully!\r\n\r\n" +
+                            "SiliconClosure Studio v5.0 Engineering Edition installed successfully!\r\n\r\n" +
                             "Location: " + targetDir + "\r\n" +
                             "User projects are stored safely in %USERPROFILE%\\SiliconClosureProjects.",
                             "Setup Complete",
@@ -248,7 +248,7 @@ namespace SiliconClosureSetup
             object shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
             shortcut.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetExe });
             shortcut.GetType().InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workDir });
-            shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "SiliconClosure Studio v4.0 Professional" });
+            shortcut.GetType().InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "SiliconClosure Studio v5.0 Engineering Edition" });
             shortcut.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
         }
 

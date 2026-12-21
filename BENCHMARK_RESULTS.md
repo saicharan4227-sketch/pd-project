@@ -1,11 +1,32 @@
 # Benchmark Results (`BENCHMARK_RESULTS.md`)
 
-**SiliconClosure Studio v4.0 Professional**
+**SiliconClosure Studio v5.0 Engineering Edition**
 **Runtime:** Local Docker Desktop `29.10.2` (`siliconclosure-studio:1.1.0`, `OpenROAD 26Q4-3723-ge545fa7c8a`, `Yosys 0.68+post`)
-**Host Hardware:** Windows 10, 8 CPUs, `7.69 GB` host RAM (`~1.92 GB` Docker VM RAM), `247.7 GB` free disk
+**Host Hardware:** Windows, ASUS VivoBook (Intel Core i3-1215U, 8 CPUs logical, `7.69 GB` host RAM, `~1.92 GB` Docker VM RAM)
 **PDK:** SkyWater `sky130hd` (`sky130_fd_sc_hd__tt_025C_1v80.lib` — 130 nm planar open-source PDK)
 
 *All power values below are vectorless pre-silicon OpenSTA estimates, NOT measured silicon power.*
+
+## Live v5.0 Local RTL-to-GDSII Executions (`POST_ROUTE_SPEF`)
+
+| Design | Clock (ns) | Setup WNS (ns) | Setup TNS (ns) | Hold WNS (ns) | Fmax (MHz) | Die Area (µm²) | Std-Cell Area (µm²) | Util (%) | Detailed WL (µm) | Vias | DRT DRC | Est. Power (mW)* | Exit / Closed |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `up_counter8` (v4/v5 ref, `full_20261221_100216_99d0`) | `10.0` | `+8.106762` | `0.0` | `+0.369146` | `528.2` | `3,136.0` | `359.09` | `20.35` | `659.0` | `268` | `0` | `0.059211` | `0` / **YES** |
+| `up_counter8` (**deliberate fail**, `0.5 ns`) | `0.5` | **`-0.810484`** | **`-10.366674`** | `+0.051075` | `763.08` | `3,136.0` | — | — | — | — | — | — | **`2` / NO** (`16` ep) |
+| `router_1x3` (clean-room MIT) | `10.0` | `+7.057919` | `0.0` | `+0.405571` | `339.9` | `12,100.0` | `1,973.14` | `21.25` | `3,834.0` | `1,042` | `0` | `0.418268` | `0` / **YES** |
+| `spi_controller` (clean-room MIT) | `10.0` | `+6.523484` | `0.0` | `+0.391789` | `287.64` | `12,100.0` | `1,936.86` | `20.86` | `3,653.0` | `1,190` | `0` | `0.338502` | `0` / **YES** |
+
+### Real 3-Trial Fixed-Footprint Bayesian Optimization (`up_counter8`, `56×56 µm`, `10.0 ns`)
+
+| Trial | Strategy | `PLACE_DENSITY` | `ABC_AREA` | `ROUTING_LAYER_ADJUSTMENT` | Setup WNS (ns) | Hold WNS (ns) | Std-Cell Area (µm²) | Est. Power (µW)* | DRC | Reward | Closed |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0` | `baseline` | `0.550` | `0` | default | `+6.6899` | `+0.3800` | `359.09` | `61.04` | `0` | `159.9443` | **YES** |
+| `1` | `rule_seed` | `0.470` | `1` | default | `+6.7085` | `+0.3773` | `385.37` | `62.04` | `0` | `159.8816` | **YES** |
+| `2` | `bayesian_rbf_ei` | `0.602` | `0` | `0.275` | **`+6.7157`** | `+0.3721` | **`359.09`** | `61.48` | `0` | **`160.5890`** | **YES** |
+
+Result: `improved_over_baseline = True` (`+0.0258 ns` setup WNS at **identical die area `3,136.0 µm²` and identical std-cell area `359.09 µm²`**, `0` DRC across all trials). *Raw JSON: [`verified_outputs/v5_validation/up_counter8_opt_3trial.json`](verified_outputs/v5_validation/up_counter8_opt_3trial.json).*
+
+*Note on area definitions:* **Die Area** is the full chip bounding box (`DIEAREA`). **Core Area** is the placement/row region inside the die margins (`CORE_AREA`). **Std-Cell / Design Area** is the sum of placed standard-cell footprints (`design_area_um2` reported by OpenROAD). **Utilization (%)** = `design_area_um2 / core_area_um2 × 100`.
 
 ## Live v4.0 Local RTL-to-GDSII Executions (`POST_ROUTE_SPEF`)
 

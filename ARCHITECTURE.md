@@ -1,15 +1,16 @@
 # Architecture Specification (`ARCHITECTURE.md`)
 
-**SiliconClosure Studio v4.0 Professional**
+**SiliconClosure Studio v5.0 Engineering Edition**
 
 ## Overview
 
-SiliconClosure Studio v4.0 transforms the earlier script-and-browser `pd-project` repository into a modular, locally executable Windows desktop EDA workstation powered by **PySide6 (Qt 6)**, **SQLite**, and a managed local **OpenROAD-flow-scripts (ORFS)** backend.
+SiliconClosure Studio v5.0 is a modular, locally executable Windows desktop EDA workstation powered by **PySide6 (Qt 6)**, **SQLite**, **Matplotlib**, and a managed local **OpenROAD-flow-scripts (ORFS)** backend.
 
 ```text
 SiliconClosure/
 ├── application/        # End-to-end RTL-to-GDSII flow orchestration (flow_runner.py)
-├── desktop/            # Native PySide6 workstation, 10-step wizard, Dark/Light themes, layout viewer
+├── desktop/            # Native PySide6 workstation, 10-step wizard, Dark/Light themes, dialogs, DEF wire layout viewer
+├── settings/           # Persistent validated settings.json manager (laptop-tuned 2-thread defaults)
 ├── backend/            # Backend service namespace
 ├── design_import/      # Multi-file Verilog/SV/SDC/Lib/LEF/SPEF validator & top-module detector
 ├── synthesis/          # Stage config namespace (Yosys via ORFS)
@@ -19,11 +20,11 @@ SiliconClosure/
 ├── clock_tree/         # CTS stage namespace
 ├── routing/            # CUGR global & DRT detailed routing namespace
 ├── extraction/         # OpenRCX SPEF verification namespace
-├── timing/             # Unified feasibility engine (feasibility.py), detailed path browser & MCMM
-├── optimization/       # Hybrid AI + deterministic ECO engine, constrained Pareto, model monitor
-├── verification/       # DRC/antenna/DRV/equiv/LVS aggregator & commercial correlation importer
+├── timing/             # Unified feasibility engine, stage_validation.py, OpenROAD 26Q4 path browser & MCMM
+├── optimization/       # Hybrid AI engine + dedicated workspace_runner.py (Bayesian RBF-EI over real ORFS runs)
+├── verification/       # Integrated open-source verification runner + commercial correlation importer
 ├── machine_learning/   # Surrogate modeling namespace
-├── visualization/      # Real DEF & OpenDB cell_coords.csv parser (def_parser.py)
+├── visualization/      # Real DEF/LEF/CSV/DRC parser (wires, vias, PDN, rows, pins, cell categories)
 ├── reporting/          # Standalone offline HTML, PDF, CSV, JSON, TXT, XLSX exporter
 ├── runtime/            # Native → WSL2 → Docker auto-detection, health checks, HW profiling
 ├── database/           # SQLite ProjectStore, isolated workspaces, SHA-256 hashing, archive/restore

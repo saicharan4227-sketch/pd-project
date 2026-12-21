@@ -1,0 +1,57 @@
+{
+  "design": "router_1x3",
+  "status": "ok",
+  "exit_code": 0,
+  "elapsed_s": 38.59,
+  "area": {
+    "design_area_um2": 1973.14,
+    "utilization_pct": 21.25,
+    "die_area_um2": 12100.0,
+    "core_area_um2": 9283.9
+  },
+  "timing": {
+    "setup_violation_count": 0,
+    "hold_violation_count": 0,
+    "wns_setup_ns": 7.057918893542821,
+    "tns_setup_ns": 0.0,
+    "wns_hold_ns": 0.4055707828815595,
+    "tns_hold_ns": 0.0,
+    "clock_skew_setup_ns": 0.107919,
+    "clock_skew_hold_ns": 0.101103,
+    "drv_violator_lines": 0,
+    "effective_period_ns": 2.9421,
+    "achieved_fmax_mhz": 339.9,
+    "extraction_mode": "POST_ROUTE_SPEF",
+    "actual_clock_period_ns": 10.0,
+    "unconstrained_endpoint_count": 0
+  },
+  "routing": {
+    "drt_violations": 0,
+    "detailed_wirelength_um": 3834.0,
+    "total_vias": 1042
+  },
+  "power": {
+    "internal_power_w": 0.0003138865,
+    "switching_power_w": 0.000104381,
+    "leakage_power_w": 9.373342e-10,
+    "total_power_w": 0.0004182684,
+    "power_source": "OpenSTA estimated (default activity, pre-silicon)"
+  },
+  "feasibility": {
+    "feasible": true,
+    "physically_feasible": true,
+    "closed": true,
+    "timing_closed": true,
+    "execution_completed": true,
+    "timing_improved": false,
+    "verification_completed": true,
+    "all_configured_checks_passed": true,
+    "signoff_qualification_unavailable": true,
+    "violations": [],
+    "closure_blockers": [],
+    "verification_blockers": [],
+    "warnings": [],
+    "stage_completed": true
+  },
+  "error": null
+}
