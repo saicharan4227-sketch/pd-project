@@ -121,7 +121,9 @@ design -copy-from gold -as gold gold
 design -copy-from gate -as gate gate
 equiv_make gold gate equiv
 prep -top equiv
+async2sync
 opt_clean -purge
+equiv_struct
 equiv_simple -seq {seq_depth}
 equiv_induct -seq {seq_depth}
 equiv_status -assert
