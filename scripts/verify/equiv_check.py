@@ -31,12 +31,21 @@ from typing import Any, Dict, List, Optional
 def _parse_equiv_counts(log_text: str) -> Dict[str, Optional[int]]:
     proven = None
     unproven = None
-    m_p = re.findall(r"Found\s+(\d+)\s+proven\s+equiv", log_text, flags=re.IGNORECASE)
-    if m_p:
-        proven = int(m_p[-1])
-    m_u = re.findall(r"Found\s+(\d+)\s+unproven\s+equiv", log_text, flags=re.IGNORECASE)
-    if m_u:
-        unproven = int(m_u[-1])
+    m_both = re.findall(
+        r"Of\s+those\s+cells\s+(\d+)\s+are\s+proven\s+and\s+(\d+)\s+are\s+unproven",
+        log_text,
+        flags=re.IGNORECASE,
+    )
+    if m_both:
+        proven = int(m_both[-1][0])
+        unproven = int(m_both[-1][1])
+    else:
+        m_p = re.findall(r"Found\s+(\d+)\s+proven\s+\$?equiv", log_text, flags=re.IGNORECASE)
+        if m_p:
+            proven = int(m_p[-1])
+        m_u = re.findall(r"Found\s+(\d+)\s+unproven\s+\$?equiv", log_text, flags=re.IGNORECASE)
+        if m_u:
+            unproven = int(m_u[-1])
     return {"proven_cells": proven, "unproven_cells": unproven}
 
 
@@ -135,7 +144,7 @@ equiv_status -assert
 
     try:
         proc = subprocess.run(
-            [exe, "-q", "-s", str(ys_path)],
+            [exe, "-s", str(ys_path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
