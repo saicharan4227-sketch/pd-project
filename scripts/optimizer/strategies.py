@@ -110,6 +110,35 @@ class DefaultStrategy(OptimizerStrategy):
         return default_config(self.specs)
 
 
+class RuleBasedUtilSweepStrategy(OptimizerStrategy):
+    """
+    Deterministic engineering rule-based baseline: sweeps CORE_UTILIZATION
+    from conservative-high toward moderate headroom while coupling PLACE_DENSITY
+    and toggling ABC_AREA / TNS_END_PERCENT systematically.
+    """
+    name = "rule_based"
+
+    def suggest(self, step: int) -> Dict[str, Any]:
+        cfg = default_config(self.specs)
+        by_name = {s.name: s for s in self.specs}
+        if "CORE_UTILIZATION" in by_name:
+            lo, hi = int(by_name["CORE_UTILIZATION"].low), int(by_name["CORE_UTILIZATION"].high)
+            # Sweep linearly from high util down to low util over 20 steps, wrapping with ABC toggle
+            frac = (step % 10) / 9.0
+            util = int(round(hi - frac * (hi - lo)))
+            cfg["CORE_UTILIZATION"] = util
+            if "PLACE_DENSITY" in by_name:
+                p_lo, p_hi = by_name["PLACE_DENSITY"].low, by_name["PLACE_DENSITY"].high
+                target_d = min(p_hi, max(p_lo, round(util / 100.0 + 0.14, 3)))
+                cfg["PLACE_DENSITY"] = target_d
+        if "ABC_AREA" in by_name:
+            cfg["ABC_AREA"] = 1 if (step // 10) % 2 == 1 else 0
+        if "TNS_END_PERCENT" in by_name:
+            cfg["TNS_END_PERCENT"] = int(by_name["TNS_END_PERCENT"].high)
+        from .space import repair_validity
+        return repair_validity(cfg, self.specs)
+
+
 class RandomStrategy(OptimizerStrategy):
     name = "random"
 
@@ -253,6 +282,7 @@ def build_strategy(name: str, specs: List[ParamSpec], seed: int = 42) -> Optimiz
     registry = {
         "default": DefaultStrategy,
         "random": RandomStrategy,
+        "rule_based": RuleBasedUtilSweepStrategy,
         "sobol": SobolStrategy,
         "gp_ei": GpEiStrategy,
         "tpe": TpeStrategy,

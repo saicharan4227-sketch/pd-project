@@ -18,6 +18,13 @@
 
 *Design references:* This project applies publicly documented ideas from [Synopsys DSO.ai](https://www.synopsys.com/implementation-and-signoff/ml-ai-design/dso-ai.html) (multi-objective flow search), [Cadence Certus](https://www.cadence.com/en_US/home/resources/datasheets/cadence-certus-closure-solution-ds.html) (parallel CI & post-CTS timing-driven ECO), [ORFS-agent (arXiv:2506.08332)](https://arxiv.org/html/2506.08332v2) (budget-matched GP-EI / AutoTuner benchmarking), and [OpenROAD Gate Resizer / ORFS docs](https://openroad.readthedocs.io/en/latest/main/src/rsz/README.html) using open-source tools on SKY130. It does **not** claim parity with commercial EDA tools.
 
+## Engineering Hardening (`eng-hardening-v6`)
+- **Validation report:** [`docs/ENGINEERING_VALIDATION_REPORT_V6_HARDENING.md`](docs/ENGINEERING_VALIDATION_REPORT_V6_HARDENING.md) (**66/66 automated tests PASS**: `31/31 unittest` + `35/35 pytest`).
+- **Not tape-out ready:** Open-source pre-silicon `sky130hd` study only. OpenROAD DRT DRC/antenna are reported as **implementation checks**, unavailable Netgen LVS/Magic checks are marked **`UNSUPPORTED`** (never `PASS`), and power numbers are **estimated power only** (vectorless OpenSTA).
+- **Hardened Optimizer (`scripts/ai_optimizer.py`):** Defaults to **24 trials** per seed (`--seeds 42,101,202`), hard **5% die-area growth cap** (`--max-die-growth-pct`, opt-in `--allow-die-growth`), **75% max utilization cap**, fail-fast null/schema/Yosys-equivalence gates (`scripts/verify/equiv_check.py`), budget-matched comparison (`default`, `random`, `rule_based`, `gp_ei`), and full winning-trial knob/score breakdown explainability. Legacy `n = 5` `simd_mac_engine` results remain preserved in `verified_outputs/` with the **+49.3% die-area trade-off** explicitly flagged.
+- **New Benchmark — PicoRV32 (ISC License):** Unmodified [YosysHQ/picorv32](rtl/picorv32/NOTICE.md) (`rtl/picorv32/`, SHA-256 verified) + `sky130hd` ORFS config ([`flows/orfs_configs/picorv32/config.mk`](flows/orfs_configs/picorv32/config.mk)) + cloud workflow ([`.github/workflows/benchmark_picorv32.yml`](.github/workflows/benchmark_picorv32.yml)). *PicoRV32 cloud run and 24-trial multi-seed matrix are currently **not executed**.*
+- **Local Smoke Test (<5 s, no heavy P&R):** `python scripts/local_smoke_test.py`.
+
 > **Engineering Integrity & Guardrails (`autonomy-v2`)**
 > - Every metric in this README is traced to a raw artifact in `verified_outputs/` (see [`docs/AUDIT.md`](docs/AUDIT.md) and [`docs/RESULTS.md`](docs/RESULTS.md)).
 > - Power numbers reported by OpenSTA are **pre-silicon vectorless estimates** (Liberty `tt_025C_1v80` + default switching activity) — **not** measured silicon power.

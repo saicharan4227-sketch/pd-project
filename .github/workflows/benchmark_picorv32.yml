@@ -1,0 +1,127 @@
+name: PicoRV32 Benchmark & FIR4 Smoke Flow (sky130hd)
+
+on:
+  workflow_dispatch:
+    inputs:
+      design:
+        description: "Design to run (picorv32 or pipelined_fir4)"
+        required: true
+        type: choice
+        options:
+          - pipelined_fir4
+          - picorv32
+        default: pipelined_fir4
+      clock_period:
+        description: "Target clock period in ns (default: 12.0 picorv32, 8.0 fir4)"
+        required: false
+        default: "12.0"
+
+jobs:
+  benchmark-sky130hd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: openroad/orfs:latest
+      options: --user root
+
+    env:
+      ORFS_FLOW: /OpenROAD-flow-scripts/flow
+      PLATFORM: sky130hd
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inspect toolchain & install Python helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in /OpenROAD-flow-scripts/tools/install/*/bin; do
+            [ -d "$d" ] && echo "$d" >> "$GITHUB_PATH" && export PATH="$d:$PATH"
+          done
+          openroad -version || true
+          yosys -V || true
+          klayout -v || true
+          if command -v netgen >/dev/null 2>&1; then
+            echo "LVS_STATUS=READY ($(which netgen))"
+          else
+            echo "LVS_STATUS=UNSUPPORTED (netgen not installed in container)"
+          fi
+          python3 -m pip install --break-system-packages -q jsonschema numpy || true
+
+      - name: Stage selected design into ORFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          DESIGN="${{ github.event.inputs.design }}"
+          mkdir -p "$ORFS_FLOW/designs/src/$DESIGN" "$ORFS_FLOW/designs/$PLATFORM/$DESIGN"
+          if [ "$DESIGN" = "picorv32" ]; then
+            cp rtl/picorv32/picorv32.v rtl/picorv32/constraint.sdc "$ORFS_FLOW/designs/src/picorv32/"
+            cp flows/orfs_configs/picorv32/config.mk "$ORFS_FLOW/designs/$PLATFORM/picorv32/"
+          else
+            cp rtl/samples/pipelined_fir4.v rtl/samples/pipelined_fir4.sdc "$ORFS_FLOW/designs/src/pipelined_fir4/"
+            cp flows/orfs_configs/pipelined_fir4/config.mk "$ORFS_FLOW/designs/$PLATFORM/pipelined_fir4/"
+          fi
+
+      - name: Execute RTL-to-GDSII, extended STA, equivalence gate & schema check
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORKDIR="$PWD"
+          DESIGN="${{ github.event.inputs.design }}"
+          CLK="${{ github.event.inputs.clock_period }}"
+          OUT="$WORKDIR/out/$DESIGN"
+          mkdir -p "$OUT/sta_reports" "$OUT/equivalence"
+          export CLOCK_PERIOD="$CLK"
+          cd "$ORFS_FLOW"
+          make DESIGN_CONFIG="designs/$PLATFORM/$DESIGN/config.mk" 2>&1 | tee "$OUT/orfs_build.log"
+
+          RES="$ORFS_FLOW/results/$PLATFORM/$DESIGN/base"
+          LOG="$ORFS_FLOW/logs/$PLATFORM/$DESIGN/base"
+          RPT="$ORFS_FLOW/reports/$PLATFORM/$DESIGN/base"
+          LIB_FILE="$(ls $ORFS_FLOW/platforms/$PLATFORM/lib/*tt*.lib 2>/dev/null | head -n 1)"
+
+          # Extended post-route STA (fail-fast!)
+          ODB_FILE="$RES/6_final.odb" \
+          SDC_FILE="$RES/6_final.sdc" \
+          SPEF_FILE="$RES/6_final.spef" \
+          LIB_FILES="$LIB_FILE" \
+          OUT_DIR="$OUT/sta_reports" \
+          openroad -exit "$WORKDIR/flows/tcl/post_route_sta.tcl" 2>&1 | tee "$OUT/sta_post_route.log"
+
+          # Formal equivalence check (Yosys Liberty SAT)
+          if [ "$DESIGN" = "picorv32" ]; then
+            RTL_FILE="$WORKDIR/rtl/picorv32/picorv32.v"
+          else
+            RTL_FILE="$WORKDIR/rtl/samples/pipelined_fir4.v"
+          fi
+          python3 "$WORKDIR/scripts/verify/equiv_check.py" \
+            --gold "$RTL_FILE" \
+            --gate "$RES/1_2_yosys.v" \
+            --top "$DESIGN" \
+            --lib "$LIB_FILE" \
+            --mode rtl_to_synth \
+            --log "$OUT/equivalence/rtl_to_synth.log" \
+            --json-out "$OUT/equivalence/rtl_to_synth.json"
+
+          python3 "$WORKDIR/scripts/parse_reports.py" \
+            --design "$DESIGN" \
+            --run-id base \
+            --orfs-logs "$LOG" \
+            --orfs-reports "$RPT" \
+            --sta-dir "$OUT/sta_reports" \
+            --clock-period "$CLK" \
+            --strict-schema \
+            --out "$OUT/metrics.json"
+
+          cp -f "$RES/6_final.gds" "$RES/6_final.v" "$RES/6_final.sdc" "$OUT/" || true
+          cp -r "$LOG" "$OUT/orfs_logs" || true
+          cp -r "$RPT" "$OUT/orfs_reports" || true
+
+      - name: Upload benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ github.event.inputs.design }}-sky130hd
+          path: out/${{ github.event.inputs.design }}/
+          retention-days: 30

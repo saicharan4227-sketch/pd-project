@@ -51,3 +51,21 @@ This document explains every major engineering choice in the **AI-Assisted Timin
 ## 11. Zero-Local-Install GitHub Automation (`github_cloud_runner.py`)
 - **Decision:** Automate repo creation, commits (Git Data API), `workflow_dispatch`, run monitoring, log retrieval, and artifact download using Python `requests` only.
 - **Why:** Strictly satisfies the constraint of installing zero additional software (`git`, `gh`, Docker, WSL, Ubuntu) on the user's laptop.
+
+---
+
+## 12. Hard Die-Area Growth & Utilization Constraints (`eng-hardening-v6`)
+- **Decision:** Enforce a default `5.0%` maximum die-area growth vs. baseline and `75.0%` max post-route utilization in `compute_ppa_score_breakdown()` unless the user explicitly passes `--allow-die-growth`.
+- **Why:** In the legacy `n = 5` `simd_mac_engine` sweep, `iter04_gaussian` recovered setup slack largely by expanding die area `+49.31%` (`CORE_UTILIZATION` `50%` → `34%`). Hard constraints + explicit dashboard warnings prevent claiming pure algorithmic gains from floorplan expansion.
+
+## 13. Formal Equivalence & Fail-Fast Trial Gating (`eng-hardening-v6`)
+- **Decision:** Gate trial `"status": "ok"` on non-null key metrics, strict schema validation (`metrics.schema.json` v1.1), and Yosys Liberty SAT equivalence (`rtl_to_synth` and `synth_to_final`) via `scripts/verify/equiv_check.py`.
+- **Why:** Prevents silent upstream failures, corrupted reports, or functionally broken netlists from entering the surrogate model or winning selection.
+
+## 14. Authentic PicoRV32 Benchmark & Local Resource Discipline
+- **Decision:** Add unmodified YosysHQ **PicoRV32** (ISC license, SHA-256 recorded in `rtl/picorv32/NOTICE.md`) with a GitHub Actions workflow (`benchmark_picorv32.yml`) while keeping `pipelined_alu8` / `pipelined_fir4` and `scripts/local_smoke_test.py` for quick local/CI validation.
+- **Why:** Demonstrates scalability beyond small DSP/ALU blocks without exceeding the user's 8 GB laptop / `1.92 GB` Docker VM RAM limit.
+
+## 15. Strict Separation of Implementation Checks vs. Signoff / LVS
+- **Decision:** Label OpenROAD DRT DRC & antenna checks explicitly as `implementation_check`, report unavailable Netgen LVS and Magic DRC as `UNSUPPORTED` (never `PASS`), and keep foundry tape-out signoff permanently `UNSUPPORTED`.
+- **Why:** Commercial signoff claims require foundry-qualified rule decks and reference engines; honest status enums protect engineering credibility.

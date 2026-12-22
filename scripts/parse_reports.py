@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
+PARSER_VERSION = "2.1.0"
+SCHEMA_VERSION = "1.1"
 FLOAT_RE = r"[-+]?(?:\d+\.\d+|\d+)(?:[eE][-+]?\d+)?"
 
 
@@ -362,6 +365,175 @@ def parse_yosys_check(text: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+def parse_drv_breakdown(text: str) -> Dict[str, Optional[int]]:
+    """
+    Parses OpenSTA `report_check_types -max_slew -max_capacitance -max_fanout -violators`
+    into separate counts. Returns None for sections not present? No: if file is empty,
+    returns None; if file exists and has content, counts explicit VIOLATED lines per section.
+    """
+    if not text or not text.strip():
+        return {
+            "drv_violator_lines": None,
+            "max_slew_violations": None,
+            "max_cap_violations": None,
+            "max_fanout_violations": None,
+        }
+    slew = cap = fanout = total = 0
+    section = "unknown"
+    for raw in text.splitlines():
+        ln = raw.strip().lower()
+        if ln.startswith("max slew"):
+            section = "slew"
+        elif ln.startswith("max capacitance") or ln.startswith("max cap"):
+            section = "cap"
+        elif ln.startswith("max fanout"):
+            section = "fanout"
+        if "violated" in ln:
+            total += 1
+            if section == "slew":
+                slew += 1
+            elif section == "cap":
+                cap += 1
+            elif section == "fanout":
+                fanout += 1
+    return {
+        "drv_violator_lines": total,
+        "max_slew_violations": slew,
+        "max_cap_violations": cap,
+        "max_fanout_violations": fanout,
+    }
+
+
+def parse_unconstrained_endpoints(text: str) -> Dict[str, Optional[int]]:
+    """Parses OpenSTA `check_setup -verbose` output for unconstrained endpoint categories."""
+    if not text or not text.strip():
+        return {
+            "unconstrained_endpoint_count": None,
+            "no_input_delay_count": None,
+            "no_output_delay_count": None,
+            "unclocked_count": None,
+            "combinational_loops_count": None,
+        }
+    def _cnt(pat: str) -> int:
+        m = re.search(pat, text, flags=re.IGNORECASE)
+        if not m:
+            return 0
+        for g in m.groups():
+            if g is not None:
+                return int(g)
+        return 0
+
+    no_in = _cnt(r"(\d+)\s+input\s+port\(s\)\s+without\s+input\s+delay|no_input_delay\s*[:=]\s*(\d+)")
+    # Handle alternate pattern cleanly
+    m_in = re.search(r"Found\s+(\d+)\s+input\s+port", text, flags=re.IGNORECASE)
+    if m_in:
+        no_in = int(m_in.group(1))
+    m_out = re.search(r"Found\s+(\d+)\s+output\s+port", text, flags=re.IGNORECASE)
+    no_out = int(m_out.group(1)) if m_out else 0
+    m_unc = re.search(r"Found\s+(\d+)\s+unclocked", text, flags=re.IGNORECASE)
+    unclk = int(m_unc.group(1)) if m_unc else 0
+    m_loop = re.search(r"Found\s+(\d+)\s+.*loop", text, flags=re.IGNORECASE)
+    loops = int(m_loop.group(1)) if m_loop else 0
+
+    m_tot = re.search(r"(\d+)\s+unconstrained", text, flags=re.IGNORECASE)
+    if m_tot:
+        total = int(m_tot.group(1))
+    else:
+        total = no_in + no_out + unclk
+    return {
+        "unconstrained_endpoint_count": total,
+        "no_input_delay_count": no_in,
+        "no_output_delay_count": no_out,
+        "unclocked_count": unclk,
+        "combinational_loops_count": loops,
+    }
+
+
+def parse_netgen_lvs_report(text: str) -> Dict[str, Any]:
+    """
+    Defensively parses Tim Edwards VLSI Netgen LVS reports.
+    Never returns PASS on empty, missing, or ambiguous logs!
+    """
+    if not text or not text.strip():
+        return {"status": "NOT_EXECUTED", "detail": "Empty or missing Netgen LVS report."}
+    low = text.lower()
+    if "circuits match uniquely" in low or "netlists match uniquely" in low:
+        return {"status": "PASS", "detail": "Netgen LVS: Circuits match uniquely."}
+    if "netlists do not match" in low or "circuits do not match" in low or "property errors" in low or "pin mismatches" in low:
+        return {"status": "FAIL", "detail": "Netgen LVS: Netlists/circuits do not match."}
+    if "error" in low and "no error" not in low:
+        return {"status": "ERROR", "detail": "Netgen LVS encountered an error without a match verdict."}
+    return {"status": "ERROR", "detail": "Ambiguous Netgen LVS report (missing explicit match/mismatch verdict)."}
+
+
+def _contains_nonfinite(obj: Any, path: str = "$") -> List[str]:
+    errs: List[str] = []
+    if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+        errs.append(f"{path}: non-finite float ({obj!r})")
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            errs.extend(_contains_nonfinite(v, f"{path}.{k}"))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            errs.extend(_contains_nonfinite(v, f"{path}[{i}]"))
+    return errs
+
+
+def validate_metrics_defensive(
+    metrics: Dict[str, Any],
+    schema_path: Optional[Path] = None,
+    *,
+    stage: str = "finish",
+) -> Tuple[bool, List[str]]:
+    """
+    Defensively validates parsed metrics against JSON schema and physical sanity checks.
+    Preserves intentional null values while catching NaN/Inf, negative areas/DRCs,
+    and missing required keys at finish stage.
+    """
+    errors: List[str] = _contains_nonfinite(metrics)
+    if not isinstance(metrics, dict):
+        return False, ["$: metrics must be a JSON object"]
+
+    if schema_path is None:
+        default_schema = Path(__file__).resolve().parents[1] / "schemas" / (
+            "metrics.schema.json" if stage == "finish" else "stage_metrics.schema.json"
+        )
+        if default_schema.is_file():
+            schema_path = default_schema
+
+    if schema_path and schema_path.is_file():
+        try:
+            from verify.validate_schema import validate_object
+        except ImportError:
+            try:
+                from scripts.verify.validate_schema import validate_object
+            except ImportError:
+                validate_object = None  # type: ignore
+        if validate_object is not None:
+            schema = json.loads(schema_path.read_text(encoding="utf-8"))
+            errors.extend(validate_object(metrics, schema))
+
+    # Extra defensive numeric sanity checks (non-null only — never reject honest nulls)
+    area = metrics.get("area") or {}
+    for ak in ("design_area_um2", "die_area_um2", "core_area_um2"):
+        val = area.get(ak)
+        if val is not None and (not isinstance(val, (int, float)) or val < 0):
+            errors.append(f"$.area.{ak}: expected non-negative number or null, got {val!r}")
+    util = area.get("utilization_pct")
+    if util is not None and (not isinstance(util, (int, float)) or util < 0 or util > 100):
+        errors.append(f"$.area.utilization_pct: out of range [0, 100]: {util!r}")
+
+    pwr = (metrics.get("power") or {}).get("total_power_w")
+    if pwr is not None and (not isinstance(pwr, (int, float)) or pwr < 0):
+        errors.append(f"$.power.total_power_w: negative power {pwr!r}")
+
+    drc = (metrics.get("routing") or {}).get("drt_violations")
+    if drc is not None and (not isinstance(drc, int) or isinstance(drc, bool) or drc < 0):
+        errors.append(f"$.routing.drt_violations: expected non-negative int or null, got {drc!r}")
+
+    return len(errors) == 0, errors
+
+
 def parse_run(
     run_dir: Path,
     orfs_logs_dir: Optional[Path],
@@ -374,6 +546,10 @@ def parse_run(
     stage: str = "finish",
 ) -> Dict[str, Any]:
     metrics: Dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "parser_version": PARSER_VERSION,
+        "analysis_corner": "sky130_fd_sc_hd__tt_025C_1v80",
+        "corner_mode": "single_corner",
         "design": design,
         "run_id": run_id,
         "stage": stage,
@@ -583,9 +759,29 @@ def parse_run(
         drv = sta_dir / "drv_violators.rpt"
         if drv.is_file():
             dtxt = read_text(drv)
-            metrics["timing"]["drv_violator_lines"] = sum(
-                1 for ln in dtxt.splitlines() if "VIOLATED" in ln.upper()
-            )
+            drv_b = parse_drv_breakdown(dtxt)
+            for k, v in drv_b.items():
+                if v is not None:
+                    metrics["timing"][k] = v
+
+        # Optional per-type DRV reports generated by hardened post_route_sta.tcl
+        for rname, key in [
+            ("max_slew_violators.rpt", "max_slew_violations"),
+            ("max_cap_violators.rpt", "max_cap_violations"),
+            ("max_fanout_violators.rpt", "max_fanout_violations"),
+        ]:
+            rfp = sta_dir / rname
+            if rfp.is_file():
+                metrics["raw_sources"].append(str(rfp))
+                rtxt = read_text(rfp)
+                metrics["timing"][key] = sum(1 for ln in rtxt.splitlines() if "VIOLATED" in ln.upper())
+
+        cs_rpt = sta_dir / "check_setup.rpt"
+        if cs_rpt.is_file():
+            cs_parsed = parse_unconstrained_endpoints(read_text(cs_rpt))
+            if cs_parsed.get("unconstrained_endpoint_count") is not None:
+                metrics["timing"]["unconstrained_endpoint_count"] = cs_parsed["unconstrained_endpoint_count"]
+                metrics["timing"]["unconstrained_breakdown"] = cs_parsed
 
     # 3. ORFS report dir fallbacks (incl. synth_stat.txt & synth_check.txt!)
     if orfs_reports_dir and orfs_reports_dir.is_dir():
@@ -745,6 +941,8 @@ def main() -> None:
     ap.add_argument("--sta-dir", type=Path, default=None)
     ap.add_argument("--params-json", type=str, default="{}")
     ap.add_argument("--clock-period", type=float, default=None)
+    ap.add_argument("--stage", default="finish")
+    ap.add_argument("--strict-schema", action="store_true", help="Exit non-zero if metrics fail schema/sanity validation")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -758,10 +956,19 @@ def main() -> None:
         run_id=args.run_id,
         params=params,
         clock_period_ns=args.clock_period,
+        stage=args.stage,
     )
+    ok, errs = validate_metrics_defensive(data, stage=args.stage)
+    if not ok:
+        data.setdefault("diagnostics", []).extend([f"SCHEMA ERROR: {e}" for e in errs])
+        if args.strict_schema:
+            print(f"[parse_reports] SCHEMA VALIDATION FAILED ({len(errs)} error(s)):", flush=True)
+            for e in errs:
+                print(f"  - {e}", flush=True)
+            raise SystemExit(4)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    print(f"[parse_reports] Wrote {args.out}")
+    print(f"[parse_reports] Wrote {args.out} (parser v{PARSER_VERSION}, schema v{SCHEMA_VERSION})")
 
 
 if __name__ == "__main__":

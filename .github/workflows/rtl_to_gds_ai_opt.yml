@@ -4,13 +4,35 @@ on:
   workflow_dispatch:
     inputs:
       iterations:
-        description: "Total Stage-2 optimization trials (baseline + seeds + BO)"
+        description: "Total Stage-2 trials per strategy/seed (recommended >= 20)"
         required: false
-        default: "5"
+        default: "24"
+      seeds:
+        description: "Comma-separated seeds (e.g. 42,101,202)"
+        required: false
+        default: "42,101,202"
+      strategy:
+        description: "Optimizer strategy (gp_ei | random | rule_based | default | compare_all)"
+        required: false
+        default: "gp_ei"
+      max_die_growth_pct:
+        description: "Hard cap on die area growth vs baseline (%)"
+        required: false
+        default: "5.0"
+      allow_die_growth:
+        description: "Opt in to unrestricted die area growth"
+        type: boolean
+        required: false
+        default: false
       clock_period:
         description: "Stage-2 target clock period in ns (sky130hd)"
         required: false
         default: "6.5"
+      commit_results:
+        description: "Commit artifacts back to a non-main branch (never force-pushes main)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -129,14 +151,30 @@ jobs:
             python3 "$WORKDIR/scripts/render_gds_klayout.py" --gds "$RES/6_final.gds" --out "$WORKDIR/out/images/stage1_alu8_gds_klayout.png" ${LYP:+--lyp "$LYP"} || true
           fi
 
-      - name: Stage 2 — AI-Assisted Timing Closure & PPA Optimization (simd_mac_engine)
+      - name: Stage 2 — Hardened Multi-Seed Optimization (simd_mac_engine)
         shell: bash
         run: |
           set -euo pipefail
           WORKDIR="$PWD"
-          ITERS="${{ github.event.inputs.iterations || '5' }}"
+          ITERS="${{ github.event.inputs.iterations || '24' }}"
+          SEEDS="${{ github.event.inputs.seeds || '42,101,202' }}"
+          STRAT="${{ github.event.inputs.strategy || 'gp_ei' }}"
+          MAX_DIE="${{ github.event.inputs.max_die_growth_pct || '5.0' }}"
+          ALLOW_DIE="${{ github.event.inputs.allow_die_growth || 'false' }}"
           CLK="${{ github.event.inputs.clock_period || '6.5' }}"
           mkdir -p "$WORKDIR/out/stage2_simd_mac" "$WORKDIR/out/images" "$WORKDIR/out/charts"
+
+          DIE_FLAG=""
+          if [ "$ALLOW_DIE" = "true" ]; then
+            DIE_FLAG="--allow-die-growth"
+          fi
+
+          # Check Netgen LVS availability honestly (never fake PASS)
+          if command -v netgen >/dev/null 2>&1; then
+            echo "Netgen detected: $(which netgen)"
+          else
+            echo "Netgen LVS not installed in container — will be reported as UNSUPPORTED."
+          fi
 
           python3 -u "$WORKDIR/scripts/ai_optimizer.py" \
             --orfs-flow-dir "$ORFS_FLOW" \
@@ -146,7 +184,12 @@ jobs:
             --sta-tcl "$WORKDIR/flows/tcl/post_route_sta.tcl" \
             --out-dir "$WORKDIR/out/stage2_simd_mac" \
             --clock-period "$CLK" \
-            --iterations "$ITERS"
+            --iterations "$ITERS" \
+            --seeds "$SEEDS" \
+            --strategy "$STRAT" \
+            --max-die-growth-pct "$MAX_DIE" \
+            --rtl-files "$WORKDIR/rtl/simd_mac_engine/simd_mac_engine.v" \
+            $DIE_FLAG
 
           BASE_ODB="$WORKDIR/out/stage2_simd_mac/iter00_baseline/6_final.odb"
           BASE_GDS="$WORKDIR/out/stage2_simd_mac/iter00_baseline/6_final.gds"
@@ -184,6 +227,7 @@ jobs:
             --images-dir out/images \
             --dashboard-dir dashboard
 
+          # Archive concise real reports & GDSII for direct repo access
           rm -rf verified_outputs
           mkdir -p verified_outputs/stage1_alu8 verified_outputs/stage2_simd_mac verified_outputs/sim verified_outputs/charts verified_outputs/layouts
           cp -f out/sim/*_sim.log verified_outputs/sim/ || true
@@ -201,7 +245,8 @@ jobs:
           ls -lh verified_outputs/stage1_alu8 verified_outputs/stage2_simd_mac verified_outputs/charts verified_outputs/layouts || true
           chmod -R a+rX out dashboard verified_outputs || true
 
-      - name: Commit verified outputs & populated dashboard to main
+      - name: Commit verified outputs to current branch (opt-in only; never force-pushes main)
+        if: ${{ github.event.inputs.commit_results == 'true' && github.ref != 'refs/heads/main' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -209,7 +254,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dashboard/data dashboard/assets verified_outputs
           git diff --cached --quiet || git commit -m "Add verified OpenROAD/OpenSTA/Yosys/KLayout cloud run outputs [skip ci]"
-          git push origin HEAD:main
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload EDA Reports, GDSII, Images & Charts
         uses: actions/upload-artifact@v4

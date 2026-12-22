@@ -54,6 +54,14 @@ set summary_rpt [file join $out_dir "sta_summary.rpt"]
 set fp [open $summary_rpt w]
 puts $fp "=== EXTRACTION_MODE ==="
 puts $fp $extraction_mode
+puts $fp "=== CORNER_MODE ==="
+puts $fp "single_corner"
+puts $fp "=== ANALYSIS_CORNER ==="
+if {[info exists ::env(LIB_FILES)] && $::env(LIB_FILES) ne ""} {
+    puts $fp [file rootname [file tail [lindex $::env(LIB_FILES) 0]]]
+} else {
+    puts $fp "unknown"
+}
 catch {
     set clks [get_clocks *]
     if {[llength $clks] > 0} {
@@ -160,10 +168,10 @@ proc run_rpt {label mandatory script} {
     }
 }
 
-run_rpt "setup_paths" 1 { report_checks -path_delay max -format full_clock_expanded -digits 4 -fields {slew cap input_pin fanout} -group_path_count 20 -endpoint_path_count 1 > [file join $out_dir "setup_paths.rpt"] }
-run_rpt "hold_paths"  1 { report_checks -path_delay min -format full_clock_expanded -digits 4 -fields {slew cap input_pin fanout} -group_path_count 20 -endpoint_path_count 1 > [file join $out_dir "hold_paths.rpt"] }
-run_rpt "setup_endpoints" 0 { report_checks -path_delay max -slack_max 50.0 -sort_by_slack -group_path_count 80 -endpoint_path_count 1 -format summary > [file join $out_dir "setup_endpoints.rpt"] }
-run_rpt "hold_endpoints"  0 { report_checks -path_delay min -slack_max 50.0 -sort_by_slack -group_path_count 80 -endpoint_path_count 1 -format summary > [file join $out_dir "hold_endpoints.rpt"] }
+run_rpt "setup_paths" 1 { report_checks -path_delay max -format full_clock_expanded -digits 4 -fields {slew cap input_pin fanout} -group_path_count 50 -endpoint_path_count 1 > [file join $out_dir "setup_paths.rpt"] }
+run_rpt "hold_paths"  1 { report_checks -path_delay min -format full_clock_expanded -digits 4 -fields {slew cap input_pin fanout} -group_path_count 50 -endpoint_path_count 1 > [file join $out_dir "hold_paths.rpt"] }
+run_rpt "setup_endpoints" 0 { report_checks -path_delay max -slack_max 50.0 -sort_by_slack -group_path_count 100 -endpoint_path_count 1 -format summary > [file join $out_dir "setup_endpoints.rpt"] }
+run_rpt "hold_endpoints"  0 { report_checks -path_delay min -slack_max 50.0 -sort_by_slack -group_path_count 100 -endpoint_path_count 1 -format summary > [file join $out_dir "hold_endpoints.rpt"] }
 run_rpt "wns_max" 1 { report_wns -max -digits 4 > [file join $out_dir "wns_max.rpt"] }
 run_rpt "wns_min" 1 { report_wns -min -digits 4 > [file join $out_dir "wns_min.rpt"] }
 run_rpt "tns_max" 1 { report_tns -max -digits 4 > [file join $out_dir "tns_max.rpt"] }
@@ -171,6 +179,10 @@ run_rpt "tns_min" 1 { report_tns -min -digits 4 > [file join $out_dir "tns_min.r
 run_rpt "clock_skew_setup" 0 { report_clock_skew -setup -digits 4 > [file join $out_dir "clock_skew_setup.rpt"] }
 run_rpt "clock_skew_hold"  0 { report_clock_skew -hold  -digits 4 > [file join $out_dir "clock_skew_hold.rpt"] }
 run_rpt "drv_violators"    0 { report_check_types -max_slew -max_capacitance -max_fanout -violators > [file join $out_dir "drv_violators.rpt"] }
+run_rpt "max_slew_violators"   0 { report_check_types -max_slew -violators > [file join $out_dir "max_slew_violators.rpt"] }
+run_rpt "max_cap_violators"    0 { report_check_types -max_capacitance -violators > [file join $out_dir "max_cap_violators.rpt"] }
+run_rpt "max_fanout_violators" 0 { report_check_types -max_fanout -violators > [file join $out_dir "max_fanout_violators.rpt"] }
+run_rpt "unconstrained_paths"  0 { report_checks -unconstrained -group_path_count 50 -format summary > [file join $out_dir "unconstrained_endpoints.rpt"] }
 run_rpt "recovery_removal" 0 { report_check_types -recovery -removal -violators > [file join $out_dir "recovery_removal.rpt"] }
 run_rpt "min_pulse_width"  0 { report_check_types -min_pulse_width -violators > [file join $out_dir "min_pulse_width.rpt"] }
 run_rpt "check_setup"      0 { check_setup -verbose > [file join $out_dir "check_setup.rpt"] }
