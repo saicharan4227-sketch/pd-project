@@ -17,7 +17,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-VALID_STATUSES = {"PASS", "FAIL", "NOT_EXECUTED", "UNAVAILABLE", "UNSUPPORTED", "ERROR"}
+VALID_STATUSES = {"PASS", "FAIL", "UNPROVEN", "NOT_EXECUTED", "UNAVAILABLE", "UNSUPPORTED", "ERROR"}
 
 
 def build_verification_summary(

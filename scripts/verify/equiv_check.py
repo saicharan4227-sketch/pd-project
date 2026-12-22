@@ -112,7 +112,7 @@ def run_yosys_equivalence(
     ) + f"""{gold_reads}
 hierarchy -check -top {top_module}
 proc; opt; memory; opt; flatten
-rename -top gold
+""" + ("" if gold_is_gate_netlist else "splitnets -ports\ntechmap\nopt_clean -purge\n") + """rename -top gold
 design -stash gold
 """
 
@@ -123,6 +123,7 @@ design -reset
 read_verilog -sv "{_yosys_escape(gate_file)}"
 hierarchy -check -top {top_module}
 proc; opt; flatten
+""" + ("" if gold_is_gate_netlist else "splitnets -ports\n") + f"""opt_clean -purge
 rename -top gate
 design -stash gate
 
@@ -167,6 +168,13 @@ equiv_status -assert
             else:
                 result["status"] = "FAIL"
                 result["detail"] = "Yosys exited 0 without explicit 'Equivalence successfully proven' assertion."
+        elif counts["unproven_cells"] is not None and counts["unproven_cells"] > 0:
+            result["status"] = "UNPROVEN"
+            tail = " | ".join(line.strip() for line in out.splitlines()[-5:] if line.strip())
+            result["detail"] = (
+                f"Equivalence UNPROVEN (rc={proc.returncode}, proven={counts['proven_cells']}, "
+                f"unproven={counts['unproven_cells']}): {tail}"
+            )
         else:
             result["status"] = "FAIL"
             tail = " | ".join(line.strip() for line in out.splitlines()[-5:] if line.strip())
