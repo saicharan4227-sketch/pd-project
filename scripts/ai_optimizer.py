@@ -895,6 +895,32 @@ def main() -> None:
     history.append(base)
     _persist_trial_json(args.out_dir, base)
 
+    # Fail-fast if baseline itself fails ORFS/STA/schema/equiv — never burn 19 trials with no baseline!
+    if base["status"] != "ok":
+        print(
+            f"[ai_optimizer] FATAL: Baseline {base['run_id']} failed at "
+            f"stage={base.get('failure_stage')}: {base.get('failure_reason')}. "
+            "Aborting sweep immediately to save CI runtime.",
+            file=sys.stderr,
+            flush=True,
+        )
+        checkpoint = {
+            "schema_version": "1.1",
+            "design": args.design,
+            "platform": args.platform,
+            "clock_period_ns": args.clock_period,
+            "sklearn_enabled": HAS_SKLEARN,
+            "strategies": strategies,
+            "seeds": seeds,
+            "trials_per_seed": args.iterations,
+            "baseline_failed": True,
+            "history": history,
+        }
+        (args.out_dir / "optimization_history.json").write_text(
+            json.dumps(checkpoint, indent=2), encoding="utf-8"
+        )
+        sys.exit(2)
+
     # 2. Multi-strategy / multi-seed loop under identical evaluation budget
     for strat_name in strategies:
         if strat_name == "default":

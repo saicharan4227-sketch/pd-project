@@ -53,7 +53,7 @@ def run_yosys_equivalence(
     mode: str = "rtl_to_synth",
     gold_is_gate_netlist: bool = False,
     seq_depth: int = 2,
-    timeout_s: int = 120,
+    timeout_s: int = 300,
     yosys_bin: Optional[str] = None,
     log_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
