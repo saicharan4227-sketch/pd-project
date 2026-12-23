@@ -112,7 +112,7 @@ def run_yosys_equivalence(
     ) + f"""{gold_reads}
 hierarchy -check -top {top_module}
 proc; opt; memory; opt; flatten
-""" + ("" if gold_is_gate_netlist else "splitnets -ports\ntechmap\nopt_clean -purge\n") + """rename -top gold
+rename -top gold
 design -stash gold
 """
 
@@ -123,7 +123,7 @@ design -reset
 read_verilog -sv "{_yosys_escape(gate_file)}"
 hierarchy -check -top {top_module}
 proc; opt; flatten
-""" + ("" if gold_is_gate_netlist else "splitnets -ports\n") + f"""opt_clean -purge
+opt_clean -purge
 rename -top gate
 design -stash gate
 

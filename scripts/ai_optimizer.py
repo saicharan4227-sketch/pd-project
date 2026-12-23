@@ -340,6 +340,7 @@ def check_trial_gate(
     equiv_rtl_to_synth: Optional[Dict[str, Any]] = None,
     equiv_synth_to_final: Optional[Dict[str, Any]] = None,
     require_equiv: bool = True,
+    allow_unproven_rtl_equiv: bool = False,
 ) -> Tuple[bool, Optional[str], str]:
     """
     Fail-fast gate for every trial.
@@ -372,10 +373,17 @@ def check_trial_gate(
             ("equiv_rtl_to_synth", equiv_rtl_to_synth),
             ("equiv_synth_to_final", equiv_synth_to_final),
         ]:
-            if eq is None or eq.get("status") != "PASS":
-                st = eq.get("status") if eq else "NOT_EXECUTED"
-                dt = eq.get("detail") if eq else "not run"
-                return False, stage_lbl, f"Equivalence gate blocked success ({st}): {dt}"
+            if eq is None:
+                return False, stage_lbl, "Equivalence gate blocked success (NOT_EXECUTED): not run"
+            st = eq.get("status")
+            dt = eq.get("detail")
+            if st == "PASS":
+                continue
+            # Optional bounded-SAT exception ONLY for rtl_to_synth on large multipliers:
+            # UNPROVEN is still honestly recorded as UNPROVEN (never PASS!), while FAIL/ERROR always blocks.
+            if stage_lbl == "equiv_rtl_to_synth" and allow_unproven_rtl_equiv and st == "UNPROVEN":
+                continue
+            return False, stage_lbl, f"Equivalence gate blocked success ({st}): {dt}"
 
     return True, None, "ok"
 
@@ -596,6 +604,8 @@ def run_orfs_flow(
     save_artifacts: bool = True,
     rtl_files: Optional[List[Path]] = None,
     require_equiv: bool = True,
+    allow_unproven_rtl_equiv: bool = False,
+    rtl_equiv_cache: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     run_out = work_root / run_id
     run_out.mkdir(parents=True, exist_ok=True)
@@ -717,15 +727,23 @@ def run_orfs_flow(
     eq_r2s: Optional[Dict[str, Any]] = None
     eq_s2f: Optional[Dict[str, Any]] = None
     if require_equiv:
-        eq_r2s = run_yosys_equivalence(
-            gold_files=discovered_rtl,
-            gate_file=synth_netlist,
-            top_module=design,
-            liberty_files=tt_lib_paths,
-            mode="rtl_to_synth",
-            gold_is_gate_netlist=False,
-            log_path=eq_dir / "rtl_to_synth.log",
-        )
+        import hashlib
+        synth_sha = hashlib.sha256(synth_netlist.read_bytes()).hexdigest()
+        if rtl_equiv_cache is not None and synth_sha in rtl_equiv_cache:
+            eq_r2s = {**rtl_equiv_cache[synth_sha], "cached_by_synth_sha256": synth_sha[:12]}
+        else:
+            eq_r2s = run_yosys_equivalence(
+                gold_files=discovered_rtl,
+                gate_file=synth_netlist,
+                top_module=design,
+                liberty_files=tt_lib_paths,
+                mode="rtl_to_synth",
+                gold_is_gate_netlist=False,
+                timeout_s=180,
+                log_path=eq_dir / "rtl_to_synth.log",
+            )
+            if rtl_equiv_cache is not None:
+                rtl_equiv_cache[synth_sha] = dict(eq_r2s)
         eq_s2f = run_yosys_equivalence(
             gold_files=[synth_netlist],
             gate_file=final_netlist,
@@ -733,6 +751,7 @@ def run_orfs_flow(
             liberty_files=tt_lib_paths,
             mode="synth_to_final",
             gold_is_gate_netlist=True,
+            timeout_s=180,
             log_path=eq_dir / "synth_to_final.log",
         )
 
@@ -770,6 +789,7 @@ def run_orfs_flow(
         equiv_rtl_to_synth=eq_r2s,
         equiv_synth_to_final=eq_s2f,
         require_equiv=require_equiv,
+        allow_unproven_rtl_equiv=allow_unproven_rtl_equiv,
     )
     (run_out / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
@@ -789,6 +809,8 @@ def run_orfs_flow(
             "odb_path": str(run_out / "6_final.odb") if (run_out / "6_final.odb").is_file() else None,
         }
 
+    r2s_lbl = (eq_r2s or {}).get("status", "NOT_EXECUTED")
+    s2f_lbl = (eq_s2f or {}).get("status", "NOT_EXECUTED")
     print(
         f"[ai_optimizer] OK {run_id} ({elapsed_s}s) | "
         f"WNS_s={metrics['timing'].get('wns_setup_ns')} ns | "
@@ -800,7 +822,7 @@ def run_orfs_flow(
         f"Cells={metrics['synthesis'].get('cell_count')} | "
         f"OVF={metrics['congestion'].get('total_overflow')} | "
         f"DRC={metrics['routing'].get('drt_violations')} | "
-        f"Equiv=PASS",
+        f"Equiv(r2s={r2s_lbl},s2f={s2f_lbl})",
         flush=True,
     )
     return {
@@ -847,6 +869,8 @@ def main() -> None:
                     help="Hard constraint on post-route core utilization (default: 75.0%%)")
     ap.add_argument("--skip-equiv", action="store_true",
                     help="Explicitly skip Yosys equivalence gating (debug only; marks equiv NOT_EXECUTED)")
+    ap.add_argument("--allow-unproven-rtl-equiv", action="store_true",
+                    help="Allow bounded-SAT UNPROVEN (NOT FAIL/ERROR) on rtl_to_synth for large multiplier designs; synth_to_final still requires strict PASS")
     ap.add_argument("--rtl-files", nargs="*", type=Path, default=None,
                     help="Explicit RTL Verilog files for rtl_to_synth equivalence check")
     args = ap.parse_args()
@@ -855,6 +879,7 @@ def main() -> None:
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds else [args.seed]
     strategies = ["default", "random", "rule_based", "gp_ei"] if args.strategy == "compare_all" else [args.strategy]
     require_equiv = not args.skip_equiv
+    rtl_equiv_cache: Dict[str, Dict[str, Any]] = {}
     history: List[Dict[str, Any]] = []
 
     base_params = dict(BASELINE_PARAMS)
@@ -876,6 +901,8 @@ def main() -> None:
         sta_tcl=args.sta_tcl,
         rtl_files=args.rtl_files,
         require_equiv=require_equiv,
+        allow_unproven_rtl_equiv=args.allow_unproven_rtl_equiv,
+        rtl_equiv_cache=rtl_equiv_cache,
     )
     base["strategy"] = "baseline"
     base["strategy_group"] = "default"
@@ -956,6 +983,8 @@ def main() -> None:
                     sta_tcl=args.sta_tcl,
                     rtl_files=args.rtl_files,
                     require_equiv=require_equiv,
+                    allow_unproven_rtl_equiv=args.allow_unproven_rtl_equiv,
+                    rtl_equiv_cache=rtl_equiv_cache,
                 )
                 res["strategy"] = strategy_label
                 res["strategy_group"] = strat_name

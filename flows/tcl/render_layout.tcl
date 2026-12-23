@@ -23,9 +23,10 @@ if {[catch {
 
 foreach {hm suffix} {Placement placement_density Routing routing_congestion Power power_density} {
     if {[catch {
-        gui::set_heatmap $hm 1
+        gui::set_heatmap $hm rebuild
+        gui::set_display_controls "Heat Maps/$hm" visible true
         save_image -width 1200 [file join $out_dir "${tag}_${suffix}.png"]
-        gui::set_heatmap $hm 0
+        gui::set_display_controls "Heat Maps/$hm" visible false
     } err]} {
         puts "=== \[RENDER\] WARN: heatmap '$hm' unavailable in this OpenROAD build: $err ==="
     }

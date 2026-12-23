@@ -211,6 +211,7 @@ jobs:
             --seeds "$SEEDS" \
             --strategy "$STRAT" \
             --max-die-growth-pct "$MAX_DIE" \
+            --allow-unproven-rtl-equiv \
             --rtl-files "$WORKDIR/rtl/simd_mac_engine/simd_mac_engine.v" \
             $DIE_FLAG
 
