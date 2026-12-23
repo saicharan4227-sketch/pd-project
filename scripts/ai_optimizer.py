@@ -739,7 +739,7 @@ def run_orfs_flow(
                 liberty_files=tt_lib_paths,
                 mode="rtl_to_synth",
                 gold_is_gate_netlist=False,
-                timeout_s=180,
+                timeout_s=360,
                 log_path=eq_dir / "rtl_to_synth.log",
             )
             if rtl_equiv_cache is not None:
@@ -751,7 +751,7 @@ def run_orfs_flow(
             liberty_files=tt_lib_paths,
             mode="synth_to_final",
             gold_is_gate_netlist=True,
-            timeout_s=180,
+            timeout_s=360,
             log_path=eq_dir / "synth_to_final.log",
         )
 

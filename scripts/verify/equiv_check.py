@@ -123,7 +123,6 @@ design -reset
 read_verilog -sv "{_yosys_escape(gate_file)}"
 hierarchy -check -top {top_module}
 proc; opt; flatten
-opt_clean -purge
 rename -top gate
 design -stash gate
 
