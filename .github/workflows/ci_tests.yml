@@ -2,9 +2,9 @@ name: CI Unit Tests & Schema Claim Gates
 
 on:
   push:
-    branches: [ main, autonomy-v2, autonomy-v3, siliconclosure-v5, siliconclosure-v6 ]
+    branches: [ main, autonomy-v2, autonomy-v3, siliconclosure-v5, siliconclosure-v6, eng-hardening-v6 ]
   pull_request:
-    branches: [ main, autonomy-v2, autonomy-v3, siliconclosure-v5, siliconclosure-v6 ]
+    branches: [ main, autonomy-v2, autonomy-v3, siliconclosure-v5, siliconclosure-v6, eng-hardening-v6 ]
 
 jobs:
   verify-gates:

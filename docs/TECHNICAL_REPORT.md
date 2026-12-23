@@ -149,3 +149,14 @@ During Stage 2 baseline global routing, OpenROAD detected **8 antenna violations
 - **Vectorless power:** Annotate OpenSTA with gate-level VCD/SAIF switching activity from real MAC workloads.
 - **Physical signoff:** Add full KLayout/Magic DRC + Netgen LVS checks and OpenROAD PDN IR-drop (`analyze_power_grid`) to CI.
 - **Node scope:** `sky130hd` (130nm planar) demonstrates methodology cleanly; advanced 5nm/3nm FinFET/GAA effects (multi-patterning, extreme BEOL RC dominance, POCV/SOCV) require foundry PDKs.
+
+---
+
+## Engineering Hardening Addendum (`eng-hardening-v6`)
+
+- **Status:** **Not tape-out ready** — pre-silicon open-source `sky130hd` study (single corner `tt_025C_1v80`).
+- **Trial Counts & Area Trade-Off:** Legacy archived `simd_mac_engine` optimization used `n = 5` trials and closed timing (`-0.4422 ns` → `+0.0730 ns`) at the cost of **`+49.31%` die-area growth**. On branch `eng-hardening-v6`, `scripts/ai_optimizer.py` defaults to **24 trials**, supports multi-seed `--strategy compare_all` (`default`, `random`, `rule_based`, `gp_ei`), and enforces a **5% die-area growth hard cap** (opt-in `--allow-die-growth`) plus **75% max utilization**.
+- **Equivalence & Fail-Fast Gating:** Added `scripts/verify/equiv_check.py` (Yosys Liberty SAT for `rtl_to_synth` and `synth_to_final`) and defensive schema validation (`scripts/parse_reports.py` `v2.1.0`, `schemas/metrics.schema.json` `v1.1`). Missing key metrics, schema errors, or non-`PASS` equivalence block `"ok"` status.
+- **Physical Verification Honesty:** `scripts/verify/physical_checks.py` distinguishes OpenROAD DRT DRC/antenna (`implementation_check`) from Netgen LVS (`UNSUPPORTED` when unavailable), Magic DRC (`UNSUPPORTED`/`ERROR`), and foundry signoff (`UNSUPPORTED`).
+- **Benchmark Expansion:** Integrated unmodified YosysHQ **PicoRV32** (ISC license, `rtl/picorv32/`) with `flows/orfs_configs/picorv32/config.mk` and `.github/workflows/benchmark_picorv32.yml`, plus tiny `pipelined_fir4` smoke config. Both cloud runs are marked **not executed** until dispatched on GitHub Actions.
+- **Full Validation Summary:** See [`docs/ENGINEERING_VALIDATION_REPORT_V6_HARDENING.md`](ENGINEERING_VALIDATION_REPORT_V6_HARDENING.md) (`66/66` automated tests PASS).

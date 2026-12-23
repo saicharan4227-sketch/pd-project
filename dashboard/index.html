@@ -52,16 +52,29 @@
       </nav>
 
       <section id="tab-overview" class="tab-panel active">
+        <div id="hardening-callouts" class="callout-strip">
+          <div class="callout-box callout-warn" id="die-area-callout">
+            <strong>Die area trade-off:</strong>
+            <span id="die-area-callout-text">Checking baseline vs. candidate die area…</span>
+          </div>
+          <div class="callout-box callout-info" id="power-callout">
+            <strong>Estimated power only:</strong>
+            All power figures are pre-silicon OpenSTA vectorless estimates (default activity, single corner <code>tt_025C_1v80</code>) — NOT measured silicon power.
+          </div>
+        </div>
         <div class="kpi-grid" id="kpi-grid"></div>
         <div class="two-col">
           <div class="card">
-            <h3>Baseline vs. AI-Optimized Comparison (<code>simd_mac_engine</code>)</h3>
+            <h3>Baseline vs. Optimized Comparison (<code>simd_mac_engine</code>)</h3>
+            <p class="muted-note">Timing shows <strong>absolute WNS/TNS (ns)</strong> and closure status — never misleading % deltas when slack crosses zero.</p>
             <table class="data-table" id="compare-table"></table>
           </div>
           <div class="card">
-            <h3>Automated Engineering Diagnostics</h3>
+            <h3>Verification Status (Implementation vs. Signoff)</h3>
+            <table class="data-table" id="verification-table"></table>
+            <h3 style="margin-top:1.25rem;">Automated Engineering Diagnostics</h3>
             <ul id="diagnostics-list" class="diag-list"></ul>
-            <h3 style="margin-top:1.25rem;">Best AI-Selected Physical Design Knobs</h3>
+            <h3 style="margin-top:1.25rem;">Best Selected Physical Design Knobs</h3>
             <div id="best-knobs" class="knob-grid"></div>
           </div>
         </div>
@@ -72,6 +85,16 @@
           <h3>Optimization History (Real OpenROAD/OpenSTA Runs)</h3>
           <div class="table-wrap">
             <table class="data-table" id="iter-table"></table>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Strategy Comparison (Budget-Matched, Mean ± Std Across Seeds)</h3>
+            <div id="strategy-compare-box"></div>
+          </div>
+          <div class="card">
+            <h3>Winning Trial Explainability (Exact Knobs &amp; Score Breakdown)</h3>
+            <div id="explainability-box"></div>
           </div>
         </div>
         <div class="card">

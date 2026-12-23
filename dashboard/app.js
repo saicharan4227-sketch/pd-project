@@ -39,6 +39,36 @@
     return { text: `${sign}${diff.toFixed(digits)}${unit} vs base`, cls: isGood ? "good" : "bad" };
   };
 
+  // Never compute misleading % deltas for slack values that cross zero!
+  const slackDelta = (base, opt) => {
+    if (!isNum(base) || !isNum(opt)) return { text: "Unavailable", cls: "neutral" };
+    const b = Number(base);
+    const o = Number(opt);
+    const diff = o - b;
+    const sign = diff > 0 ? "+" : "";
+    const crossesZero = (b < 0 && o >= 0) || (b >= 0 && o < 0);
+    const note = crossesZero ? " (crosses 0; abs only)" : "";
+    return { text: `${sign}${diff.toFixed(4)} ns${note}`, cls: o >= 0 ? "good" : "bad" };
+  };
+
+  const closureStatus = (timing, routing) => {
+    const ws = timing?.wns_setup_ns;
+    const ts = timing?.tns_setup_ns;
+    const wh = timing?.wns_hold_ns;
+    const drc = routing?.drt_violations;
+    if (!isNum(ws) || !isNum(wh) || !isNum(drc)) return { label: "INCOMPLETE", cls: "neutral" };
+    if (Number(ws) >= 0 && (!isNum(ts) || Number(ts) >= 0) && Number(wh) >= 0 && Number(drc) === 0) {
+      return { label: "CLOSED", cls: "met" };
+    }
+    return { label: "VIOLATED", cls: "viol" };
+  };
+
+  const statusPill = (status) => {
+    const st = String(status || "NOT_EXECUTED").toUpperCase();
+    const cls = st === "PASS" ? "met" : (st === "FAIL" || st === "ERROR" ? "viol" : "async");
+    return `<span class="pill ${cls}">${esc(st)}</span>`;
+  };
+
   function setupTabs() {
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -257,19 +287,64 @@
     // KPI Cards (Tab 1)
     const bpwrMw = isNum(bm.power?.total_power_w) ? bm.power.total_power_w * 1e3 : null;
     const opwrMw = isNum(om.power?.total_power_w) ? om.power.total_power_w * 1e3 : null;
+    const bDie = bm.area?.die_area_um2;
+    const oDie = om.area?.die_area_um2;
+    const dieGrowthPct = isNum(bDie) && isNum(oDie) && Number(bDie) > 0
+      ? ((Number(oDie) - Number(bDie)) / Number(bDie)) * 100
+      : null;
+    const dieCalloutText = document.getElementById("die-area-callout-text");
+    if (dieCalloutText) {
+      if (dieGrowthPct !== null && dieGrowthPct > 5) {
+        dieCalloutText.innerHTML = `Candidate die area grew <strong>+${dieGrowthPct.toFixed(1)}%</strong> (${fmt(bDie, 1)} → ${fmt(oDie, 1)} µm²). Timing improvement is confounded with lower utilization — do not claim pure optimizer gain without fixed-die controls.`;
+      } else if (dieGrowthPct !== null) {
+        dieCalloutText.innerHTML = `Die area delta vs baseline: <strong>${dieGrowthPct >= 0 ? "+" : ""}${dieGrowthPct.toFixed(2)}%</strong> (${fmt(bDie, 1)} → ${fmt(oDie, 1)} µm², within ±5% budget).`;
+      } else {
+        dieCalloutText.textContent = "Die area comparison unavailable (missing baseline or candidate die area).";
+      }
+    }
+
+    const optClosure = closureStatus(om.timing, om.routing);
+    const baseClosure = closureStatus(bm.timing, bm.routing);
     const kpis = [
-      { label: "Setup WNS (Best)", value: fmt(om.timing?.wns_setup_ns, 4, " ns"), d: absDelta(bm.timing?.wns_setup_ns, om.timing?.wns_setup_ns, 4, " ns", true) },
-      { label: "Setup TNS (Best)", value: fmt(om.timing?.tns_setup_ns, 4, " ns"), d: absDelta(bm.timing?.tns_setup_ns, om.timing?.tns_setup_ns, 4, " ns", true) },
+      { label: "Timing Closure", value: optClosure.label, d: { text: `Base: ${baseClosure.label} | ${om.corner_mode || "single_corner"}`, cls: optClosure.cls === "met" ? "good" : "bad" } },
+      { label: "Setup WNS (Best)", value: fmt(om.timing?.wns_setup_ns, 4, " ns"), d: slackDelta(bm.timing?.wns_setup_ns, om.timing?.wns_setup_ns) },
+      { label: "Setup TNS (Best)", value: fmt(om.timing?.tns_setup_ns, 4, " ns"), d: slackDelta(bm.timing?.tns_setup_ns, om.timing?.tns_setup_ns) },
       { label: "Hold WNS (Best)", value: fmt(om.timing?.wns_hold_ns, 4, " ns"), d: absDelta(bm.timing?.wns_hold_ns, om.timing?.wns_hold_ns, 4, " ns", true) },
-      { label: "Achieved Fmax", value: fmt(om.timing?.achieved_fmax_mhz, 2, " MHz"), d: pctDelta(bm.timing?.achieved_fmax_mhz, om.timing?.achieved_fmax_mhz, true) },
-      { label: "Est. Total Power*", value: fmt(opwrMw, 2, " mW"), d: pctDelta(bpwrMw, opwrMw, false) },
-      { label: "Std-Cell Area", value: fmt(om.area?.design_area_um2, 1, " µm²"), d: pctDelta(bm.area?.design_area_um2, om.area?.design_area_um2, false) },
-      { label: "GRT Overflow (Opt)", value: isNum(om.congestion?.total_overflow) ? om.congestion.total_overflow : "N/A", d: isNum(om.congestion?.total_overflow) ? { text: `Base: ${bm.congestion?.total_overflow ?? "N/A"}`, cls: om.congestion.total_overflow === 0 ? "good" : "bad" } : { text: `Base: ${bm.congestion?.total_overflow ?? "N/A"} (Opt N/A)`, cls: "neutral" } },
-      { label: "DRT DRC Violations", value: isNum(om.routing?.drt_violations) ? om.routing.drt_violations : "N/A", d: om.routing?.drt_violations === 0 ? { text: "Clean (0 DRC)", cls: "good" } : { text: "Check DRC", cls: "bad" } },
+      { label: "Est. Fmax (linear)*", value: fmt(om.timing?.achieved_fmax_mhz, 2, " MHz"), d: pctDelta(bm.timing?.achieved_fmax_mhz, om.timing?.achieved_fmax_mhz, true) },
+      { label: "Est. Power Only*", value: fmt(opwrMw, 2, " mW"), d: pctDelta(bpwrMw, opwrMw, false) },
+      { label: "Die Area (µm²)", value: fmt(oDie, 0, " µm²"), d: pctDelta(bDie, oDie, false) },
+      { label: "OpenROAD DRT DRC", value: isNum(om.routing?.drt_violations) ? om.routing.drt_violations : "N/A", d: om.routing?.drt_violations === 0 ? { text: "Impl. check clean (NOT signoff)", cls: "good" } : { text: "Check DRC", cls: "bad" } },
     ];
     document.getElementById("kpi-grid").innerHTML = kpis
       .map((k) => `<div class="kpi"><div class="label">${esc(k.label)}</div><div class="value">${esc(k.value)}</div><div class="delta ${k.d.cls}">${esc(k.d.text)}</div></div>`)
       .join("");
+
+    // Verification status table (strict: never PASS for unavailable/unsupported!)
+    const vTbl = document.getElementById("verification-table");
+    if (vTbl) {
+      const vf = om.verification || {};
+      const drtSt = vf.implementation_checks?.openroad_drt_drc?.status
+        || (isNum(om.routing?.drt_violations) ? (om.routing.drt_violations === 0 ? "PASS" : "FAIL") : "NOT_EXECUTED");
+      const antV = om.antenna?.final_antenna_violations;
+      const antSt = vf.implementation_checks?.openroad_antenna?.status
+        || (isNum(antV) ? (antV === 0 ? "PASS" : "FAIL") : "NOT_EXECUTED");
+      const eqR2s = vf.equivalence?.rtl_to_synth?.status || "NOT_EXECUTED";
+      const eqS2f = vf.equivalence?.synth_to_final?.status || "NOT_EXECUTED";
+      const lvsSt = vf.lvs?.netgen_lvs?.status || "UNSUPPORTED";
+      const magicSt = vf.physical_drc?.magic_drc?.status || "UNSUPPORTED";
+      const signoffSt = vf.foundry_signoff?.status || "UNSUPPORTED";
+      const vRows = [
+        ["OpenROAD DRT DRC", "Implementation check", drtSt],
+        ["OpenROAD Antenna", "Implementation check", antSt],
+        ["Yosys Equiv (RTL→Synth)", "Formal equivalence", eqR2s],
+        ["Yosys Equiv (Synth→Final)", "Formal equivalence", eqS2f],
+        ["Netgen LVS", "LVS (netlist vs layout)", lvsSt],
+        ["Magic Physical DRC", "PDK DRC", magicSt],
+        ["Foundry Tape-Out Signoff", "Commercial signoff", signoffSt],
+      ];
+      vTbl.innerHTML = `<thead><tr><th>Check</th><th>Category</th><th>Status</th></tr></thead>
+        <tbody>${vRows.map(([n, c, s]) => `<tr><td>${esc(n)}</td><td>${esc(c)}</td><td>${statusPill(s)}</td></tr>`).join("")}</tbody>`;
+    }
 
     // Comparison table (Tab 1)
     const rows = [
@@ -332,6 +407,36 @@
           })
           .join("")}
       </tbody>`;
+
+    // Strategy Comparison & Winning Trial Explainability (Tab 2)
+    const scBox = document.getElementById("strategy-compare-box");
+    if (scBox) {
+      const sc = simd.strategy_comparison || null;
+      if (sc && Object.keys(sc).length) {
+        scBox.innerHTML = `<table class="data-table"><thead><tr><th>Strategy</th><th>Seeds</th><th>Feasible / OK</th><th>Best Score (mean ± std)</th><th>Best WNS (ns)</th></tr></thead><tbody>` +
+          Object.entries(sc).map(([st, d]) => {
+            const bs = d.best_score_across_seeds || {};
+            const bw = d.best_wns_ns_across_seeds || {};
+            return `<tr><td><strong>${esc(st)}</strong></td><td>${(d.seeds || []).length}</td><td>${d.feasible_trials ?? "n/a"} / ${d.successful_trials ?? 0}</td><td>${fmt(bs.mean, 2)} ± ${fmt(bs.std, 2)}</td><td>${fmt(bw.mean, 4)} ± ${fmt(bw.std, 4)}</td></tr>`;
+          }).join("") + `</tbody></table>`;
+      } else {
+        scBox.innerHTML = `<p class="na-cell">Multi-strategy / multi-seed comparison not executed in this legacy bundle (n=${history.length} trials). Dispatch updated <code>rtl_to_gds_ai_opt.yml</code> with <code>strategy=compare_all</code>.</p>`;
+      }
+    }
+
+    const exBox = document.getElementById("explainability-box");
+    if (exBox) {
+      const ex = simd.winning_trial_explainability || null;
+      const terms = ex?.score_breakdown?.terms || best.score_breakdown?.terms || null;
+      if (terms && Object.keys(terms).length) {
+        exBox.innerHTML = `<p class="muted-note">Winner: <strong>${esc(ex?.winning_run_id || best.run_id)}</strong> (${esc(ex?.winning_strategy || best.strategy)})</p>` +
+          `<table class="data-table"><thead><tr><th>Score Term</th><th>Contribution</th></tr></thead><tbody>` +
+          Object.entries(terms).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${fmt(v, 3)}</td></tr>`).join("") +
+          `<tr><td><strong>Total Score</strong></td><td><strong>${fmt(best.score, 3)}</strong></td></tr></tbody></table>`;
+      } else {
+        exBox.innerHTML = `<p class="na-cell">Score breakdown unavailable for legacy run. Exact winning knobs are shown on the Overview tab.</p>`;
+      }
+    }
 
     // Feature importance gated strictly to n >= 20 evaluations
     const fi = simd.feature_importance || [];

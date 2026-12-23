@@ -1,0 +1,79 @@
+
+Circuit 1 cell sky130_fd_sc_hd__inv_1 and Circuit 2 cell sky130_fd_sc_hd__inv_1 are black boxes.
+Warning: Equate pins:  cell sky130_fd_sc_hd__inv_1 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_sc_hd__inv_1 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_sc_hd__inv_1          |Circuit 2: sky130_fd_sc_hd__inv_1          
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_sc_hd__inv_1 and sky130_fd_sc_hd__inv_1 are equivalent.
+
+Subcircuit summary:
+Circuit 1: inv_pair                        |Circuit 2: inv_pair                        
+-------------------------------------------|-------------------------------------------
+sky130_fd_sc_hd__inv_1 (1)                 |sky130_fd_sc_hd__inv_1 (2) **Mismatch**    
+Number of devices: 1 **Mismatch**          |Number of devices: 2 **Mismatch**          
+Number of nets: 4 **Mismatch**             |Number of nets: 5 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: inv_pair                        |Circuit 2: inv_pair                        
+
+---------------------------------------------------------------------------------------
+Net: VDD                                   |Net: VDD                                   
+  sky130_fd_sc_hd__inv_1/3 = 1             |  sky130_fd_sc_hd__inv_1/3 = 2             
+                                           |                                           
+Net: VSS                                   |Net: VSS                                   
+  sky130_fd_sc_hd__inv_1/4 = 1             |  sky130_fd_sc_hd__inv_1/4 = 2             
+                                           |                                           
+(no matching net)                          |Net: mid                                   
+                                           |  sky130_fd_sc_hd__inv_1/2 = 1             
+                                           |  sky130_fd_sc_hd__inv_1/1 = 1             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: Y                                     |Net: Y                                     
+  sky130_fd_sc_hd__inv_1/2 = 1             |  sky130_fd_sc_hd__inv_1/2 = 1             
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: A                                     |Net: A                                     
+  sky130_fd_sc_hd__inv_1/1 = 1             |  sky130_fd_sc_hd__inv_1/1 = 1             
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: inv_pair                        |Circuit 2: inv_pair                        
+
+---------------------------------------------------------------------------------------
+Instance: sky130_fd_sc_hd__inv_1:1         |Instance: sky130_fd_sc_hd__inv_1:1         
+  1 = 1                                    |  1 = 1                                    
+  2 = 1                                    |  2 = 2                                    
+  3 = 1                                    |  3 = 2                                    
+  4 = 1                                    |  4 = 2                                    
+                                           |                                           
+(no matching instance)                     |Instance: sky130_fd_sc_hd__inv_1:2         
+                                           |  1 = 2                                    
+                                           |  2 = 1                                    
+                                           |  3 = 2                                    
+                                           |  4 = 2                                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Port matching may fail to disambiguate symmetries.
+
+Subcircuit pins:
+Circuit 1: inv_pair                        |Circuit 2: inv_pair                        
+-------------------------------------------|-------------------------------------------
+VDD                                        |(no pin, node is mid)                      
+VSS                                        |VDD **Mismatch**                           
+Y                                          |Y                                          
+A                                          |A                                          
+(no pin, node is VSS)                      |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists for inv_pair and inv_pair altered to match.
+Device classes inv_pair and inv_pair are equivalent.
+
+Final result: Top level cell failed pin matching.
